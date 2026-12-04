@@ -1,0 +1,3762 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>WORLD POKER GRINDER - ポーカープロ人生シミュレーション</title>
+<style>
+  :root {
+    --bg: #0a0f1d;
+    --surface: #131c31;
+    --surface-2: #1a2642;
+    --surface-3: #223152;
+    --border: #26334d;
+    --border-hi: #36496e;
+    --text: #f8fafc;
+    --text-sub: #9fb0cc;
+    --text-dim: #6b7f9e;
+
+    --emerald: #10b981;
+    --emerald-bg: rgba(16, 185, 129, 0.14);
+    --sky: #38bdf8;
+    --sky-bg: rgba(56, 189, 248, 0.14);
+    --gold: #f59e0b;
+    --gold-bg: rgba(245, 158, 11, 0.14);
+    --rose: #f43f5e;
+    --rose-bg: rgba(244, 63, 94, 0.14);
+    --purple: #a855f7;
+    --purple-bg: rgba(168, 85, 247, 0.14);
+
+    --city-accent: #10b981;
+    --nav-h: 68px;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    background: #050811;
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    line-height: 1.5;
+    overflow-x: hidden;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  #app {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    background: var(--bg);
+    position: relative;
+    padding-bottom: calc(var(--nav-h) + 28px);
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.85);
+  }
+
+  /* ================= タクタイルボタン＆リップル ================= */
+  button {
+    font-family: inherit;
+    color: inherit;
+    border: none;
+    background: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    transition: transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 0.08s cubic-bezier(0.2, 0.8, 0.2, 1),
+                background-color 0.15s ease,
+                border-color 0.15s ease,
+                opacity 0.15s ease;
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+
+  .tactile {
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.48), 0 4px 12px rgba(0, 0, 0, 0.22);
+  }
+  .tactile:active:not(:disabled),
+  .tactile.is-pressed:not(:disabled) {
+    transform: translateY(2px) scale(0.98);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
+  }
+
+  .ripple {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.24);
+    transform: scale(0);
+    animation: ripple-anim 0.42s ease-out forwards;
+    pointer-events: none;
+    z-index: 2;
+  }
+  @keyframes ripple-anim {
+    to { transform: scale(2.8); opacity: 0; }
+  }
+
+  .float-pop {
+    position: fixed;
+    left: 50%;
+    top: 132px;
+    transform: translate(-50%, 0);
+    font-size: 1.12rem;
+    font-weight: 900;
+    padding: 6px 16px;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: 95;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+    animation: float-up 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    white-space: nowrap;
+  }
+  .float-pop.plus {
+    color: #34d399;
+    background: rgba(6, 78, 59, 0.94);
+    border: 1px solid #10b981;
+  }
+  .float-pop.minus {
+    color: #fda4af;
+    background: rgba(136, 19, 55, 0.94);
+    border: 1px solid #f43f5e;
+  }
+  @keyframes float-up {
+    0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.86); }
+    18%  { opacity: 1; transform: translate(-50%, -6px) scale(1.05); }
+    100% { opacity: 0; transform: translate(-50%, -46px) scale(0.98); }
+  }
+
+  @keyframes banner-pop {
+    0%   { transform: scale(0.97); }
+    45%  { transform: scale(1.015); }
+    100% { transform: scale(1); }
+  }
+  .banner-pop { animation: banner-pop 0.24s ease-out; }
+
+  /* ================= タイトル・キャラメイク画面 ================= */
+  #setup-screen {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: radial-gradient(circle at top, #172542 0%, #070b16 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  #setup-screen.hidden {
+    display: none;
+    pointer-events: none;
+  }
+  .setup-card {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    border-radius: 22px;
+    padding: 26px 22px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  }
+  .setup-title {
+    text-align: center;
+    font-size: 1.42rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.02em;
+  }
+  .setup-sub {
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--text-sub);
+    margin: 4px 0 16px;
+  }
+
+  .setup-panel {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 13px;
+    margin-bottom: 12px;
+  }
+  .setup-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.84rem;
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  .continue-box {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.08));
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .continue-meta {
+    font-size: 0.76rem;
+    color: var(--text-sub);
+    margin-bottom: 9px;
+    line-height: 1.55;
+  }
+  .continue-meta strong { color: var(--text); font-size: 0.88rem; }
+  .btn-continue {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.94rem;
+  }
+  .title-slot-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .title-slot-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .title-slot-btn {
+    flex: 1;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    border-radius: 11px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .title-slot-btn.empty {
+    background: rgba(19, 28, 49, 0.45);
+    border-style: dashed;
+    border-color: var(--border);
+    padding: 8px 11px;
+  }
+  .title-slot-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    font-weight: 900;
+  }
+  .title-slot-sub {
+    font-size: 0.71rem;
+    color: var(--text-sub);
+    line-height: 1.4;
+  }
+  .title-slot-del {
+    width: 38px;
+    border-radius: 11px;
+    background: var(--rose-bg);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .empty-save-note {
+    font-size: 0.76rem;
+    color: var(--text-dim);
+    text-align: center;
+    padding: 4px 0;
+  }
+  .btn-new-toggle {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-hi);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+
+  .continue-box {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.08));
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .continue-meta {
+    font-size: 0.78rem;
+    color: var(--text-sub);
+    margin-bottom: 10px;
+    line-height: 1.6;
+  }
+  .continue-meta strong { color: var(--text); font-size: 0.92rem; }
+  .btn-continue {
+    width: 100%;
+    min-height: 50px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    font-weight: 900;
+    font-size: 1rem;
+  }
+  .btn-new-toggle {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-hi);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+
+  .field { margin-bottom: 14px; }
+  .field label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-hi);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.96rem;
+    font-family: inherit;
+    outline: none;
+  }
+  .field input:focus, .field select:focus { border-color: var(--emerald); }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-primary {
+    width: 100%;
+    min-height: 50px;
+    margin-top: 6px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.98rem;
+  }
+
+  /* ================= コンパクト Sticky ヘッダー ================= */
+  .sticky-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(19, 28, 49, 0.97);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--city-accent);
+    padding: 10px 14px;
+  }
+  .hdr-row-1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hdr-left-1 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .city-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: var(--city-accent);
+    color: #050914;
+    font-weight: 900;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+  .date-txt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+  .hdr-right-1 {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .save-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--emerald-bg);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    opacity: 0.45;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    white-space: nowrap;
+  }
+  .save-badge.flash {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  .btn-sound {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--surface-3);
+    border: 1px solid var(--border-hi);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+  }
+
+  .hdr-money {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 9px;
+  }
+  .money-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 7px 11px;
+  }
+  .money-lbl {
+    font-size: 0.69rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+  .money-val {
+    font-size: 1.06rem;
+    font-weight: 900;
+    margin-top: 1px;
+    letter-spacing: -0.01em;
+  }
+  .life-sub {
+    font-size: 0.66rem;
+    font-weight: 700;
+    color: var(--gold);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+  }
+  .debt-strip {
+    margin-top: 7px;
+    background: var(--rose-bg);
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    color: #fda4af;
+    border-radius: 9px;
+    padding: 5px 11px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* 3ステータスバー */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .stat-mini-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  .stat-mini-top strong {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: var(--text);
+  }
+  .bar-bg {
+    height: 5px;
+    background: var(--surface-3);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* ================= 折りたたみ式トップグラフ＆最新リザルト ================= */
+  .top-section {
+    padding: 12px 14px 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .chart-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 10px 12px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .chart-tabs {
+    display: inline-flex;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+  .chart-tab {
+    flex: 1;
+    padding: 5px 4px;
+    border-radius: 7px;
+    font-size: 0.69rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    min-height: 30px;
+    white-space: nowrap;
+    text-align: center;
+  }
+  .chart-tab.active {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+  .btn-collapse {
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-sub);
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-height: 30px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chart-body { margin-top: 9px; }
+  .chart-body.collapsed { display: none; }
+  .chart-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.69rem;
+    color: var(--text-sub);
+    font-weight: 700;
+    gap: 6px;
+  }
+  .lg-dot {
+    display: inline-block;
+    width: 9px;
+    height: 3px;
+    vertical-align: middle;
+    margin-right: 4px;
+    border-radius: 2px;
+  }
+  .chart-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .pcs-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 6px 5px;
+    text-align: center;
+    min-width: 0;
+  }
+  .pcs-lbl {
+    font-size: 0.62rem;
+    color: var(--text-sub);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .pcs-val {
+    font-size: 0.78rem;
+    font-weight: 900;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .chart-wrap {
+    width: 100%;
+    height: 132px;
+    background: #070b15;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  #assetCanvas { width: 100%; height: 100%; display: block; }
+
+  .result-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--sky);
+    border-radius: var(--radius-md);
+    padding: 10px 13px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .result-banner.win { border-left-color: var(--emerald); background: rgba(16, 185, 129, 0.11); }
+  .result-banner.loss { border-left-color: var(--rose); background: rgba(244, 63, 94, 0.11); }
+  .result-banner.event { border-left-color: var(--gold); background: rgba(245, 158, 11, 0.11); }
+
+  /* ================= 進行モード切替＆週間プランナー ================= */
+  .prog-bar-wrap { padding: 8px 14px 2px; }
+  .prog-mode-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 4px;
+  }
+  .prog-btn {
+    min-height: 40px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: var(--text-sub);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .prog-btn.active { background: var(--emerald); color: #04100c; }
+  .prog-btn.active.weekly { background: var(--sky); color: #04101c; }
+
+  .planner-drawer {
+    display: none;
+    margin-top: 10px;
+    background: var(--surface);
+    border: 1px solid rgba(56, 189, 248, 0.5);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .planner-drawer.open { display: flex; }
+  .planner-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preset-btn {
+    flex: 1 1 82px;
+    min-height: 34px;
+    padding: 5px 6px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-hi);
+    font-size: 0.71rem;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .week-slots {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .w-slot {
+    background: var(--bg);
+    border: 1px dashed var(--border-hi);
+    border-radius: 10px;
+    padding: 6px 2px;
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .w-slot.filled { border-style: solid; border-color: var(--sky); background: rgba(56, 189, 248, 0.08); }
+  .w-slot.rest { border-color: var(--emerald); background: rgba(16, 185, 129, 0.1); }
+  .w-slot.fatigued { border-color: var(--gold); background: rgba(245, 158, 11, 0.12); }
+  .w-slot.overwork { border-color: var(--rose); background: rgba(244, 63, 94, 0.14); }
+  .w-day { font-size: 0.66rem; font-weight: 800; color: var(--text-sub); }
+  .w-lbl { font-size: 0.68rem; font-weight: 900; text-align: center; line-height: 1.15; word-break: break-all; }
+  .w-hp-bar { width: 82%; height: 4px; background: var(--surface-3); border-radius: 999px; overflow: hidden; }
+  .w-hp-fill { height: 100%; }
+  .w-hp-txt { font-size: 0.62rem; font-weight: 700; color: var(--text-dim); }
+  .planner-warn { font-size: 0.74rem; font-weight: 800; color: var(--gold); min-height: 18px; }
+  .btn-run-week {
+    width: 100%;
+    min-height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #38bdf8, #0284c7);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.92rem;
+  }
+
+  /* ================= タブコンテンツ＆見やすいカード ================= */
+  .tab-body { padding: 10px 14px 16px; }
+  .tab-pane { display: none; flex-direction: column; gap: 12px; }
+  .tab-pane.active { display: flex; }
+
+  .sec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .sec-title {
+    font-size: 0.88rem;
+    font-weight: 900;
+    color: var(--text);
+    letter-spacing: 0.01em;
+  }
+  .sec-sub {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+
+  .mode-toggle {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .mode-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text-sub);
+    min-height: 28px;
+  }
+  .mode-btn.active { background: var(--emerald); color: #04100c; }
+
+  .card-list { display: flex; flex-direction: column; gap: 10px; }
+
+  /* 2段構成キャッシュゲームカード */
+  .cash-card {
+    width: 100%;
+    text-align: left;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .cash-card.vip {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), var(--surface));
+  }
+  .cash-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .cash-title-wrap {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .cash-name {
+    font-size: 1.08rem;
+    font-weight: 900;
+    color: var(--text);
+  }
+  .cash-blinds {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-sub);
+  }
+  .ev-badge {
+    font-size: 0.74rem;
+    font-weight: 900;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .ev-super  { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.65); }
+  .ev-plus   { background: rgba(132, 204, 22, 0.18); color: #bef264; border: 1px solid rgba(132, 204, 22, 0.55); }
+  .ev-even   { background: rgba(148, 163, 184, 0.18); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.45); }
+  .ev-minus  { background: rgba(249, 115, 22, 0.2);  color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.55); }
+  .ev-danger { background: rgba(244, 63, 94, 0.22);  color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.65); }
+
+  .cash-row-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+  }
+  .metric-cell { display: flex; flex-direction: column; gap: 1px; }
+  .metric-lbl { font-size: 0.66rem; font-weight: 700; color: var(--text-dim); }
+  .metric-val { font-size: 0.86rem; font-weight: 900; color: var(--text); }
+  .risk-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #fda4af;
+    background: var(--rose-bg);
+    padding: 4px 9px;
+    border-radius: 8px;
+    display: inline-block;
+    align-self: flex-start;
+  }
+
+  /* 汎用アクションカード */
+  .act-card {
+    width: 100%;
+    text-align: left;
+    min-height: 60px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .act-card.tourney  { border-color: rgba(168, 85, 247, 0.5); }
+  .act-card.seasonal { border-color: var(--gold); background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), var(--surface)); }
+  .act-card.baito    { border-color: rgba(245, 158, 11, 0.5); }
+  .act-card.rest     { border-color: rgba(16, 185, 129, 0.45); }
+  .act-title { font-size: 0.92rem; font-weight: 800; color: var(--text); }
+  .act-desc  { font-size: 0.75rem; color: var(--text-sub); margin-top: 3px; }
+  .act-cost  { font-size: 0.86rem; font-weight: 900; white-space: nowrap; text-align: right; }
+
+  /* 資産サブタブ＆カード */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+  }
+  .sub-tab {
+    min-height: 38px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--text-sub);
+  }
+  .sub-tab.active { background: var(--sky); color: #04101c; }
+
+  .asset-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .asset-card.owned { border-color: rgba(16, 185, 129, 0.55); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 7px; }
+  .btn-chip {
+    min-height: 38px;
+    padding: 6px 11px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    flex: 1;
+    min-width: 64px;
+    text-align: center;
+  }
+  .btn-buy  { background: var(--emerald-bg); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.5); }
+  .btn-sell { background: var(--rose-bg);    color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.5); }
+  .btn-gold { background: var(--gold);       color: #0b0f19; }
+  .btn-sky  { background: var(--sky);        color: #04101c; }
+  .btn-dark { background: var(--surface-2);  color: var(--text); border: 1px solid var(--border-hi); }
+
+  /* 渡航カード */
+  .city-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .city-card.current { border-color: var(--emerald); background: rgba(16, 185, 129, 0.08); }
+
+  /* 戦績・レポート・年別履歴・セーブ管理 */
+  .info-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .report-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .report-cell {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 11px;
+  }
+  .report-lbl { font-size: 0.69rem; color: var(--text-sub); font-weight: 700; }
+  .report-val { font-size: 0.95rem; font-weight: 900; margin-top: 2px; }
+  .report-sub { font-size: 0.69rem; color: var(--text-dim); margin-top: 2px; }
+
+  .year-highlight {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), var(--bg));
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .year-breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding-top: 7px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .yb-cell {
+    background: rgba(10, 15, 29, 0.7);
+    border-radius: 8px;
+    padding: 6px 6px;
+    text-align: center;
+  }
+  .yb-lbl { font-size: 0.62rem; color: var(--text-sub); font-weight: 700; }
+  .yb-val { font-size: 0.78rem; font-weight: 900; margin-top: 1px; }
+
+  .year-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 230px;
+    overflow-y: auto;
+  }
+  .year-row {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .year-row.current {
+    border-color: rgba(56, 189, 248, 0.55);
+  }
+
+  .slot-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .slot-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    font-weight: 900;
+  }
+  .slot-meta {
+    font-size: 0.74rem;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+
+  .stamp-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .stamp {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .stamp.visited { border-color: var(--gold); color: var(--gold); background: var(--gold-bg); }
+
+  .log-list { display: flex; flex-direction: column; gap: 7px; max-height: 260px; overflow-y: auto; }
+  .log-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--sky);
+    border-radius: 9px;
+    padding: 8px 10px;
+    font-size: 0.76rem;
+  }
+  .log-item.win { border-left-color: var(--emerald); }
+  .log-item.loss { border-left-color: var(--rose); }
+  .log-item.event { border-left-color: var(--gold); }
+
+  /* ================= 固定ボトムナビ（5タブ） ================= */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    height: var(--nav-h);
+    background: rgba(19, 28, 49, 0.98);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-hi);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    z-index: 40;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: var(--text-sub);
+    font-size: 0.7rem;
+    font-weight: 800;
+    min-height: 50px;
+  }
+  .nav-btn .ico { font-size: 1.32rem; line-height: 1; }
+  .nav-btn.active { color: var(--emerald); }
+  .nav-btn.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18%;
+    right: 18%;
+    height: 3px;
+    background: var(--emerald);
+    border-radius: 0 0 4px 4px;
+  }
+
+  /* ================= カスタム確認モーダル＆トースト ================= */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(5, 8, 17, 0.78);
+    backdrop-filter: blur(4px);
+    display: none;
+    pointer-events: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-bg.open {
+    display: flex;
+    pointer-events: auto;
+  }
+  .modal-box {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface);
+    border: 1px solid var(--border-hi);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  }
+  .modal-title { font-size: 1rem; font-weight: 900; margin-bottom: 8px; }
+  .modal-msg { font-size: 0.84rem; color: var(--text-sub); margin-bottom: 18px; line-height: 1.55; }
+
+  #toast {
+    position: fixed;
+    bottom: calc(var(--nav-h) + 16px);
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+    background: var(--surface-2);
+    border: 1px solid var(--emerald);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 800;
+    padding: 10px 18px;
+    border-radius: 999px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    z-index: 80;
+    transition: all 0.22s ease;
+    max-width: 90vw;
+    text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ================= タイトル＆キャラメイク画面 ================= -->
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-title">🃏 WORLD POKER GRINDER</div>
+    <div class="setup-sub">ポーカープロ・人生シミュレーション</div>
+
+    <!-- セーブデータから再開パネル -->
+    <div class="setup-panel" id="title-load-panel">
+      <div class="setup-panel-head">
+        <span>💾 セーブデータから再開</span>
+        <span style="font-size:0.7rem;color:var(--text-sub);" id="title-save-count"></span>
+      </div>
+      <div id="title-load-content"></div>
+    </div>
+
+    <!-- 新しくキャリアを始めるパネル -->
+    <div class="setup-panel" style="margin-bottom:0;">
+      <button type="button" class="btn-new-toggle tactile" id="btn-new-toggle" onclick="toggleNewForm()">🆕 新しくキャリアを始める</button>
+      <div id="new-game-form" style="margin-top:12px;">
+        <div class="field">
+          <label for="in-name">プレイヤー名</label>
+          <input type="text" id="in-name" value="ハルト" maxlength="14">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="in-year">開始年</label>
+            <input type="number" id="in-year" value="2026" min="2005" max="2040">
+          </div>
+          <div class="field">
+            <label for="in-age">開始年齢</label>
+            <input type="number" id="in-age" value="22" min="18" max="65">
+          </div>
+        </div>
+        <div class="field">
+          <label for="in-money">初期バンクロール</label>
+          <select id="in-money">
+            <option value="300000">¥300,000（ハード・下積みから）</option>
+            <option value="500000" selected>¥500,000（標準・アジア遠征へ）</option>
+            <option value="1500000">¥1,500,000（余裕あり・中レート挑戦）</option>
+          </select>
+        </div>
+        <button type="button" class="btn-primary tactile" onclick="startNewGame()">キャリアを開始する</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= メインアプリ ================= -->
+<div id="app">
+  <header class="sticky-header">
+    <div class="hdr-row-1">
+      <div class="hdr-left-1">
+        <span class="city-pill" id="hdr-city">🇯🇵 東京</span>
+        <span class="date-txt tabular" id="hdr-date">2026/04/01 (22歳)</span>
+      </div>
+      <div class="hdr-right-1">
+        <span class="save-badge" id="hdr-save-badge">💾 保存済</span>
+        <button type="button" class="btn-sound tactile" id="btn-sound" onclick="toggleSound()" title="効果音 ON/OFF">🔊</button>
+      </div>
+    </div>
+
+    <div class="hdr-money">
+      <div class="money-card">
+        <div class="money-lbl">
+          <span>手元資金</span>
+          <span id="hdr-badges" style="display:flex;gap:4px;"></span>
+        </div>
+        <div class="money-val tabular" id="hdr-bankroll" style="color:var(--emerald);">¥500,000</div>
+      </div>
+      <div class="money-card">
+        <div class="money-lbl">
+          <span>総資産</span>
+          <span>😊 <strong id="hdr-happy" style="color:#f9a8d4;">50</strong></span>
+        </div>
+        <div class="money-val tabular" id="hdr-networth" style="color:var(--sky);">¥500,000</div>
+        <div class="life-sub" id="hdr-title">🏠 ボロアパートのグラインダー</div>
+      </div>
+    </div>
+
+    <div class="debt-strip" id="hdr-debt-box" style="display:none;">
+      <span>💸 借金（日曜に利息2%）</span>
+      <span class="tabular" id="hdr-debt">¥0</span>
+    </div>
+
+    <!-- 3ステータスバー -->
+    <div class="stat-strip">
+      <div>
+        <div class="stat-mini-top"><span>🎯 技術</span><strong class="tabular" id="st-skill">25.0</strong></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-skill" style="width:25%;background:var(--sky);"></div></div>
+      </div>
+      <div>
+        <div class="stat-mini-top"><span>⚡ 体力</span><strong class="tabular" id="st-hp">100</strong></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-hp" style="width:100%;background:var(--emerald);"></div></div>
+      </div>
+      <div>
+        <div class="stat-mini-top"><span>🤝 人脈</span><strong class="tabular" id="st-conn">0</strong></div>
+        <div class="bar-bg"><div class="bar-fill" id="bar-conn" style="width:0%;background:var(--purple);"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 上部：折りたたみ式グラフ ＋ 最新リザルトバナー -->
+  <section class="top-section">
+    <div class="chart-panel">
+      <div class="chart-head">
+        <div class="chart-tabs">
+          <button type="button" class="chart-tab active" data-cmode="assets" onclick="setChartMode('assets')">💰 総資産</button>
+          <button type="button" class="chart-tab" data-cmode="poker" onclick="setChartMode('poker')">🃏 累計ポーカー</button>
+          <button type="button" class="chart-tab" data-cmode="yearly" onclick="setChartMode('yearly')">📊 年別ポーカー</button>
+        </div>
+        <button type="button" class="btn-collapse tactile" id="btn-chart-toggle" onclick="toggleChartCollapse()">▲ たたむ</button>
+      </div>
+
+      <div class="chart-body" id="chart-body">
+        <div class="chart-meta-row">
+          <div id="chart-legend"></div>
+          <span id="st-extra-info" style="color:var(--gold);white-space:nowrap;"></span>
+        </div>
+
+        <div class="chart-summary-grid tabular" id="chart-summary-grid">
+          <div class="pcs-item">
+            <div class="pcs-lbl" id="cs-lbl-1">総資産</div>
+            <div class="pcs-val" id="cs-val-1">¥500,000</div>
+          </div>
+          <div class="pcs-item">
+            <div class="pcs-lbl" id="cs-lbl-2">手元資金</div>
+            <div class="pcs-val" id="cs-val-2">¥500,000</div>
+          </div>
+          <div class="pcs-item">
+            <div class="pcs-lbl" id="cs-lbl-3">今年の年収</div>
+            <div class="pcs-val" id="cs-val-3">¥0</div>
+          </div>
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="assetCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-banner" id="latest-banner">
+      <span>行動をタップして1日進行、または「1週間予定」でまとめて進行できます。</span>
+    </div>
+  </section>
+
+  <!-- 進行モード切替バー＆週間プランナー -->
+  <section class="prog-bar-wrap" id="prog-section">
+    <div class="prog-mode-bar">
+      <button type="button" class="prog-btn tactile active" id="prog-daily" onclick="setProgMode('daily')">⚡ 1日ずつ</button>
+      <button type="button" class="prog-btn tactile" id="prog-weekly" onclick="setProgMode('weekly')">📅 1週間予定</button>
+    </div>
+
+    <div class="planner-drawer" id="planner-drawer">
+      <div class="planner-head">
+        <span style="color:var(--sky);">📅 7日間の予定（下の行動をタップで追加）</span>
+        <span style="color:var(--text-sub);font-size:0.7rem;">枠タップで削除</span>
+      </div>
+      <div class="preset-row">
+        <button type="button" class="preset-btn tactile" onclick="applyWeekPreset('standard')">👑 王道5勤2休</button>
+        <button type="button" class="preset-btn tactile" id="preset-baito" onclick="applyWeekPreset('baito')" style="display:none;border-color:rgba(245,158,11,0.55);color:var(--gold);">💼 バイト5勤2休</button>
+        <button type="button" class="preset-btn tactile" onclick="applyWeekPreset('last')">🔁 前回と同じ</button>
+        <button type="button" class="preset-btn tactile" onclick="applyWeekPreset('rest')">🛌 7日休養</button>
+        <button type="button" class="preset-btn tactile" onclick="applyWeekPreset('clear')">🧹 クリア</button>
+      </div>
+      <div class="week-slots" id="week-slots"></div>
+      <div class="planner-warn" id="planner-warn"></div>
+      <button type="button" class="btn-run-week tactile" id="btn-run-week" onclick="executeWeekPlan()" disabled>🚀 7日分の予定を組んでください (0/7)</button>
+    </div>
+  </section>
+
+  <!-- メイン・タブコンテンツ -->
+  <main class="tab-body">
+    <div class="tab-pane active" id="pane-grind">
+      <div class="sec-head">
+        <div>
+          <span class="sec-title">🃏 キャッシュゲーム</span>
+          <div class="sec-sub tabular" id="grind-eff-skill" style="margin-top:2px;">実効スキル: 25.0 (万全)</div>
+        </div>
+        <div class="mode-toggle" id="grind-days-toggle">
+          <button type="button" class="mode-btn active" id="mode-1d" onclick="setGrindDays(1)">1日</button>
+          <button type="button" class="mode-btn" id="mode-3d" onclick="setGrindDays(3)">3日連続</button>
+        </div>
+      </div>
+      <div class="card-list" id="cash-list"></div>
+
+      <div class="sec-head" style="margin-top:8px;">
+        <span class="sec-title">🏆 トーナメント</span>
+        <span class="sec-sub" id="season-note"></span>
+      </div>
+      <div class="card-list" id="tourney-list"></div>
+    </div>
+
+    <div class="tab-pane" id="pane-life">
+      <div class="sec-head">
+        <span class="sec-title">🛌 休養・リフレッシュ</span>
+        <span class="sec-sub">2日休養でほぼ全回復</span>
+      </div>
+      <div class="card-list" id="rest-list"></div>
+
+      <div class="sec-head">
+        <span class="sec-title">🤝 現地交流</span>
+        <span class="sec-sub">人脈50+でVIP卓招待</span>
+      </div>
+      <div class="card-list" id="social-list"></div>
+
+      <div class="sec-head">
+        <span class="sec-title">📚 座学・コーチング</span>
+        <span class="sec-sub">上限突破に必須</span>
+      </div>
+      <div class="card-list" id="study-list"></div>
+
+      <div id="baito-wrap" style="display:none;flex-direction:column;gap:10px;">
+        <div class="sec-head">
+          <span class="sec-title" style="color:var(--gold);">💼 東京限定バイト</span>
+          <span class="sec-sub">資金再起</span>
+        </div>
+        <div class="card-list" id="baito-list"></div>
+      </div>
+    </div>
+
+    <div class="tab-pane" id="pane-assets">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" data-asub="stocks" onclick="setAssetSubTab('stocks')">📊 投資</button>
+        <button type="button" class="sub-tab" data-asub="re" onclick="setAssetSubTab('re')">🏢 不動産</button>
+        <button type="button" class="sub-tab" data-asub="shop" onclick="setAssetSubTab('shop')">🛍️ 高級品・娯楽</button>
+      </div>
+      <div class="card-list" id="assets-content"></div>
+    </div>
+
+    <div class="tab-pane" id="pane-travel">
+      <div class="sec-head">
+        <span class="sec-title">✈️ 世界10都市へ渡航</span>
+        <span class="sec-sub">移動1日・体力-15</span>
+      </div>
+      <div class="card-list" id="travel-list"></div>
+    </div>
+
+    <div class="tab-pane" id="pane-career">
+      <div class="info-box" id="yearly-income-box"></div>
+      <div class="info-box" id="poker-report-box"></div>
+      <div class="info-box" id="passport-box"></div>
+      <div class="info-box" id="save-manager-box"></div>
+      <div class="info-box" id="settings-box"></div>
+      <div class="info-box">
+        <div class="sec-head">
+          <span class="sec-title">📋 行動ログ（直近50件）</span>
+        </div>
+        <div class="log-list" id="full-log"></div>
+      </div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-btn active" data-tab="grind" onclick="switchTab('grind')"><span class="ico">🃏</span><span>稼働</span></button>
+    <button type="button" class="nav-btn" data-tab="life" onclick="switchTab('life')"><span class="ico">⚡</span><span>生活</span></button>
+    <button type="button" class="nav-btn" data-tab="assets" onclick="switchTab('assets')"><span class="ico">📈</span><span>資産</span></button>
+    <button type="button" class="nav-btn" data-tab="travel" onclick="switchTab('travel')"><span class="ico">✈️</span><span>渡航</span></button>
+    <button type="button" class="nav-btn" data-tab="career" onclick="switchTab('career')"><span class="ico">🛂</span><span>戦績</span></button>
+  </nav>
+</div>
+
+<!-- カスタム確認モーダル -->
+<div class="modal-bg" id="confirm-modal">
+  <div class="modal-box">
+    <div class="modal-title" id="confirm-title">確認</div>
+    <div class="modal-msg" id="confirm-msg">実行してもよろしいですか？</div>
+    <div class="btn-row">
+      <button type="button" class="btn-chip tactile btn-dark" onclick="closeConfirm()">キャンセル</button>
+      <button type="button" class="btn-chip tactile btn-sell" onclick="acceptConfirm()">実行する</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// =========================================================================
+// 0. 触覚フィードバック・Web Audio 効果音・リップル・収支ポップアップ
+// =========================================================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  try {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  } catch (_) { return null; }
+}
+
+function haptic(ms = 12) {
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (_) {}
+}
+
+function playSfx(type = "click") {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  try {
+    const now = ctx.currentTime;
+    if (type === "click") {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.045);
+      gain.gain.setValueAtTime(0.1, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.055);
+    } else if (type === "win") {
+      [523.25, 659.25, 783.99].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now + i * 0.055);
+        gain.gain.setValueAtTime(0.085, now + i * 0.055);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.16);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + i * 0.055); osc.stop(now + i * 0.055 + 0.17);
+      });
+    } else if (type === "loss") {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(185, now);
+      osc.frequency.exponentialRampToValueAtTime(92, now + 0.14);
+      gain.gain.setValueAtTime(0.075, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (type === "fanfare") {
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.075);
+        gain.gain.setValueAtTime(0.11, now + i * 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.28);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + i * 0.075); osc.stop(now + i * 0.075 + 0.3);
+      });
+    }
+  } catch (_) {}
+}
+
+function spawnFloatDelta(amount) {
+  if (!amount || Math.abs(amount) < 1) return;
+  const el = document.createElement("div");
+  el.className = "float-pop tabular " + (amount > 0 ? "plus" : "minus");
+  el.textContent = fmtYen(amount, true);
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+let confirmCallback = null;
+function openConfirm(title, msg, onOk) {
+  const tEl = document.getElementById("confirm-title");
+  const mEl = document.getElementById("confirm-msg");
+  const modal = document.getElementById("confirm-modal");
+  if (tEl) tEl.textContent = title;
+  if (mEl) mEl.textContent = msg;
+  confirmCallback = onOk;
+  if (modal) modal.classList.add("open");
+}
+function closeConfirm() {
+  const modal = document.getElementById("confirm-modal");
+  if (modal) modal.classList.remove("open");
+  confirmCallback = null;
+}
+function acceptConfirm() {
+  const cb = confirmCallback;
+  closeConfirm();
+  if (cb) cb();
+}
+
+document.addEventListener("pointerdown", (e) => {
+  const btn = e.target.closest("button");
+  if (!btn || btn.disabled) return;
+  btn.classList.add("is-pressed");
+  setTimeout(() => btn.classList.remove("is-pressed"), 140);
+  haptic(12);
+  playSfx("click");
+
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement("span");
+  ripple.className = "ripple";
+  ripple.style.width = ripple.style.height = size + "px";
+  ripple.style.left = (e.clientX - rect.left - size / 2) + "px";
+  ripple.style.top = (e.clientY - rect.top - size / 2) + "px";
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 440);
+});
+
+// =========================================================================
+// 1. マスターデータ
+// =========================================================================
+const WEEKDAYS = ["日", "月", "火", "水", "木", "金", "土"];
+const AUTOSAVE_KEY = "wpg_autosave_v1";
+const SLOT_KEYS = ["wpg_slot_1", "wpg_slot_2", "wpg_slot_3"];
+
+const CASH_TABLES = {
+  NL50:    { id: "NL50",    name: "NL50",          short: "NL50",  blinds: "$0.25/$0.5", buyin: 7500,    baseLvl: 22, sd: 1.9, maxWr: 0.42 },
+  NL200:   { id: "NL200",   name: "NL200",         short: "NL200", blinds: "$1/$2",      buyin: 30000,   baseLvl: 34, sd: 2.0, maxWr: 0.36 },
+  NL500:   { id: "NL500",   name: "NL500",         short: "NL500", blinds: "$2/$5",      buyin: 75000,   baseLvl: 48, sd: 2.1, maxWr: 0.32 },
+  NL1000:  { id: "NL1000",  name: "NL1000",        short: "NL1k",  blinds: "$5/$10",     buyin: 150000,  baseLvl: 62, sd: 2.2, maxWr: 0.28 },
+  NL2000:  { id: "NL2000",  name: "NL2000",        short: "NL2k",  blinds: "$10/$20",    buyin: 300000,  baseLvl: 74, sd: 2.3, maxWr: 0.24 },
+  NL5000:  { id: "NL5000",  name: "NL5000",        short: "NL5k",  blinds: "$25/$50",    buyin: 750000,  baseLvl: 84, sd: 2.4, maxWr: 0.20 },
+  NL10000: { id: "NL10000", name: "NL10000",       short: "NL10k", blinds: "$50/$100",   buyin: 1500000, baseLvl: 91, sd: 2.5, maxWr: 0.16 },
+  NL20000: { id: "NL20000", name: "NL20000",       short: "NL20k", blinds: "$100/$200",  buyin: 3000000, baseLvl: 96, sd: 2.6, maxWr: 0.14 },
+  VIP:     { id: "VIP",     name: "👑 招待制VIP卓", short: "👑VIP", blinds: "$100/$200+", buyin: 2500000, baseLvl: 68, sd: 3.1, maxWr: 0.38, isVip: true }
+};
+
+const CITIES = {
+  tokyo: {
+    id: "tokyo", flag: "🇯🇵", name: "東京", color: "#10b981", flight: 0, costMult: 1.0, softness: 0,
+    tables: ["NL50", "NL200"],
+    refresh: { name: "銭湯＆ラーメン", short: "銭湯", cost: 4000, hp: 52 },
+    desc: "拠点。資金が尽きたらバイトで再起可能。",
+    seasonal: null
+  },
+  seoul: {
+    id: "seoul", flag: "🇰🇷", name: "ソウル", color: "#3b82f6", flight: 45000, costMult: 1.0, softness: -2,
+    tables: ["NL200", "NL500", "NL1000"],
+    refresh: { name: "明洞サムギョプサル", short: "焼肉", cost: 8000, hp: 53 },
+    desc: "日本から一番近い海外遠征地。低〜中レートが充実。",
+    seasonal: { months: [10], name: "APT Seoul メイン", buyin: 220000, prize: 18000000, lvl: 56 }
+  },
+  taipei: {
+    id: "taipei", flag: "🇹🇼", name: "台北", color: "#06b6d4", flight: 50000, costMult: 0.85, softness: -3,
+    tables: ["NL200", "NL500", "NL1000"],
+    refresh: { name: "夜市＆足ツボ", short: "夜市", cost: 6000, hp: 54 },
+    desc: "物価が安く滞在しやすい中規模トナメの聖地。",
+    seasonal: { months: [5], name: "APT Taipei チャンピオン", buyin: 180000, prize: 15000000, lvl: 54 }
+  },
+  manila: {
+    id: "manila", flag: "🇵🇭", name: "マニラ", color: "#f59e0b", flight: 65000, costMult: 0.75, softness: -5,
+    tables: ["NL200", "NL500", "NL1000", "NL2000"],
+    refresh: { name: "高級スパ＆マンゴー", short: "スパ", cost: 7000, hp: 55 },
+    desc: "アジア屈指の激甘キャッシュ＆格安滞在費。",
+    seasonal: { months: [1, 2], name: "Manila Megastack", buyin: 150000, prize: 12000000, lvl: 50 }
+  },
+  macau: {
+    id: "macau", flag: "🇲🇴", name: "マカオ", color: "#ef4444", flight: 75000, costMult: 1.5, softness: -2,
+    tables: ["NL1000", "NL2000", "NL5000", "NL10000", "NL20000"],
+    refresh: { name: "コタイ高級飲茶", short: "飲茶", cost: 20000, hp: 55 },
+    desc: "アジア最高峰のハイステークス聖地。",
+    seasonal: { months: [3], name: "Macau High Roller", buyin: 1500000, prize: 120000000, lvl: 88 }
+  },
+  vegas: {
+    id: "vegas", flag: "🇺🇸", name: "ラスベガス", color: "#eab308", flight: 160000, costMult: 1.7, softness: -1,
+    tables: ["NL200", "NL500", "NL1000", "NL2000", "NL5000", "NL10000", "NL20000"],
+    refresh: { name: "ストリップ豪華ショー", short: "ショー", cost: 28000, hp: 56 },
+    desc: "ポーカーの首都。6〜7月はWSOP開催！",
+    seasonal: { months: [6, 7], name: "WSOP メインイベント", buyin: 1500000, prize: 300000000, lvl: 82 }
+  },
+  la: {
+    id: "la", flag: "🇺🇸", name: "ロサンゼルス", color: "#ec4899", flight: 155000, costMult: 1.8, softness: -4,
+    tables: ["NL500", "NL1000", "NL2000", "NL5000", "NL10000"],
+    refresh: { name: "サンタモニカ散歩", short: "散歩", cost: 18000, hp: 55 },
+    desc: "ライブキャッシュの本場。富裕層の甘い卓が多い。",
+    seasonal: { months: [2, 3], name: "LA Poker Classic", buyin: 1400000, prize: 140000000, lvl: 78 }
+  },
+  barcelona: {
+    id: "barcelona", flag: "🇪🇸", name: "バルセロナ", color: "#f97316", flight: 180000, costMult: 1.4, softness: -2,
+    tables: ["NL500", "NL1000", "NL2000", "NL5000"],
+    refresh: { name: "地中海パエリア", short: "パエリア", cost: 16000, hp: 56 },
+    desc: "欧州最大級のリゾート。8〜9月にEPT開催。",
+    seasonal: { months: [8, 9], name: "EPT Barcelona メイン", buyin: 850000, prize: 150000000, lvl: 80 }
+  },
+  prague: {
+    id: "prague", flag: "🇨🇿", name: "プラハ", color: "#8b5cf6", flight: 175000, costMult: 1.2, softness: 2,
+    tables: ["NL500", "NL1000", "NL2000", "NL5000"],
+    refresh: { name: "旧市街クラフトビール", short: "ビール", cost: 12000, hp: 54 },
+    desc: "冬の欧州決戦地。東欧の理論派が多くレベル高め。",
+    seasonal: { months: [12], name: "EPT Prague メイン", buyin: 850000, prize: 110000000, lvl: 83 }
+  },
+  monaco: {
+    id: "monaco", flag: "🇲🇨", name: "モンテカルロ", color: "#a855f7", flight: 210000, costMult: 2.3, softness: -3,
+    tables: ["NL2000", "NL5000", "NL10000", "NL20000"],
+    refresh: { name: "地中海ヨット＆フレンチ", short: "ヨット", cost: 45000, hp: 58 },
+    desc: "世界の大富豪が集う超ハイローラーの聖地。",
+    seasonal: { months: [4, 5], name: "EPT Monte Carlo", buyin: 900000, prize: 130000000, lvl: 85 }
+  }
+};
+
+const LIFESTYLES = {
+  frugal: { name: "質素", cost: 20000, hpBonus: -4, happyDelta: -0.5 },
+  normal: { name: "標準", cost: 35000, hpBonus: 0,  happyDelta: 0 },
+  luxury: { name: "豪遊", cost: 85000, hpBonus: 8,  happyDelta: 1.5 }
+};
+
+const STOCKS_MASTER = [
+  { id: "sp500",  name: "米国インデックス", icon: "🇺🇸", desc: "安定成長＋日曜に0.06%配当", initPrice: 10000, drift: 0.00028, vol: 0.007, divRate: 0.0006, color: "#10b981" },
+  { id: "aitech", name: "AIテック成長株",   icon: "🤖", desc: "高成長・中〜高ボラティリティ", initPrice: 25000, drift: 0.00048, vol: 0.022, divRate: 0,      color: "#38bdf8" },
+  { id: "meme",   name: "ミーム仮想通貨",   icon: "🐕", desc: "超ハイリスク・プロの罠",     initPrice: 1000,  drift: 0.00015, vol: 0.075, divRate: 0,      color: "#f59e0b" }
+];
+
+const REAL_ESTATE_MASTER = [
+  { id: "re_room",     type: "invest", name: "ワンルーム投資物件", icon: "🏢", price: 12000000,  weeklyRent: 22000,  prestige: 5,  desc: "日曜に家賃 +¥22,000" },
+  { id: "re_apt",      type: "invest", name: "1棟アパート",       icon: "🏘️", price: 45000000,  weeklyRent: 88000,  prestige: 16, desc: "日曜に家賃 +¥88,000" },
+  { id: "re_bldg",     type: "invest", name: "商業ビル1棟",       icon: "🏦", price: 180000000, weeklyRent: 380000, prestige: 42, desc: "日曜に家賃 +¥380,000" },
+  { id: "home_tokyo",  type: "home", cityId: "tokyo",  name: "東京タワマン",     icon: "🗼", price: 80000000,  hpBonus: 5,  prestige: 25, happy: 10, desc: "東京の週生活費無料＆休養回復+5" },
+  { id: "home_vegas",  type: "home", cityId: "vegas",  name: "ラスベガス豪邸",   icon: "🏜️", price: 150000000, hpBonus: 8,  prestige: 45, happy: 15, desc: "ベガスの週生活費無料＆休養回復+8" },
+  { id: "home_monaco", type: "home", cityId: "monaco", name: "モンテカルロ別荘", icon: "🏰", price: 350000000, hpBonus: 12, prestige: 80, happy: 20, desc: "モンテカルロ滞在費無料＆休養回復+12" }
+];
+
+const SHOP_MASTER = [
+  { id: "w_rolex",   cat: "watch", name: "ロレックス",         icon: "⌚", price: 2200000,  sellRate: 0.75, prestige: 12, connBonus: 2, vipBonus: 0.03, desc: "交流人脈+2 / VIP招待率UP（75%売却可）" },
+  { id: "w_patek",   cat: "watch", name: "パテックフィリップ", icon: "👑", price: 14000000, sellRate: 0.75, prestige: 55, connBonus: 6, vipBonus: 0.10, desc: "交流人脈+6 / VIP招待率大UP（75%売却可）" },
+  { id: "c_jp",      cat: "car",   name: "国産スポーツカー",   icon: "🚗", price: 5500000,  sellRate: 0.65, upkeep: 8000,  prestige: 15, hpRec: 10, desc: "週維持¥8,000 / 日曜体力+10（65%売却可）" },
+  { id: "c_911",     cat: "car",   name: "ポルシェ 911",       icon: "🏎️", price: 22000000, sellRate: 0.65, upkeep: 25000, prestige: 38, hpRec: 15, desc: "週維持¥25,000 / 日曜体力+15（65%売却可）" },
+  { id: "c_ferrari", cat: "car",   name: "フェラーリ",         icon: "🔥", price: 48000000, sellRate: 0.65, upkeep: 55000, prestige: 75, hpRec: 20, desc: "週維持¥55,000 / 日曜体力+20（65%売却可）" },
+  { id: "e_wine",    cat: "ent",   consumable: true, name: "高級ワイン＆葉巻", icon: "🍷", price: 120000, hpFull: true, happyAdd: 6,  desc: "即座に体力全回復 ＆ 幸福度+6" },
+  { id: "e_party",   cat: "ent",   consumable: true, name: "VIP豪遊パーティー", icon: "🥂", price: 450000, hpFull: true, connAdd: 10, happyAdd: 14, desc: "即座に体力全回復 ＆ 人脈+10 ＆ 幸福度+14" }
+];
+
+// =========================================================================
+// 2. 状態管理 ＆ 年収集計・セーブ／ロード
+// =========================================================================
+let state = null;
+let activeTab = "grind";
+let assetSubTab = "stocks";
+let progMode = "daily";
+let grindDays = 1;
+let chartMode = "assets";
+let chartCollapsed = false;
+let weekPlan = Array(7).fill(null);
+let lastWeekPlan = null;
+
+function createYearEntry(year, age) {
+  return {
+    year,
+    age,
+    pokerProfit: 0,
+    pokerEv: 0,
+    baitoIncome: 0,
+    passiveIncome: 0,
+    investGain: 0
+  };
+}
+
+function getYearStat(year = state.date.getFullYear()) {
+  if (!state.yearlyStats) state.yearlyStats = {};
+  if (!state.yearlyStats[year]) {
+    state.yearlyStats[year] = createYearEntry(year, state.age);
+  }
+  return state.yearlyStats[year];
+}
+
+function getAnnualIncome(ys) {
+  if (!ys) return 0;
+  return Math.round((ys.pokerProfit || 0) + (ys.baitoIncome || 0) + (ys.passiveIncome || 0) + (ys.investGain || 0));
+}
+
+function getAllYearsSorted() {
+  if (!state || !state.yearlyStats) return [];
+  getYearStat(state.date.getFullYear());
+  return Object.values(state.yearlyStats).sort((a, b) => a.year - b.year);
+}
+
+function getBestAnnualIncome() {
+  const list = getAllYearsSorted();
+  if (!list.length) return 0;
+  return Math.max(...list.map(y => getAnnualIncome(y)));
+}
+
+function initState(name, year, age, bankroll) {
+  const conns = {};
+  Object.keys(CITIES).forEach(k => { conns[k] = 0; });
+  const stocks = {};
+  STOCKS_MASTER.forEach(s => {
+    stocks[s.id] = { price: s.initPrice, prevPrice: s.initPrice, shares: 0, costBasis: 0, history: [s.initPrice] };
+  });
+  const realEstate = {};
+  REAL_ESTATE_MASTER.forEach(r => { realEstate[r.id] = 0; });
+
+  const yearlyStats = {};
+  yearlyStats[year] = createYearEntry(year, age);
+
+  return {
+    name,
+    date: new Date(year, 3, 1),
+    birthMonth: 3,
+    birthDay: 1,
+    age,
+    dayCount: 1,
+    city: "tokyo",
+    bankroll,
+    evBankroll: bankroll,
+    debt: 0,
+    skill: 25.0,
+    stamina: 100,
+    happiness: 50,
+    daysWithoutPoker: 0,
+    lifestyle: "normal",
+    staking: false,
+    conns,
+    vipAvailable: false,
+    visited: ["tokyo"],
+    titles: [],
+    baitoTotal: 0,
+    deportCount: 0,
+    stocks,
+    realEstate,
+    ownedItems: [],
+    pokerStats: {
+      cashProfit: 0, cashEv: 0, cashDays: 0,
+      mttProfit: 0, mttEv: 0, mttEntries: 0, mttCashes: 0, mttWins: 0,
+      bestDay: 0, worstDay: 0
+    },
+    yearlyStats,
+    logs: [],
+    history: [{ day: 0, real: bankroll, ev: bankroll, netWorth: bankroll, pokerReal: 0, pokerEv: 0 }]
+  };
+}
+
+function serializeState(st) {
+  const copy = JSON.parse(JSON.stringify(st));
+  copy.dateISO = st.date.toISOString();
+  delete copy.date;
+  return {
+    savedAt: new Date().toISOString(),
+    meta: {
+      name: st.name,
+      age: st.age,
+      city: st.city,
+      dayCount: st.dayCount,
+      dateStr: formatDateStr(st.date),
+      netWorth: getNetWorth(st)
+    },
+    state: copy
+  };
+}
+
+function deserializeState(payload) {
+  if (!payload || !payload.state) return null;
+  const s = payload.state;
+  s.date = new Date(s.dateISO || Date.now());
+  delete s.dateISO;
+  delete s.tilt;
+  if (!s.pokerStats) {
+    s.pokerStats = { cashProfit: 0, cashEv: 0, cashDays: 0, mttProfit: 0, mttEv: 0, mttEntries: 0, mttCashes: 0, mttWins: 0, bestDay: 0, worstDay: 0 };
+  }
+  const curY = s.date.getFullYear();
+  if (!s.yearlyStats || typeof s.yearlyStats !== "object") {
+    s.yearlyStats = {};
+  }
+  if (!s.yearlyStats[curY]) {
+    const entry = createYearEntry(curY, s.age || 22);
+    if (Object.keys(s.yearlyStats).length === 0) {
+      entry.pokerProfit = (s.pokerStats.cashProfit || 0) + (s.pokerStats.mttProfit || 0);
+      entry.pokerEv = (s.pokerStats.cashEv || 0) + (s.pokerStats.mttEv || 0);
+      entry.baitoIncome = s.baitoTotal || 0;
+    }
+    s.yearlyStats[curY] = entry;
+  }
+  if (!s.conns) s.conns = {};
+  Object.keys(CITIES).forEach(k => { if (typeof s.conns[k] !== "number") s.conns[k] = 0; });
+  if (!s.stocks) s.stocks = {};
+  STOCKS_MASTER.forEach(m => {
+    if (!s.stocks[m.id]) s.stocks[m.id] = { price: m.initPrice, prevPrice: m.initPrice, shares: 0, costBasis: 0, history: [m.initPrice] };
+  });
+  if (!s.realEstate) s.realEstate = {};
+  REAL_ESTATE_MASTER.forEach(r => { if (typeof s.realEstate[r.id] !== "number") s.realEstate[r.id] = 0; });
+  if (!Array.isArray(s.ownedItems)) s.ownedItems = [];
+  if (!Array.isArray(s.logs)) s.logs = [];
+  if (!Array.isArray(s.visited)) s.visited = [s.city || "tokyo"];
+  if (!Array.isArray(s.titles)) s.titles = [];
+  if (!Array.isArray(s.history)) s.history = [{ day: 0, real: s.bankroll, ev: s.evBankroll, netWorth: s.bankroll, pokerReal: 0, pokerEv: 0 }];
+  s.stamina = clamp(typeof s.stamina === "number" ? s.stamina : 100, 0, 100);
+  s.happiness = clamp(typeof s.happiness === "number" ? s.happiness : 50, 0, 100);
+  return s;
+}
+
+function saveToKey(key, flash = true) {
+  if (!state) return false;
+  try {
+    localStorage.setItem(key, JSON.stringify(serializeState(state)));
+    if (flash) flashSaveBadge();
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+function readFromKey(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function autoSave() { saveToKey(AUTOSAVE_KEY, true); }
+
+function flashSaveBadge() {
+  const el = document.getElementById("hdr-save-badge");
+  if (!el) return;
+  el.classList.add("flash");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("flash"), 1400);
+}
+
+// =========================================================================
+// 3. 数学・フォーマット・資産計算
+// =========================================================================
+function randn() {
+  let u = 0, v = 0;
+  while (u === 0) u = Math.random();
+  while (v === 0) v = Math.random();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function normalCdf(x) {
+  const t = 1 / (1 + 0.2316419 * Math.abs(x));
+  const d = 0.3989423 * Math.exp(-x * x / 2);
+  const prob = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+  return x > 0 ? 1 - prob : prob;
+}
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function formatDateStr(d) {
+  return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function formatSavedTime(iso) {
+  const d = new Date(iso);
+  return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function fmtYen(n, sign = false) {
+  const abs = Math.abs(Math.round(n));
+  const s = n < 0 ? "-" : (sign && n > 0 ? "+" : "");
+  return s + "¥" + abs.toLocaleString("ja-JP");
+}
+
+function fmtShort(n, sign = false) {
+  const abs = Math.abs(n);
+  const s = n < 0 ? "-" : (sign && n > 0 ? "+" : "");
+  if (abs >= 100000000) return s + "¥" + (abs / 100000000).toFixed(2) + "億";
+  if (abs >= 10000) return s + "¥" + Math.round(abs / 10000).toLocaleString() + "万";
+  return fmtYen(n, sign);
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+function getStocksValue(st = state) {
+  return Math.round(STOCKS_MASTER.reduce((sum, s) => sum + (st.stocks[s.id]?.shares || 0) * (st.stocks[s.id]?.price || 0), 0));
+}
+function getRealEstateValue(st = state) {
+  return Math.round(REAL_ESTATE_MASTER.reduce((sum, r) => sum + (st.realEstate[r.id] || 0) * r.price * 0.85, 0));
+}
+function getLuxuryValue(st = state) {
+  return Math.round((st.ownedItems || []).reduce((sum, id) => {
+    const it = SHOP_MASTER.find(x => x.id === id);
+    return sum + (it && it.sellRate ? it.price * it.sellRate : 0);
+  }, 0));
+}
+function getNetWorth(st = state) {
+  return Math.round(st.bankroll + getStocksValue(st) + getRealEstateValue(st) + getLuxuryValue(st) - st.debt);
+}
+function getPrestige() {
+  let p = state.titles.length * 10;
+  REAL_ESTATE_MASTER.forEach(r => { p += (state.realEstate[r.id] || 0) * r.prestige; });
+  state.ownedItems.forEach(id => {
+    const it = SHOP_MASTER.find(x => x.id === id);
+    if (it && it.prestige) p += it.prestige;
+  });
+  return p;
+}
+function hasHomeInCity(cityId) {
+  return REAL_ESTATE_MASTER.some(r => r.type === "home" && r.cityId === cityId && (state.realEstate[r.id] || 0) > 0);
+}
+function getWeeklyPassive() {
+  let rent = 0;
+  REAL_ESTATE_MASTER.forEach(r => { if (r.type === "invest") rent += (state.realEstate[r.id] || 0) * r.weeklyRent; });
+  const spVal = (state.stocks.sp500?.shares || 0) * (state.stocks.sp500?.price || 0);
+  return rent + Math.round(spVal * 0.0006);
+}
+function getWeeklyCost() {
+  const city = CITIES[state.city];
+  const life = hasHomeInCity(state.city) ? 0 : Math.round(LIFESTYLES[state.lifestyle].cost * city.costMult);
+  let car = 0;
+  state.ownedItems.forEach(id => {
+    const it = SHOP_MASTER.find(x => x.id === id);
+    if (it && it.upkeep) car += it.upkeep;
+  });
+  return { life, car, total: life + car };
+}
+function getBonuses() {
+  let connBonus = 0, vipBonus = 0, carHp = 0, homeHp = 0;
+  state.ownedItems.forEach(id => {
+    const it = SHOP_MASTER.find(x => x.id === id);
+    if (!it) return;
+    if (it.connBonus) connBonus += it.connBonus;
+    if (it.vipBonus) vipBonus += it.vipBonus;
+    if (it.hpRec) carHp += it.hpRec;
+  });
+  REAL_ESTATE_MASTER.forEach(r => {
+    if (r.type === "home" && (state.realEstate[r.id] || 0) > 0) homeHp += r.hpBonus;
+  });
+  return { connBonus, vipBonus, carHp, homeHp };
+}
+function getLifeTitle() {
+  const nw = getNetWorth();
+  const passive = getWeeklyPassive();
+  const cost = getWeeklyCost().total;
+  const hasHome = REAL_ESTATE_MASTER.some(r => r.type === "home" && state.realEstate[r.id] > 0);
+  if (nw >= 500000000 && passive >= cost) return "👑 不動産王レジェンド";
+  if (nw >= 200000000) return "💎 超富裕層ハイローラー";
+  if (passive > 0 && passive >= cost && nw >= 50000000) return "🌴 完全FIRE達成プロ";
+  if (hasHome && nw >= 80000000) return "🏙️ タワマン・豪邸プロ";
+  if (getStocksValue() + getRealEstateValue() >= 15000000) return "📈 投資家グラインダー";
+  if (nw >= 10000000) return "🔥 実力派ハイステークス";
+  if (nw >= 2500000) return "🃏 専業ポーカープロ";
+  if (state.debt > 0) return "💸 借金返済中の崖っぷち";
+  return "🏠 ボロアパートのグラインダー";
+}
+
+// =========================================================================
+// 4. ポーカー計算（ハードコアバランス ＆ 疲労ペナルティ）
+// =========================================================================
+function getFatigueInfo(hp = state.stamina) {
+  const ageResist = state.age >= 30 ? Math.min(0.3, (state.age - 28) * 0.02) : 0;
+  if (hp < 20) {
+    const pen = +(9 * (1 - ageResist)).toFixed(1);
+    return { level: "critical", label: `限界疲労 -${pen.toFixed(1)}`, pen };
+  }
+  if (hp < 40) {
+    const pen = +(4 * (1 - ageResist)).toFixed(1);
+    return { level: "tired", label: `やや疲労 -${pen.toFixed(1)}`, pen };
+  }
+  return { level: "ok", label: "万全", pen: 0 };
+}
+
+function getEffectiveSkill(hp = state.stamina) {
+  const f = getFatigueInfo(hp);
+  return Math.max(1, state.skill - f.pen);
+}
+
+function getTableMetrics(tableKey) {
+  const tbl = CASH_TABLES[tableKey];
+  const city = CITIES[state.city];
+  const conn = state.conns[state.city] || 0;
+  const connBonus = Math.min(6, conn * 0.08);
+  const tableLvl = Math.max(12, tbl.baseLvl + city.softness - connBonus);
+  const mySkill = getEffectiveSkill();
+  const diff = mySkill - tableLvl;
+
+  const rawEdge = Math.tanh(diff / 28) * tbl.maxWr;
+  const rakeDrag = tableKey === "NL50" ? 0.07 : (tableKey === "NL200" ? 0.055 : 0.04);
+  const evInBuyins = rawEdge - rakeDrag;
+  const evYen = evInBuyins * tbl.buyin;
+  const sdYen = tbl.sd * tbl.buyin;
+  const winProb = normalCdf(evInBuyins / tbl.sd) * 100;
+
+  let badge = { text: "⚖️ 拮抗", cls: "ev-even" };
+  if (evInBuyins >= 0.16) badge = { text: "🔥 超+EV", cls: "ev-super" };
+  else if (evInBuyins >= 0.04) badge = { text: "✅ +EV", cls: "ev-plus" };
+  else if (evInBuyins >= -0.04) badge = { text: "⚖️ 拮抗", cls: "ev-even" };
+  else if (evInBuyins >= -0.14) badge = { text: "⚠️ -EV", cls: "ev-minus" };
+  else badge = { text: "💀 格上", cls: "ev-danger" };
+
+  return { tbl, tableLvl, diff, evInBuyins, evYen, sdYen, winProb, badge };
+}
+
+function calcSkillGain(base, cap) {
+  if (state.skill >= cap) return 0;
+  let mult = 1.0;
+  if (state.skill >= 85) mult = 0.08;
+  else if (state.skill >= 75) mult = 0.16;
+  else if (state.skill >= 60) mult = 0.35;
+  else if (state.skill >= 40) mult = 0.65;
+  return Math.min(cap - state.skill, base * mult);
+}
+
+// =========================================================================
+// 5. 1日進行コア（年越し決算・年収集計込み）
+// =========================================================================
+function pushLog(text, cls = "info") {
+  state.logs.unshift({ date: formatDateStr(state.date), text, cls });
+  if (state.logs.length > 50) state.logs.pop();
+}
+
+function setBanner(text, cls = "info") {
+  const el = document.getElementById("latest-banner");
+  if (!el) return;
+  el.className = "result-banner " + cls;
+  el.innerHTML = `<span>${text}</span>`;
+  el.classList.remove("banner-pop");
+  void el.offsetWidth;
+  el.classList.add("banner-pop");
+}
+
+function finishDay(playedOrStudied, silent = false) {
+  if (playedOrStudied) state.daysWithoutPoker = 0;
+  else state.daysWithoutPoker++;
+
+  STOCKS_MASTER.forEach(s => {
+    const st = state.stocks[s.id];
+    st.prevPrice = st.price;
+    const pct = s.drift + randn() * s.vol;
+    st.price = Math.max(10, Math.round(st.price * Math.exp(pct)));
+    st.history.push(st.price);
+    if (st.history.length > 30) st.history.shift();
+  });
+
+  const prevYear = state.date.getFullYear();
+  const prevMonth = state.date.getMonth();
+  const prevDay = state.date.getDate();
+
+  // 日曜決済はその日の年・年齢に対して計上
+  if (state.date.getDay() === 0) {
+    const passive = getWeeklyPassive();
+    const cost = getWeeklyCost();
+    const bonuses = getBonuses();
+    const life = LIFESTYLES[state.lifestyle];
+
+    if (passive > 0) {
+      state.bankroll += passive;
+      state.evBankroll += passive;
+      const ys = getYearStat(state.date.getFullYear());
+      ys.passiveIncome += passive;
+    }
+    state.bankroll -= cost.total;
+    state.evBankroll -= cost.total;
+
+    if (state.debt > 0) state.debt += Math.round(state.debt * 0.02);
+    if (bonuses.carHp > 0) state.stamina = clamp(state.stamina + bonuses.carHp, 0, 100);
+    state.happiness = clamp(state.happiness + life.happyDelta + (passive >= cost.total && passive > 0 ? 0.8 : 0), 0, 100);
+
+    if (state.daysWithoutPoker >= 14 && state.skill > 20) {
+      state.skill = Math.max(20, state.skill - 0.4);
+      pushLog(`⚠️ 2週間以上ポーカーから離れ勘が鈍った（スキル -0.4）`, "loss");
+    }
+    pushLog(`📅 日曜決済: 固定費 -${fmtYen(cost.total)}${passive > 0 ? ` / 不労所得 +${fmtYen(passive)}` : ""}`, passive >= cost.total ? "win" : "info");
+  }
+
+  // 1日進める
+  state.date.setDate(state.date.getDate() + 1);
+  state.dayCount++;
+  const newYear = state.date.getFullYear();
+
+  // 年越し（12/31 → 1/1）決算処理
+  if (newYear > prevYear) {
+    const prevStat = getYearStat(prevYear);
+    const annualTotal = getAnnualIncome(prevStat);
+    pushLog(
+      `🎊 <strong>${prevYear}年 決算</strong>：年収 <strong>${fmtYen(annualTotal, true)}</strong>（ポーカー収支 ${fmtYen(prevStat.pokerProfit, true)}）`,
+      annualTotal >= 0 ? "event" : "loss"
+    );
+    if (!silent) {
+      showToast(`🎊 ${prevYear}年決算：年収 ${fmtShort(annualTotal, true)}`);
+      playSfx("fanfare");
+    }
+    // 新年の年度データ初期化
+    getYearStat(newYear);
+  }
+
+  // 誕生日チェック
+  if (state.date.getMonth() === state.birthMonth && state.date.getDate() === state.birthDay && !(prevMonth === state.birthMonth && prevDay === state.birthDay)) {
+    state.age++;
+    const curYs = getYearStat(newYear);
+    curYs.age = state.age;
+    pushLog(`🎂 誕生日！${state.age}歳になった`, "event");
+    if (!silent) { showToast(`🎂 ${state.age}歳の誕生日おめでとう！`); playSfx("fanfare"); }
+  }
+
+  // VIP卓招待判定
+  const conn = state.conns[state.city] || 0;
+  const vipProb = ((conn - 45) / 300) + getBonuses().vipBonus * 0.25;
+  if (state.city !== "tokyo" && conn >= 50 && Math.random() < vipProb) {
+    if (!state.vipAvailable) {
+      state.vipAvailable = true;
+      pushLog(`👑 現地人脈から「招待制プライベートVIP卓」の案内が届いた！`, "event");
+      if (!silent) { showToast("👑 招待制VIP卓が出現しました！"); playSfx("fanfare"); }
+    }
+  } else {
+    state.vipAvailable = false;
+  }
+
+  // 破産・強制帰国チェック
+  let deported = false;
+  if (state.bankroll < 0) {
+    if (state.city !== "tokyo") {
+      const addDebt = Math.abs(Math.round(state.bankroll)) + 100000;
+      state.debt += addDebt;
+      state.bankroll = 10000;
+      state.city = "tokyo";
+      state.deportCount++;
+      state.happiness = clamp(state.happiness - 10, 0, 100);
+      pushLog(`✈️ 資金ショート！借金 ${fmtYen(addDebt)} を背負いLCCで東京へ強制帰国…`, "loss");
+      setBanner(`✈️ 資金ショートで東京へ強制帰国！バイトから再起せよ`, "loss");
+      if (!silent) playSfx("loss");
+      deported = true;
+    } else {
+      const addDebt = Math.abs(Math.round(state.bankroll)) + 30000;
+      state.debt += addDebt;
+      state.bankroll = 5000;
+      pushLog(`💸 資金不足で借金が ${fmtYen(addDebt)} 増加。東京でバイトしよう`, "loss");
+    }
+  }
+
+  const ps = state.pokerStats;
+  state.history.push({
+    day: state.dayCount,
+    real: Math.round(state.bankroll),
+    ev: Math.round(state.evBankroll),
+    netWorth: getNetWorth(),
+    pokerReal: Math.round(ps.cashProfit + ps.mttProfit),
+    pokerEv: Math.round(ps.cashEv + ps.mttEv)
+  });
+  if (state.history.length > 90) state.history.shift();
+  return deported;
+}
+
+function executeSingleDayAction(act, silent = false) {
+  const ys = getYearStat();
+
+  if (act.kind === "cash") {
+    const tbl = CASH_TABLES[act.tableKey];
+    const req = state.staking ? tbl.buyin * 0.5 : tbl.buyin;
+    if (state.bankroll < req * 0.6) {
+      return { ok: false, delta: 0, msg: `⚠️ 資金不足：${tbl.name} には最低 ${fmtYen(req * 0.6)} 必要`, cls: "loss", sfx: "loss", deported: false };
+    }
+    const m = getTableMetrics(act.tableKey);
+
+    let res = m.evYen + randn() * m.sdYen;
+    let ev = m.evYen;
+    if (state.staking) { res *= 0.5; ev *= 0.5; }
+
+    state.bankroll += res;
+    state.evBankroll += ev;
+    state.pokerStats.cashProfit += res;
+    state.pokerStats.cashEv += ev;
+    state.pokerStats.cashDays++;
+    ys.pokerProfit += res;
+    ys.pokerEv += ev;
+    if (res > state.pokerStats.bestDay) state.pokerStats.bestDay = res;
+    if (res < state.pokerStats.worstDay) state.pokerStats.worstDay = res;
+
+    state.stamina = clamp(state.stamina - 18, 0, 100);
+
+    const cap = Math.min(98, m.tableLvl + 3);
+    const challenge = m.tableLvl > state.skill ? 1.4 : 0.7;
+    state.skill = clamp(state.skill + calcSkillGain(0.32 * challenge, cap), 0, 100);
+
+    const deported = finishDay(true, silent);
+    return {
+      ok: true, delta: res,
+      msg: `🃏 ${tbl.name}: ${fmtYen(res, true)} (EV:${fmtYen(ev, true)})`,
+      cls: res >= 0 ? "win" : "loss",
+      sfx: res >= 0 ? "win" : "loss",
+      deported
+    };
+  }
+
+  if (act.kind === "tourney") {
+    const t = act.tourney;
+    const cost = state.staking ? t.buyin * 0.5 : t.buyin;
+    if (state.bankroll < cost) {
+      return { ok: false, delta: 0, msg: `⚠️ 参加費（${fmtYen(cost)}）が不足`, cls: "loss", sfx: "loss", deported: false };
+    }
+    state.bankroll -= cost;
+    state.evBankroll -= cost;
+
+    const diff = getEffectiveSkill() - t.lvl;
+    const roi = clamp(Math.tanh(diff / 30) * 0.55 - 0.1, -0.4, 0.45);
+    const evReturn = t.buyin * (1 + roi) * (state.staking ? 0.5 : 1);
+    state.evBankroll += evReturn;
+
+    const shift = clamp(diff * 0.0012, -0.04, 0.05);
+    const r = Math.random();
+    let payout = 0, resText = "敗退", cls = "loss", sfx = "loss";
+
+    if (r < 0.003 + Math.max(0, shift * 0.08)) {
+      payout = t.prize; resText = "🏆 優勝！！"; cls = "event"; sfx = "fanfare";
+      state.titles.push(`${state.date.getFullYear()}年 ${t.label}`);
+      state.happiness = clamp(state.happiness + 18, 0, 100);
+    } else if (r < 0.015 + Math.max(0, shift * 0.25)) {
+      payout = t.prize * (0.15 + Math.random() * 0.25); resText = "🔥 ファイナルテーブル"; cls = "win"; sfx = "fanfare";
+    } else if (r < 0.06 + Math.max(0, shift * 0.6)) {
+      payout = t.buyin * (4 + Math.random() * 6); resText = "✨ ディープラン"; cls = "win"; sfx = "fanfare";
+    } else if (r < 0.19 + shift) {
+      payout = t.buyin * (1.7 + Math.random() * 0.9); resText = "✅ インマネ"; cls = "win"; sfx = "win";
+    } else if (r < 0.23) {
+      resText = "💔 バブル敗退";
+    }
+
+    let net = -cost;
+    if (payout > 0) {
+      const share = state.staking ? payout * 0.5 : payout;
+      state.bankroll += share;
+      net = share - cost;
+      state.pokerStats.mttCashes++;
+      if (cls === "event") state.pokerStats.mttWins++;
+    }
+    state.pokerStats.mttProfit += net;
+    state.pokerStats.mttEntries++;
+    state.pokerStats.mttEv += (evReturn - cost);
+    ys.pokerProfit += net;
+    ys.pokerEv += (evReturn - cost);
+    if (net > state.pokerStats.bestDay) state.pokerStats.bestDay = net;
+    if (net < state.pokerStats.worstDay) state.pokerStats.worstDay = net;
+
+    state.skill = clamp(state.skill + calcSkillGain(0.4, Math.min(98, t.lvl + 4)), 0, 100);
+    state.stamina = clamp(state.stamina - t.hpCost, 0, 100);
+    const deported = finishDay(true, silent);
+    return { ok: true, delta: net, msg: `🏆 ${t.label} ${resText} (${fmtYen(net, true)})`, cls, sfx, deported };
+  }
+
+  const la = act.life;
+  if (la.cost && state.bankroll < la.cost) {
+    return { ok: false, delta: 0, msg: `⚠️ 資金（${fmtYen(la.cost)}）が不足`, cls: "loss", sfx: "loss", deported: false };
+  }
+  let played = false, delta = 0, msg = "", cls = "info", sfx = "click";
+
+  if (la.type === "rest") {
+    delta = -(la.cost || 0);
+    state.bankroll += delta; state.evBankroll += delta;
+    const agePen = state.age >= 30 ? Math.min(8, Math.floor((state.age - 28) / 2)) : 0;
+    const life = LIFESTYLES[state.lifestyle];
+    const b = getBonuses();
+    const hpAdd = Math.max(15, la.hpGain + life.hpBonus + b.homeHp - agePen);
+    state.stamina = clamp(state.stamina + hpAdd, 0, 100);
+    msg = `${la.label}: 体力+${hpAdd}`; cls = "win"; sfx = "win";
+  } else if (la.type === "social") {
+    delta = -la.cost;
+    state.bankroll += delta; state.evBankroll += delta;
+    const gain = 6 + Math.floor(Math.random() * 5) + getBonuses().connBonus;
+    state.conns[state.city] = clamp((state.conns[state.city] || 0) + gain, 0, 100);
+    state.stamina = clamp(state.stamina - la.hpCost, 0, 100);
+    msg = `🤝 現地交流: 人脈+${gain}`; sfx = "win";
+  } else if (la.type === "study" || la.type === "coach") {
+    played = true;
+    delta = -(la.cost || 0);
+    state.bankroll += delta; state.evBankroll += delta;
+    const gain = calcSkillGain(la.baseGain, la.cap);
+    state.skill = clamp(state.skill + gain, 0, 100);
+    state.stamina = clamp(state.stamina - la.hpCost, 0, 100);
+    msg = `${la.label}: スキル+${gain.toFixed(2)}${gain === 0 ? "(上限)" : ""}`; sfx = "win";
+  } else if (la.type === "baito") {
+    delta = la.pay;
+    state.bankroll += delta; state.evBankroll += delta;
+    state.baitoTotal += delta;
+    ys.baitoIncome += delta;
+    state.stamina = clamp(state.stamina - la.hpCost, 0, 100);
+    if (la.skillMicro) state.skill = clamp(state.skill + calcSkillGain(la.skillMicro, 50), 0, 100);
+    msg = `${la.label}: +${fmtYen(delta)}`; cls = "win"; sfx = "win";
+  }
+  const deported = finishDay(played, silent);
+  return { ok: true, delta, msg, cls, sfx, deported };
+}
+
+function handleActionTap(actionObj) {
+  if (progMode === "weekly") {
+    const idx = weekPlan.findIndex(x => x === null);
+    if (idx === -1) {
+      showToast("7日分すべて埋まっています（枠タップで削除）");
+      return;
+    }
+    weekPlan[idx] = actionObj;
+    renderPlanner();
+    return;
+  }
+
+  if (actionObj.kind === "cash" && grindDays > 1) {
+    let totalDelta = 0, ran = 0, lastRes = null;
+    for (let i = 0; i < grindDays; i++) {
+      const r = executeSingleDayAction(actionObj, false);
+      if (!r.ok) {
+        if (ran === 0) { showToast(r.msg); setBanner(r.msg, "loss"); playSfx("loss"); return; }
+        break;
+      }
+      totalDelta += r.delta; ran++; lastRes = r;
+      if (r.deported || actionObj.tableKey === "VIP") break;
+    }
+    if (ran > 0) {
+      const tbl = CASH_TABLES[actionObj.tableKey];
+      const msg = `🃏 ${tbl.name} (${ran}日連続): ${fmtYen(totalDelta, true)}`;
+      pushLog(msg, totalDelta >= 0 ? "win" : "loss");
+      if (!lastRes.deported) setBanner(msg, totalDelta >= 0 ? "win" : "loss");
+      spawnFloatDelta(totalDelta);
+      playSfx(totalDelta >= 0 ? "win" : "loss");
+      autoSave();
+      renderAll();
+    }
+    return;
+  }
+
+  const r = executeSingleDayAction(actionObj, false);
+  if (!r.ok) {
+    showToast(r.msg); setBanner(r.msg, "loss"); playSfx("loss");
+    return;
+  }
+  pushLog(r.msg, r.cls);
+  if (!r.deported) setBanner(r.msg, r.cls);
+  spawnFloatDelta(r.delta);
+  playSfx(r.sfx);
+  autoSave();
+  renderAll();
+}
+
+// =========================================================================
+// 6. 週間プランナー機能
+// =========================================================================
+function simulateWeekStamina() {
+  let hp = state.stamina;
+  const agePen = state.age >= 30 ? Math.min(8, Math.floor((state.age - 28) / 2)) : 0;
+  const lifeBonus = LIFESTYLES[state.lifestyle].hpBonus;
+  const homeHp = getBonuses().homeHp;
+  const slots = [];
+  const warns = [];
+
+  for (let i = 0; i < 7; i++) {
+    const act = weekPlan[i];
+    const d = new Date(state.date);
+    d.setDate(d.getDate() + i);
+    const wd = WEEKDAYS[d.getDay()];
+
+    if (!act) {
+      slots.push({ wd, hp, overwork: false, fatigued: false });
+      continue;
+    }
+    const isGrind = (act.kind === "cash" || act.kind === "tourney");
+    const overwork = isGrind && hp < 20;
+    const fatigued = isGrind && hp >= 20 && hp < 40;
+
+    let delta = 0;
+    if (isGrind) {
+      delta = -(act.kind === "cash" ? 18 : (act.tourney.hpCost || 18));
+    } else if (act.life.type === "rest") {
+      delta = Math.max(15, act.life.hpGain + lifeBonus + homeHp - agePen);
+    } else {
+      delta = -(act.life.hpCost || 12);
+    }
+    hp = clamp(hp + delta, 0, 100);
+    if (overwork) warns.push(`${wd}曜:限界疲労`);
+    else if (fatigued) warns.push(`${wd}曜:やや疲労`);
+    slots.push({ wd, hp, overwork, fatigued });
+  }
+  return { slots, warns };
+}
+
+function applyWeekPreset(preset) {
+  const restAct = { kind: "life", short: "🛌休養", life: { type: "rest", label: "🛌 ホテルで完全休養", cost: 0, hpGain: 45 } };
+  if (preset === "clear") {
+    weekPlan = Array(7).fill(null);
+  } else if (preset === "rest") {
+    weekPlan = Array(7).fill(null).map(() => ({ ...restAct }));
+  } else if (preset === "baito") {
+    if (state.city !== "tokyo") { showToast("バイトは東京滞在時のみ可能です"); return; }
+    const baitoAct = { kind: "life", short: "🏪夜勤", life: { type: "baito", label: "🏪 コンビニ夜勤", pay: 11000, hpCost: 18 } };
+    weekPlan = [baitoAct, baitoAct, baitoAct, restAct, baitoAct, baitoAct, restAct].map(x => ({ ...x }));
+  } else if (preset === "last") {
+    if (!lastWeekPlan) { showToast("前回の予定がありません"); return; }
+    const city = CITIES[state.city];
+    weekPlan = lastWeekPlan.map(item => {
+      if (!item) return null;
+      if (item.kind === "cash" && !city.tables.includes(item.tableKey)) return null;
+      if (item.kind === "life" && item.life.type === "baito" && state.city !== "tokyo") return null;
+      return { ...item };
+    });
+  } else if (preset === "standard") {
+    const city = CITIES[state.city];
+    let bestKey = city.tables[0];
+    for (const k of city.tables) {
+      const m = getTableMetrics(k);
+      if (m.evInBuyins > 0 && state.bankroll >= m.tbl.buyin * 4) bestKey = k;
+    }
+    const cashAct = { kind: "cash", tableKey: bestKey, short: CASH_TABLES[bestKey].short };
+    weekPlan = [cashAct, cashAct, restAct, cashAct, cashAct, cashAct, restAct].map(x => ({ ...x }));
+  }
+  renderPlanner();
+}
+
+function removeWeekSlot(idx) {
+  if (weekPlan[idx]) {
+    weekPlan[idx] = null;
+    renderPlanner();
+  }
+}
+
+function executeWeekPlan() {
+  if (weekPlan.some(x => x === null)) return;
+  lastWeekPlan = weekPlan.map(x => ({ ...x }));
+
+  let totalDelta = 0;
+  let dailyMsgs = [];
+  let deported = false;
+  let hadFanfare = false;
+
+  for (let i = 0; i < 7; i++) {
+    const act = weekPlan[i];
+    const r = executeSingleDayAction(act, true);
+    if (!r.ok) {
+      dailyMsgs.push(`${act.short}:スキップ`);
+      continue;
+    }
+    totalDelta += r.delta;
+    if (r.sfx === "fanfare") hadFanfare = true;
+    dailyMsgs.push(r.msg);
+    if (r.deported) { deported = true; break; }
+  }
+
+  const summary = `📅 1週間完了: 稼働収支 ${fmtYen(totalDelta, true)}`;
+  pushLog(`<strong>${summary}</strong><br><span style="color:var(--text-dim);">${dailyMsgs.join(" / ")}</span>`, totalDelta >= 0 ? "win" : "loss");
+  if (!deported) setBanner(summary, totalDelta >= 0 ? "win" : "loss");
+  spawnFloatDelta(totalDelta);
+  playSfx(hadFanfare ? "fanfare" : (totalDelta >= 0 ? "win" : "loss"));
+  weekPlan = Array(7).fill(null);
+  autoSave();
+  renderAll();
+}
+
+// =========================================================================
+// 7. 渡航＆資産売買（売却時の投資確定損益を年収へ計上）
+// =========================================================================
+function travelTo(cityId) {
+  if (cityId === state.city) return;
+  const c = CITIES[cityId];
+  if (!c) return;
+  if (state.bankroll < c.flight) {
+    const msg = `⚠️ 渡航費（${fmtYen(c.flight)}）が不足しています`;
+    showToast(msg); setBanner(msg, "loss"); playSfx("loss");
+    return;
+  }
+  state.bankroll -= c.flight;
+  state.evBankroll -= c.flight;
+  state.city = cityId;
+  state.stamina = clamp(state.stamina - 15, 0, 100);
+  state.vipAvailable = false;
+  weekPlan = Array(7).fill(null);
+  if (!state.visited.includes(cityId)) state.visited.push(cityId);
+  const msg = `✈️ ${c.flag} ${c.name} へ渡航（航空券 ${fmtYen(c.flight)}）`;
+  pushLog(msg, "info");
+  setBanner(msg, "info");
+  spawnFloatDelta(-c.flight);
+  finishDay(false, false);
+  autoSave();
+  switchTab("grind");
+  renderAll();
+}
+
+function buyStock(id, yen) {
+  const st = state.stocks[id];
+  const spend = Math.min(state.bankroll, yen);
+  if (spend < st.price) { showToast("資金が1口未満です"); playSfx("loss"); return; }
+  const qty = Math.floor(spend / st.price);
+  const cost = qty * st.price;
+  state.bankroll -= cost; state.evBankroll -= cost;
+  st.shares += qty; st.costBasis += cost;
+  showToast(`${qty.toLocaleString()}口 購入（${fmtYen(cost)}）`);
+  playSfx("win");
+  autoSave();
+  renderAll();
+}
+
+function sellStock(id, ratio) {
+  const st = state.stocks[id];
+  if (st.shares <= 0) return;
+  const qty = ratio >= 1 ? st.shares : Math.max(1, Math.floor(st.shares * ratio));
+  const proceeds = qty * st.price;
+  const soldBasis = (qty / st.shares) * st.costBasis;
+  const realizedGain = Math.round(proceeds - soldBasis);
+
+  st.costBasis = Math.max(0, st.costBasis - soldBasis);
+  st.shares -= qty;
+  state.bankroll += proceeds; state.evBankroll += proceeds;
+
+  const ys = getYearStat();
+  ys.investGain += realizedGain;
+
+  showToast(`${qty.toLocaleString()}口 売却（確定損益 ${fmtYen(realizedGain, true)}）`);
+  spawnFloatDelta(proceeds);
+  playSfx(realizedGain >= 0 ? "win" : "loss");
+  autoSave();
+  renderAll();
+}
+
+function buyRE(id) {
+  const r = REAL_ESTATE_MASTER.find(x => x.id === id);
+  if (!r) return;
+  if (r.type === "home" && state.realEstate[id] > 0) return;
+  if (state.bankroll < r.price) { showToast("手元資金が不足しています"); playSfx("loss"); return; }
+  state.bankroll -= r.price; state.evBankroll -= r.price;
+  state.realEstate[id] = (state.realEstate[id] || 0) + 1;
+  if (r.happy) state.happiness = clamp(state.happiness + r.happy, 0, 100);
+  pushLog(`🏢 「${r.name}」を購入！（${fmtShort(r.price)}）`, "event");
+  showToast(`🎉 ${r.name} を購入しました！`);
+  playSfx("fanfare");
+  autoSave();
+  renderAll();
+}
+
+function sellRE(id) {
+  const r = REAL_ESTATE_MASTER.find(x => x.id === id);
+  if (!r || (state.realEstate[id] || 0) <= 0) return;
+  const proceeds = Math.round(r.price * 0.85);
+  state.realEstate[id]--;
+  state.bankroll += proceeds; state.evBankroll += proceeds;
+  pushLog(`🏢 「${r.name}」を売却（+${fmtShort(proceeds)}）`, "info");
+  showToast(`売却完了（+${fmtShort(proceeds)}）`);
+  spawnFloatDelta(proceeds);
+  autoSave();
+  renderAll();
+}
+
+function buyShop(id) {
+  const it = SHOP_MASTER.find(x => x.id === id);
+  if (!it) return;
+  if (!it.consumable && state.ownedItems.includes(id)) return;
+  if (state.bankroll < it.price) { showToast("手元資金が不足しています"); playSfx("loss"); return; }
+  state.bankroll -= it.price; state.evBankroll -= it.price;
+  if (it.consumable) {
+    if (it.hpFull) state.stamina = 100;
+    if (it.happyAdd) state.happiness = clamp(state.happiness + it.happyAdd, 0, 100);
+    if (it.connAdd) state.conns[state.city] = clamp((state.conns[state.city] || 0) + it.connAdd, 0, 100);
+    pushLog(`🥂 「${it.name}」で体力全回復！（-${fmtYen(it.price)}）`, "event");
+    showToast(`✨ ${it.name} で体力全回復しました！`);
+    playSfx("win");
+  } else {
+    state.ownedItems.push(id);
+    pushLog(`🛍️ 「${it.name}」を購入！（${fmtShort(it.price)}）`, "event");
+    showToast(`🎉 ${it.name} を手に入れました！`);
+    playSfx("fanfare");
+  }
+  autoSave();
+  renderAll();
+}
+
+function sellShop(id) {
+  const idx = state.ownedItems.indexOf(id);
+  if (idx === -1) return;
+  const it = SHOP_MASTER.find(x => x.id === id);
+  const proceeds = Math.round(it.price * it.sellRate);
+  state.ownedItems.splice(idx, 1);
+  state.bankroll += proceeds; state.evBankroll += proceeds;
+  pushLog(`🛍️ 「${it.name}」を売却（+${fmtShort(proceeds)}）`, "info");
+  showToast(`売却完了（+${fmtShort(proceeds)}）`);
+  spawnFloatDelta(proceeds);
+  autoSave();
+  renderAll();
+}
+
+function repayDebt(amt) {
+  if (state.debt <= 0) return;
+  const pay = Math.min(state.debt, amt, Math.max(0, state.bankroll - 10000));
+  if (pay <= 0) { showToast("手元資金（最低¥10,000必要）が不足しています"); playSfx("loss"); return; }
+  state.bankroll -= pay; state.evBankroll -= pay; state.debt -= pay;
+  pushLog(`💸 借金を ${fmtYen(pay)} 返済（残 ${fmtYen(state.debt)}）`, "info");
+  showToast(`${fmtYen(pay)} 返済しました`);
+  playSfx("win");
+  autoSave();
+  renderAll();
+}
+
+function setLifestyle(k) {
+  state.lifestyle = k;
+  autoSave();
+  renderAll();
+}
+
+function toggleStaking() {
+  state.staking = !state.staking;
+  showToast(state.staking ? "ステーキング契約を結びました" : "ステーキングを解除しました");
+  autoSave();
+  renderAll();
+}
+
+// =========================================================================
+// 8. 描画系（3モードグラフ・年収サマリー・年別履歴）
+// =========================================================================
+function renderHeaderAndStats() {
+  const c = CITIES[state.city];
+  document.documentElement.style.setProperty("--city-accent", c.color);
+  document.getElementById("hdr-city").textContent = `${c.flag} ${c.name}`;
+  document.getElementById("hdr-date").textContent = `${formatDateStr(state.date)} (${state.age}歳)`;
+  document.getElementById("hdr-title").textContent = getLifeTitle();
+
+  const badges = [];
+  if (hasHomeInCity(state.city)) badges.push(`<span style="color:var(--emerald);">🏠自宅</span>`);
+  if (state.staking) badges.push(`<span style="color:#d8b4fe;">🤝ステーク</span>`);
+  document.getElementById("hdr-badges").innerHTML = badges.join("");
+
+  const br = document.getElementById("hdr-bankroll");
+  br.textContent = fmtYen(state.bankroll);
+  br.style.color = state.bankroll >= 50000 ? "var(--emerald)" : "var(--rose)";
+  document.getElementById("hdr-networth").textContent = fmtYen(getNetWorth());
+  document.getElementById("hdr-happy").textContent = Math.round(state.happiness);
+
+  const dBox = document.getElementById("hdr-debt-box");
+  dBox.style.display = state.debt > 0 ? "flex" : "none";
+  document.getElementById("hdr-debt").textContent = fmtYen(state.debt);
+
+  document.getElementById("st-skill").textContent = state.skill.toFixed(1);
+  document.getElementById("bar-skill").style.width = `${state.skill}%`;
+
+  document.getElementById("st-hp").textContent = Math.round(state.stamina);
+  const bHp = document.getElementById("bar-hp");
+  bHp.style.width = `${state.stamina}%`;
+  bHp.style.background = state.stamina < 20 ? "var(--rose)" : (state.stamina < 40 ? "var(--gold)" : "var(--emerald)");
+
+  const conn = state.conns[state.city] || 0;
+  document.getElementById("st-conn").textContent = conn;
+  document.getElementById("bar-conn").style.width = `${conn}%`;
+
+  const fat = getFatigueInfo();
+  const extra = [];
+  if (fat.level === "critical") extra.push(`🔴 限界疲労 -${fat.pen.toFixed(1)}`);
+  else if (fat.level === "tired") extra.push(`🟡 やや疲労 -${fat.pen.toFixed(1)}`);
+  if (state.daysWithoutPoker >= 10) extra.push(`⚠️ 勘鈍り注意`);
+  document.getElementById("st-extra-info").textContent = extra.join(" / ");
+}
+
+function renderPlanner() {
+  const showProg = (activeTab === "grind" || activeTab === "life");
+  document.getElementById("prog-section").style.display = showProg ? "block" : "none";
+  const drawer = document.getElementById("planner-drawer");
+  drawer.classList.toggle("open", progMode === "weekly");
+
+  const grindToggle = document.getElementById("grind-days-toggle");
+  if (grindToggle) grindToggle.style.display = progMode === "daily" ? "inline-flex" : "none";
+
+  const baitoPreset = document.getElementById("preset-baito");
+  if (baitoPreset) baitoPreset.style.display = state.city === "tokyo" ? "inline-block" : "none";
+
+  if (progMode !== "weekly") return;
+
+  const { slots, warns } = simulateWeekStamina();
+  const container = document.getElementById("week-slots");
+  container.innerHTML = "";
+  let filled = 0;
+
+  for (let i = 0; i < 7; i++) {
+    const act = weekPlan[i];
+    const sim = slots[i];
+    if (act) filled++;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    let cls = "w-slot tactile";
+    if (act) {
+      cls += " filled";
+      if (act.kind === "life" && act.life.type === "rest") cls += " rest";
+      else if (sim.overwork) cls += " overwork";
+      else if (sim.fatigued) cls += " fatigued";
+    }
+    btn.className = cls;
+    const barCol = sim.hp < 20 ? "#f43f5e" : (sim.hp < 40 ? "#f59e0b" : "#10b981");
+    btn.innerHTML = `
+      <span class="w-day">${sim.wd}</span>
+      <span class="w-lbl">${act ? act.short : "＋"}</span>
+      <div class="w-hp-bar"><div class="w-hp-fill" style="width:${sim.hp}%;background:${barCol};"></div></div>
+      <span class="w-hp-txt tabular">${Math.round(sim.hp)}</span>
+    `;
+    btn.onclick = () => removeWeekSlot(i);
+    container.appendChild(btn);
+  }
+
+  document.getElementById("planner-warn").textContent = warns.length ? "⚠️ " + warns.slice(0, 4).join(" / ") : "";
+  const runBtn = document.getElementById("btn-run-week");
+  runBtn.disabled = filled < 7;
+  runBtn.textContent = filled === 7 ? "🚀 この予定で1週間を実行する (7/7)" : `🚀 7日分の予定を組んでください (${filled}/7)`;
+}
+
+function updateChartSummary() {
+  const legendEl = document.getElementById("chart-legend");
+  const l1 = document.getElementById("cs-lbl-1");
+  const v1 = document.getElementById("cs-val-1");
+  const l2 = document.getElementById("cs-lbl-2");
+  const v2 = document.getElementById("cs-val-2");
+  const l3 = document.getElementById("cs-lbl-3");
+  const v3 = document.getElementById("cs-val-3");
+
+  const curYear = state.date.getFullYear();
+  const ys = getYearStat(curYear);
+  const annualInc = getAnnualIncome(ys);
+  const ps = state.pokerStats;
+  const pokerReal = ps.cashProfit + ps.mttProfit;
+  const pokerEv = ps.cashEv + ps.mttEv;
+  const pokerLuck = pokerReal - pokerEv;
+
+  if (chartMode === "assets") {
+    legendEl.innerHTML = `
+      <span><i class="lg-dot" style="background:#38bdf8;"></i>総資産</span>
+      <span style="margin-left:7px;"><i class="lg-dot" style="background:#10b981;"></i>手元</span>
+      <span style="margin-left:7px;"><i class="lg-dot" style="background:#f59e0b;"></i>EV</span>
+    `;
+    const nw = getNetWorth();
+    l1.textContent = "総資産";
+    v1.textContent = fmtShort(nw);
+    v1.style.color = "var(--sky)";
+
+    l2.textContent = "手元資金";
+    v2.textContent = fmtShort(state.bankroll);
+    v2.style.color = "var(--emerald)";
+
+    l3.textContent = `${curYear}年 年収`;
+    v3.textContent = fmtShort(annualInc, true);
+    v3.style.color = annualInc >= 0 ? "var(--gold)" : "var(--rose)";
+  } else if (chartMode === "poker") {
+    legendEl.innerHTML = `
+      <span><i class="lg-dot" style="background:#10b981;"></i>累計実収支</span>
+      <span style="margin-left:8px;"><i class="lg-dot" style="background:#f59e0b;"></i>累計EV</span>
+    `;
+    l1.textContent = "累計ポーカー収支";
+    v1.textContent = fmtShort(pokerReal, true);
+    v1.style.color = pokerReal >= 0 ? "var(--emerald)" : "var(--rose)";
+
+    l2.textContent = "累計理論EV";
+    v2.textContent = fmtShort(pokerEv, true);
+    v2.style.color = "var(--gold)";
+
+    l3.textContent = "運のブレ";
+    v3.textContent = fmtShort(pokerLuck, true);
+    v3.style.color = pokerLuck >= 0 ? "var(--sky)" : "var(--rose)";
+  } else {
+    legendEl.innerHTML = `
+      <span><i class="lg-dot" style="background:#10b981;"></i>年別ポーカー収支</span>
+      <span style="margin-left:8px;"><i class="lg-dot" style="background:#f59e0b;"></i>年別理論EV</span>
+    `;
+    const bestInc = getBestAnnualIncome();
+    l1.textContent = `${curYear}年 ポーカー`;
+    v1.textContent = fmtShort(ys.pokerProfit, true);
+    v1.style.color = ys.pokerProfit >= 0 ? "var(--emerald)" : "var(--rose)";
+
+    l2.textContent = `${curYear}年 年収`;
+    v2.textContent = fmtShort(annualInc, true);
+    v2.style.color = annualInc >= 0 ? "var(--sky)" : "var(--rose)";
+
+    l3.textContent = "過去最高年収";
+    v3.textContent = fmtShort(bestInc, true);
+    v3.style.color = "var(--gold)";
+  }
+}
+
+function drawChart() {
+  updateChartSummary();
+  if (chartCollapsed) return;
+
+  const canvas = document.getElementById("assetCanvas");
+  if (!canvas || !canvas.parentElement) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  if (!rect.width) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  ctx.clearRect(0, 0, W, H);
+
+  if (chartMode === "yearly") {
+    const pad = { t: 14, r: 12, b: 22, l: 56 };
+    const years = getAllYearsSorted();
+    const curYear = state.date.getFullYear();
+
+    let minV = 0, maxV = 0;
+    years.forEach(y => {
+      minV = Math.min(minV, y.pokerProfit, y.pokerEv);
+      maxV = Math.max(maxV, y.pokerProfit, y.pokerEv);
+    });
+    if (minV === 0 && maxV === 0) {
+      minV = -50000;
+      maxV = 100000;
+    } else {
+      const span = maxV - minV;
+      if (minV === 0) minV = -span * 0.12;
+      if (maxV === 0) maxV = span * 0.12;
+      const m = (maxV - minV) * 0.16;
+      minV -= m;
+      maxV += m;
+    }
+
+    const gy = v => pad.t + (H - pad.t - pad.b) - ((v - minV) / (maxV - minV)) * (H - pad.t - pad.b);
+
+    // 横グリッド＆Y軸ラベル
+    ctx.strokeStyle = "rgba(159,176,204,0.12)";
+    ctx.fillStyle = "#9fb0cc";
+    ctx.font = "9px sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i <= 3; i++) {
+      const v = minV + ((maxV - minV) * i) / 3;
+      const y = gy(v);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      ctx.fillText(fmtShort(v), pad.l - 6, y);
+    }
+
+    // 0円基準線
+    const y0 = gy(0);
+    ctx.save();
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.4)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+    ctx.restore();
+
+    const plotW = W - pad.l - pad.r;
+    const n = years.length;
+    const slotW = plotW / n;
+    const barW = Math.min(42, Math.max(12, slotW * 0.52));
+
+    years.forEach((yObj, idx) => {
+      const cx = pad.l + slotW * (idx + 0.5);
+      const val = yObj.pokerProfit;
+      const evVal = yObj.pokerEv;
+      const yVal = gy(val);
+      const yEv = gy(evVal);
+
+      // 棒グラフ本体
+      const top = Math.min(y0, yVal);
+      const barH = Math.max(2, Math.abs(yVal - y0));
+      ctx.fillStyle = val >= 0 ? "rgba(16, 185, 129, 0.85)" : "rgba(244, 63, 94, 0.85)";
+      ctx.fillRect(cx - barW / 2, top, barW, barH);
+
+      // 今年の棒は白枠ハイライト
+      if (yObj.year === curYear) {
+        ctx.strokeStyle = "#f8fafc";
+        ctx.lineWidth = 1.3;
+        ctx.strokeRect(cx - barW / 2, top, barW, barH);
+      }
+
+      // 理論EVマーカー（金色横バー＋ダイヤ）
+      const evW = barW + 8;
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cx - evW / 2, yEv);
+      ctx.lineTo(cx + evW / 2, yEv);
+      ctx.stroke();
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.beginPath();
+      ctx.moveTo(cx, yEv - 4);
+      ctx.lineTo(cx + 4, yEv);
+      ctx.lineTo(cx, yEv + 4);
+      ctx.lineTo(cx - 4, yEv);
+      ctx.closePath();
+      ctx.fill();
+
+      // X軸年ラベル（表示数が多い場合は間引き）
+      const step = n > 12 ? 3 : (n > 7 ? 2 : 1);
+      if (idx % step === 0 || idx === n - 1) {
+        ctx.fillStyle = yObj.year === curYear ? "#f8fafc" : "#9fb0cc";
+        ctx.font = yObj.year === curYear ? "bold 9px sans-serif" : "9px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        const label = n > 6 ? `'${String(yObj.year).slice(-2)}` : `${yObj.year}`;
+        ctx.fillText(label, cx, H - pad.b + 5);
+      }
+    });
+    return;
+  }
+
+  // 折れ線グラフ（総資産 / 累計ポーカー）
+  const pad = { t: 12, r: 10, b: 14, l: 56 };
+  const hist = state.history;
+  if (hist.length < 2) {
+    ctx.fillStyle = "#6b7f9e";
+    ctx.font = "11px sans-serif";
+    ctx.fillText("稼働すると推移グラフが描画されます", pad.l, H / 2);
+    return;
+  }
+
+  let minV = Infinity, maxV = -Infinity;
+  if (chartMode === "poker") {
+    minV = 0; maxV = 0;
+    hist.forEach(p => { minV = Math.min(minV, p.pokerReal, p.pokerEv); maxV = Math.max(maxV, p.pokerReal, p.pokerEv); });
+  } else {
+    hist.forEach(p => { minV = Math.min(minV, p.real, p.ev, p.netWorth); maxV = Math.max(maxV, p.real, p.ev, p.netWorth); });
+  }
+  if (minV === maxV) { minV -= 30000; maxV += 30000; }
+  else { const m = (maxV - minV) * 0.14; minV -= m; maxV += m; }
+
+  const gx = i => pad.l + (i / (hist.length - 1)) * (W - pad.l - pad.r);
+  const gy = v => pad.t + (H - pad.t - pad.b) - ((v - minV) / (maxV - minV)) * (H - pad.t - pad.b);
+
+  ctx.strokeStyle = "rgba(159,176,204,0.12)";
+  ctx.fillStyle = "#9fb0cc";
+  ctx.font = "9px sans-serif";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 3; i++) {
+    const v = minV + ((maxV - minV) * i) / 3;
+    const y = gy(v);
+    ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+    ctx.fillText(fmtShort(v), pad.l - 6, y);
+  }
+
+  if (chartMode === "poker") {
+    const y0 = gy(0);
+    ctx.save();
+    ctx.strokeStyle = "rgba(248, 250, 252, 0.35)"; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, y0); ctx.lineTo(W - pad.r, y0); ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    hist.forEach((p, i) => i === 0 ? ctx.moveTo(gx(i), gy(p.pokerEv)) : ctx.lineTo(gx(i), gy(p.pokerEv)));
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    hist.forEach((p, i) => i === 0 ? ctx.moveTo(gx(i), gy(p.pokerReal)) : ctx.lineTo(gx(i), gy(p.pokerReal)));
+    ctx.stroke();
+  } else {
+    ctx.save();
+    ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    hist.forEach((p, i) => i === 0 ? ctx.moveTo(gx(i), gy(p.ev)) : ctx.lineTo(gx(i), gy(p.ev)));
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    hist.forEach((p, i) => i === 0 ? ctx.moveTo(gx(i), gy(p.real)) : ctx.lineTo(gx(i), gy(p.real)));
+    ctx.stroke();
+
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    hist.forEach((p, i) => i === 0 ? ctx.moveTo(gx(i), gy(p.netWorth)) : ctx.lineTo(gx(i), gy(p.netWorth)));
+    ctx.stroke();
+  }
+}
+
+function renderGrindTab() {
+  const city = CITIES[state.city];
+  const cashList = document.getElementById("cash-list");
+  if (!cashList) return;
+
+  const fat = getFatigueInfo();
+  const effEl = document.getElementById("grind-eff-skill");
+  if (effEl) {
+    effEl.textContent = `実効スキル: ${getEffectiveSkill().toFixed(1)} (${fat.label})`;
+    effEl.style.color = fat.level === "critical" ? "var(--rose)" : (fat.level === "tired" ? "var(--gold)" : "var(--text-sub)");
+  }
+
+  const tables = [...city.tables];
+  if (state.vipAvailable && state.city !== "tokyo") tables.push("VIP");
+
+  cashList.innerHTML = "";
+  tables.forEach(k => {
+    const m = getTableMetrics(k);
+    const req = state.staking ? m.tbl.buyin * 0.5 : m.tbl.buyin;
+    const highRisk = state.bankroll < req * 3;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cash-card tactile" + (m.tbl.isVip ? " vip" : "");
+    btn.innerHTML = `
+      <div class="cash-row-top">
+        <div class="cash-title-wrap">
+          <span class="cash-name">${m.tbl.name}</span>
+          <span class="cash-blinds">${m.tbl.blinds}</span>
+        </div>
+        <span class="ev-badge ${m.badge.cls}">${m.badge.text}</span>
+      </div>
+      <div class="cash-row-metrics tabular">
+        <div class="metric-cell">
+          <span class="metric-lbl">100BB</span>
+          <span class="metric-val">${fmtShort(m.tbl.buyin)}</span>
+        </div>
+        <div class="metric-cell">
+          <span class="metric-lbl">予想EV/日</span>
+          <span class="metric-val" style="color:${m.evYen >= 0 ? "#34d399" : "#fda4af"}">${fmtYen(m.evYen, true)}</span>
+        </div>
+        <div class="metric-cell" style="text-align:right;">
+          <span class="metric-lbl">1日勝率</span>
+          <span class="metric-val">${m.winProb.toFixed(1)}%</span>
+        </div>
+      </div>
+      ${highRisk ? `<div class="risk-tag">⚡ 破産リスク高（資金がバイイン3倍未満）</div>` : ""}
+    `;
+    btn.onclick = () => handleActionTap({ kind: "cash", tableKey: k, short: m.tbl.short });
+    cashList.appendChild(btn);
+  });
+
+  const tourneyList = document.getElementById("tourney-list");
+  const seasonNote = document.getElementById("season-note");
+  const month = state.date.getMonth() + 1;
+  const isSeason = city.seasonal && city.seasonal.months.includes(month);
+  seasonNote.textContent = city.seasonal ? (isSeason ? "🌟 大型シリーズ開催中！" : `大型大会: ${city.seasonal.months.join("・")}月`) : "";
+
+  const tourneys = [
+    { id: "daily", label: "デイリートーナメント", short: "🏆デイリ", buyin: 15000, prize: 450000, lvl: 38 + city.softness, hpCost: 18, desc: "優勝 ¥45万 / 体力-18" },
+    { id: "major", label: "週末メジャートナメ", short: "🏆メジャ", buyin: 60000, prize: 2800000, lvl: 58 + city.softness, hpCost: 20, desc: "優勝 ¥280万 / 体力-20" }
+  ];
+  if (isSeason) {
+    const s = city.seasonal;
+    tourneys.unshift({
+      id: "seasonal", label: "🌟 " + s.name, short: "🌟大型", buyin: s.buyin, prize: s.prize, lvl: s.lvl, hpCost: 20, isSeasonal: true,
+      desc: `季節限定！優勝 ${fmtShort(s.prize)} / 体力-20`
+    });
+  }
+
+  tourneyList.innerHTML = "";
+  tourneys.forEach(t => {
+    const dispCost = state.staking ? t.buyin * 0.5 : t.buyin;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "act-card tactile " + (t.isSeasonal ? "seasonal" : "tourney");
+    btn.innerHTML = `
+      <div>
+        <div class="act-title">${t.label}</div>
+        <div class="act-desc">${t.desc}（卓Lv ${t.lvl}）</div>
+      </div>
+      <div class="act-cost tabular" style="color:var(--gold);">${fmtShort(dispCost)}</div>
+    `;
+    btn.onclick = () => handleActionTap({ kind: "tourney", short: t.short, tourney: t });
+    tourneyList.appendChild(btn);
+  });
+}
+
+function renderLifeTab() {
+  const city = CITIES[state.city];
+
+  const restList = document.getElementById("rest-list");
+  const rests = [
+    { type: "rest", label: "🛌 ホテルで完全休養", short: "🛌休養", cost: 0, hpGain: 45, desc: "無料 / 体力+45（2日でほぼ全回復）" },
+    { type: "rest", label: "🍽️ " + city.refresh.name, short: "🍽️" + city.refresh.short, cost: city.refresh.cost, hpGain: city.refresh.hp, desc: `体力+${city.refresh.hp}（2日で余裕の全回復）` }
+  ];
+  restList.innerHTML = "";
+  rests.forEach(a => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "act-card tactile rest";
+    btn.innerHTML = `
+      <div><div class="act-title">${a.label}</div><div class="act-desc">${a.desc}</div></div>
+      <div class="act-cost tabular" style="color:var(--emerald);">${a.cost === 0 ? "無料" : fmtYen(a.cost)}</div>
+    `;
+    btn.onclick = () => handleActionTap({ kind: "life", short: a.short, life: a });
+    restList.appendChild(btn);
+  });
+
+  const socialList = document.getElementById("social-list");
+  const sCost = Math.round(12000 * city.costMult);
+  const sAct = { type: "social", label: "🤝 現地プロと交流", short: "🤝交流", cost: sCost, hpCost: 10, desc: "人脈+6〜10 / 体力-10" };
+  socialList.innerHTML = "";
+  const sBtn = document.createElement("button");
+  sBtn.type = "button";
+  sBtn.className = "act-card tactile";
+  sBtn.innerHTML = `
+    <div><div class="act-title">${sAct.label}</div><div class="act-desc">${sAct.desc}</div></div>
+    <div class="act-cost tabular" style="color:var(--sky);">${fmtYen(sAct.cost)}</div>
+  `;
+  sBtn.onclick = () => handleActionTap({ kind: "life", short: sAct.short, life: sAct });
+  socialList.appendChild(sBtn);
+
+  const studyList = document.getElementById("study-list");
+  const studies = [
+    { type: "study", label: "💻 ソルバー座学", short: "💻座学", cost: 0, hpCost: 12, baseGain: 0.75, cap: 92, desc: "無料 / 体力-12 / 上限92まで習得" },
+    { type: "coach", label: "🎓 コーチング(初級)", short: "🎓初級", cost: 20000, hpCost: 12, baseGain: 1.6, cap: 65, desc: "体力-12 / スキル上限65まで効率強化" },
+    { type: "coach", label: "🎓 プロ指導(中級)", short: "🎓中級", cost: 55000, hpCost: 14, baseGain: 2.2, cap: 85, desc: "体力-14 / スキル上限85まで強化" },
+    { type: "coach", label: "👑 世界トップ指導", short: "👑指導", cost: 150000, hpCost: 15, baseGain: 3.0, cap: 100, desc: "体力-15 / スキル上限100まで突破" }
+  ];
+  studyList.innerHTML = "";
+  studies.forEach(a => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "act-card tactile";
+    btn.innerHTML = `
+      <div><div class="act-title">${a.label}</div><div class="act-desc">${a.desc}</div></div>
+      <div class="act-cost tabular" style="color:${a.cost === 0 ? "var(--emerald)" : "var(--gold)"};">${a.cost === 0 ? "無料" : fmtShort(a.cost)}</div>
+    `;
+    btn.onclick = () => handleActionTap({ kind: "life", short: a.short, life: a });
+    studyList.appendChild(btn);
+  });
+
+  const baitoWrap = document.getElementById("baito-wrap");
+  const baitoList = document.getElementById("baito-list");
+  if (state.city === "tokyo") {
+    baitoWrap.style.display = "flex";
+    const baitos = [
+      { type: "baito", label: "🏪 コンビニ夜勤", short: "🏪夜勤", pay: 11000, hpCost: 18, desc: "体力-18 / 安定した日銭" },
+      { type: "baito", label: "📦 倉庫日雇い", short: "📦倉庫", pay: 14500, hpCost: 20, desc: "体力-20 / 高時給ハードワーク" },
+      { type: "baito", label: "🃏 ポーカーディーラー", short: "🃏店員", pay: 12000, hpCost: 16, skillMicro: 0.15, desc: "体力-16 / 微スキルUP" }
+    ];
+    baitoList.innerHTML = "";
+    baitos.forEach(b => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "act-card tactile baito";
+      btn.innerHTML = `
+        <div><div class="act-title">${b.label}</div><div class="act-desc">${b.desc}</div></div>
+        <div class="act-cost tabular" style="color:var(--emerald);">+${fmtYen(b.pay)}</div>
+      `;
+      btn.onclick = () => handleActionTap({ kind: "life", short: b.short, life: b });
+      baitoList.appendChild(btn);
+    });
+  } else {
+    baitoWrap.style.display = "none";
+  }
+}
+
+function sparkSVG(arr, color) {
+  if (!arr || arr.length < 2) return "";
+  const min = Math.min(...arr), max = Math.max(...arr), rng = max - min || 1;
+  const pts = arr.map((v, i) => `${((i / (arr.length - 1)) * 76).toFixed(1)},${(24 - ((v - min) / rng) * 20).toFixed(1)}`).join(" ");
+  return `<svg viewBox="0 0 76 26" style="width:76px;height:26px;flex-shrink:0;"><polyline fill="none" stroke="${color}" stroke-width="2" points="${pts}"/></svg>`;
+}
+
+function renderAssetsTab() {
+  const el = document.getElementById("assets-content");
+  if (!el) return;
+  if (assetSubTab === "stocks") {
+    el.innerHTML = STOCKS_MASTER.map(s => {
+      const st = state.stocks[s.id];
+      const chg = ((st.price - st.prevPrice) / st.prevPrice) * 100;
+      const val = st.shares * st.price;
+      const pnl = val - st.costBasis;
+      return `
+        <div class="asset-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <div>
+              <div style="font-weight:900;font-size:0.95rem;">${s.icon} ${s.name}</div>
+              <div style="font-size:0.74rem;color:var(--text-sub);">${s.desc}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              ${sparkSVG(st.history, s.color)}
+              <div style="text-align:right;" class="tabular">
+                <div style="font-weight:900;font-size:0.92rem;">${fmtYen(st.price)}</div>
+                <div style="font-size:0.74rem;font-weight:800;color:${chg >= 0 ? "var(--emerald)" : "var(--rose)"};">${chg >= 0 ? "+" : ""}${chg.toFixed(1)}%</div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;background:var(--bg);padding:7px 10px;border-radius:9px;" class="tabular">
+            <span>保有: <strong>${st.shares.toLocaleString()}口</strong> (${fmtShort(val)})</span>
+            <span style="font-weight:800;color:${pnl >= 0 ? "var(--emerald)" : "var(--rose)"};">含み ${fmtYen(pnl, true)}</span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn-chip tactile btn-buy" onclick="buyStock('${s.id}', 100000)">買10万</button>
+            <button type="button" class="btn-chip tactile btn-buy" onclick="buyStock('${s.id}', 1000000)">買100万</button>
+            <button type="button" class="btn-chip tactile btn-buy" onclick="buyStock('${s.id}', state.bankroll)">全額買</button>
+            <button type="button" class="btn-chip tactile btn-sell" onclick="sellStock('${s.id}', 0.5)" ${st.shares <= 0 ? "disabled" : ""}>半売</button>
+            <button type="button" class="btn-chip tactile btn-sell" onclick="sellStock('${s.id}', 1)" ${st.shares <= 0 ? "disabled" : ""}>全売</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } else if (assetSubTab === "re") {
+    el.innerHTML = REAL_ESTATE_MASTER.map(r => {
+      const cnt = state.realEstate[r.id] || 0;
+      const homeOwned = r.type === "home" && cnt > 0;
+      return `
+        <div class="asset-card ${cnt > 0 ? "owned" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:900;font-size:0.95rem;">${r.icon} ${r.name}</span>
+            ${cnt > 0 ? `<span style="font-size:0.74rem;font-weight:800;color:var(--emerald);background:var(--emerald-bg);padding:2px 9px;border-radius:999px;">所有 ${cnt}</span>` : ""}
+          </div>
+          <div style="font-size:0.77rem;color:var(--text-sub);">${r.desc}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="tabular" style="font-weight:900;color:var(--gold);font-size:0.92rem;">${fmtShort(r.price)}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-chip tactile btn-buy" onclick="buyRE('${r.id}')" ${homeOwned || state.bankroll < r.price ? "disabled" : ""}>${homeOwned ? "所有済" : "購入"}</button>
+              ${cnt > 0 ? `<button type="button" class="btn-chip tactile btn-sell" onclick="sellRE('${r.id}')">売(85%)</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  } else {
+    el.innerHTML = SHOP_MASTER.map(it => {
+      const owned = !it.consumable && state.ownedItems.includes(it.id);
+      return `
+        <div class="asset-card ${owned ? "owned" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:900;font-size:0.95rem;">${it.icon} ${it.name}</span>
+            ${owned ? `<span style="font-size:0.74rem;font-weight:800;color:var(--gold);background:var(--gold-bg);padding:2px 9px;border-radius:999px;">所有中</span>` : ""}
+          </div>
+          <div style="font-size:0.77rem;color:var(--text-sub);">${it.desc}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span class="tabular" style="font-weight:900;color:var(--emerald);font-size:0.92rem;">${fmtShort(it.price)}</span>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-chip tactile btn-gold" onclick="buyShop('${it.id}')" ${owned || state.bankroll < it.price ? "disabled" : ""}>${owned ? "所有済" : (it.consumable ? "楽しむ" : "購入")}</button>
+              ${owned ? `<button type="button" class="btn-chip tactile btn-sell" onclick="sellShop('${it.id}')">売(${Math.round(it.sellRate * 100)}%)</button>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+}
+
+function renderTravelTab() {
+  const month = state.date.getMonth() + 1;
+  const el = document.getElementById("travel-list");
+  if (!el) return;
+  el.innerHTML = Object.values(CITIES).map(c => {
+    const isCur = c.id === state.city;
+    const isSeason = c.seasonal && c.seasonal.months.includes(month);
+    const home = hasHomeInCity(c.id);
+    return `
+      <div class="city-card ${isCur ? "current" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:1rem;">${c.flag} ${c.name} ${home ? '<span style="font-size:0.72rem;color:var(--emerald);">🏠自宅</span>' : ""}</strong>
+          <span style="font-size:0.76rem;color:var(--text-sub);">物価×${c.costMult} / 人脈 ${state.conns[c.id] || 0}</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--text-sub);">${c.desc}</div>
+        <div style="font-size:0.76rem;color:var(--sky);">卓: ${c.tables.join(", ")}</div>
+        ${c.seasonal ? `<div style="font-size:0.76rem;font-weight:800;color:${isSeason ? "var(--gold)" : "var(--text-dim)"};">🏆 ${c.seasonal.name} (${c.seasonal.months.join("・")}月)${isSeason ? " 開催中!" : ""}</div>` : ""}
+        <button type="button" class="btn-chip tactile ${isCur ? "btn-dark" : "btn-sky"}" style="margin-top:4px;min-height:42px;" onclick="travelTo('${c.id}')" ${isCur ? "disabled" : ""}>
+          ${isCur ? "現在滞在中" : `✈️ 渡航する (${fmtYen(c.flight)})`}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function saveSlot(idx) {
+  const key = SLOT_KEYS[idx];
+  if (saveToKey(key, true)) {
+    showToast(`スロット ${idx + 1} に保存しました`);
+    playSfx("win");
+    renderSaveManager();
+  }
+}
+
+function loadSlot(idx) {
+  const key = SLOT_KEYS[idx];
+  const loaded = deserializeState(readFromKey(key));
+  if (!loaded) return;
+  state = loaded;
+  weekPlan = Array(7).fill(null);
+  autoSave();
+  showToast(`スロット ${idx + 1} を読み込みました`);
+  playSfx("fanfare");
+  renderAll();
+}
+
+function deleteSlot(idx) {
+  const key = SLOT_KEYS[idx];
+  openConfirm(
+    `スロット ${idx + 1} の削除`,
+    `スロット ${idx + 1} のセーブデータを削除します。よろしいですか？`,
+    () => {
+      localStorage.removeItem(key);
+      showToast(`スロット ${idx + 1} を削除しました`);
+      renderSaveManager();
+    }
+  );
+}
+
+function confirmResetAutosave() {
+  openConfirm(
+    "オートセーブの初期化",
+    "現在のオートセーブを削除してタイトル画面に戻ります。（手動スロット1〜3のデータは残ります）",
+    () => {
+      localStorage.removeItem(AUTOSAVE_KEY);
+      showToast("オートセーブを初期化しました");
+      showStartupScreen();
+    }
+  );
+}
+
+function returnToTitle() {
+  autoSave();
+  showToast("オートセーブしてタイトル画面に戻りました");
+  showStartupScreen();
+}
+
+function renderSaveManager() {
+  const box = document.getElementById("save-manager-box");
+  if (!box) return;
+
+  const slotsHtml = SLOT_KEYS.map((key, idx) => {
+    const data = readFromKey(key);
+    const num = idx + 1;
+    let metaHtml = `<span style="color:var(--text-dim);">空きスロット</span>`;
+    if (data && data.meta) {
+      const c = CITIES[data.meta.city] || CITIES.tokyo;
+      metaHtml = `
+        <strong>${data.meta.name}</strong> (${data.meta.age}歳) / ${c.flag}${c.name}<br>
+        ${data.meta.dateStr} / 総資産 <strong style="color:var(--sky);">${fmtShort(data.meta.netWorth)}</strong>
+        <span style="color:var(--text-dim);margin-left:6px;">(${formatSavedTime(data.savedAt)})</span>
+      `;
+    }
+    return `
+      <div class="slot-card">
+        <div class="slot-head">
+          <span>💾 スロット ${num}</span>
+          ${data ? `<span style="font-size:0.68rem;color:var(--emerald);">保存済</span>` : ""}
+        </div>
+        <div class="slot-meta tabular">${metaHtml}</div>
+        <div class="btn-row">
+          <button type="button" class="btn-chip tactile btn-buy" onclick="saveSlot(${idx})">保存</button>
+          <button type="button" class="btn-chip tactile btn-sky" onclick="loadSlot(${idx})" ${!data ? "disabled" : ""}>読込</button>
+          <button type="button" class="btn-chip tactile btn-sell" onclick="deleteSlot(${idx})" ${!data ? "disabled" : ""}>削除</button>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-weight:900;font-size:0.92rem;">💾 セーブ・データ管理</span>
+      <span style="font-size:0.7rem;color:var(--emerald);">オートセーブON</span>
+    </div>
+    ${slotsHtml}
+    <div class="btn-row">
+      <button type="button" class="btn-chip tactile btn-dark" onclick="returnToTitle()">🏠 タイトル画面へ戻る</button>
+      <button type="button" class="btn-chip tactile btn-sell" onclick="confirmResetAutosave()">🗑️ オートセーブ初期化</button>
+    </div>
+  `;
+}
+
+function renderYearlyBox() {
+  const box = document.getElementById("yearly-income-box");
+  if (!box) return;
+
+  const curYear = state.date.getFullYear();
+  const curYs = getYearStat(curYear);
+  const curTotal = getAnnualIncome(curYs);
+  const curAssetInc = (curYs.passiveIncome || 0) + (curYs.investGain || 0);
+  const allYears = getAllYearsSorted().slice().reverse();
+
+  const rowsHtml = allYears.map(y => {
+    const tot = getAnnualIncome(y);
+    const other = (y.baitoIncome || 0) + (y.passiveIncome || 0) + (y.investGain || 0);
+    const isCur = y.year === curYear;
+    return `
+      <div class="year-row ${isCur ? "current" : ""} tabular">
+        <div>
+          <div style="font-size:0.82rem;font-weight:900;">
+            ${y.year}年 (${y.age}歳) ${isCur ? '<span style="font-size:0.66rem;color:var(--sky);margin-left:4px;">進行中</span>' : ""}
+          </div>
+          <div style="font-size:0.69rem;color:var(--text-sub);margin-top:1px;">
+            ポーカー: <span style="color:${y.pokerProfit >= 0 ? "var(--emerald)" : "var(--rose)"};font-weight:800;">${fmtShort(y.pokerProfit, true)}</span>
+            <span style="color:var(--text-dim);"> (EV ${fmtShort(y.pokerEv, true)})</span>
+            ${other !== 0 ? ` / 他 ${fmtShort(other, true)}` : ""}
+          </div>
+        </div>
+        <div style="text-align:right;">
+          <div style="font-size:0.64rem;color:var(--text-dim);font-weight:700;">年収</div>
+          <div style="font-size:0.9rem;font-weight:900;color:${tot >= 0 ? "var(--gold)" : "var(--rose)"};">${fmtShort(tot, true)}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-weight:900;font-size:0.92rem;">📅 年収・年別収支履歴</span>
+      <span style="font-size:0.7rem;color:var(--text-sub);">過去最高: ${fmtShort(getBestAnnualIncome(), true)}</span>
+    </div>
+    <div class="year-highlight tabular">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:0.8rem;font-weight:800;color:var(--gold);">${curYear}年（${curYs.age}歳）の現在年収</span>
+        <span style="font-size:1.22rem;font-weight:900;color:${curTotal >= 0 ? "var(--gold)" : "var(--rose)"};">${fmtYen(curTotal, true)}</span>
+      </div>
+      <div class="year-breakdown">
+        <div class="yb-cell">
+          <div class="yb-lbl">🃏 ポーカー</div>
+          <div class="yb-val" style="color:${curYs.pokerProfit >= 0 ? "var(--emerald)" : "var(--rose)"};">${fmtShort(curYs.pokerProfit, true)}</div>
+        </div>
+        <div class="yb-cell">
+          <div class="yb-lbl">💼 バイト</div>
+          <div class="yb-val" style="color:var(--text);">+${fmtShort(curYs.baitoIncome || 0)}</div>
+        </div>
+        <div class="yb-cell">
+          <div class="yb-lbl">📈 家賃・投資</div>
+          <div class="yb-val" style="color:${curAssetInc >= 0 ? "var(--sky)" : "var(--rose)"};">${fmtShort(curAssetInc, true)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="year-list">${rowsHtml}</div>
+  `;
+}
+
+function renderCareerTab() {
+  renderYearlyBox();
+
+  const ps = state.pokerStats;
+  const totalPoker = ps.cashProfit + ps.mttProfit;
+  const totalEv = ps.cashEv + ps.mttEv;
+  const luckDiff = totalPoker - totalEv;
+  const cashAvg = ps.cashDays > 0 ? ps.cashProfit / ps.cashDays : 0;
+  const itmRate = ps.mttEntries > 0 ? (ps.mttCashes / ps.mttEntries) * 100 : 0;
+
+  document.getElementById("poker-report-box").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-weight:900;font-size:0.92rem;">🃏 ポーカー純収支レポート（生涯）</span>
+      <span style="font-size:0.7rem;color:var(--text-dim);">生活費・投資等を除外</span>
+    </div>
+    <div class="report-grid tabular">
+      <div class="report-cell" style="grid-column:1 / -1;">
+        <div class="report-lbl">ポーカー生涯総収支（キャッシュ＋トナメ）</div>
+        <div class="report-val" style="font-size:1.18rem;color:${totalPoker >= 0 ? "var(--emerald)" : "var(--rose)"};">${fmtYen(totalPoker, true)}</div>
+      </div>
+      <div class="report-cell">
+        <div class="report-lbl">キャッシュ累計</div>
+        <div class="report-val" style="color:${ps.cashProfit >= 0 ? "var(--emerald)" : "var(--rose)"};">${fmtYen(ps.cashProfit, true)}</div>
+        <div class="report-sub">${ps.cashDays}日 / 平均 ${fmtYen(cashAvg, true)}</div>
+      </div>
+      <div class="report-cell">
+        <div class="report-lbl">トーナメント累計</div>
+        <div class="report-val" style="color:${ps.mttProfit >= 0 ? "var(--emerald)" : "var(--rose)"};">${fmtYen(ps.mttProfit, true)}</div>
+        <div class="report-sub">${ps.mttEntries}回 / ITM ${itmRate.toFixed(1)}% / 優勝 ${ps.mttWins}</div>
+      </div>
+      <div class="report-cell">
+        <div class="report-lbl">ポーカー累計EV</div>
+        <div class="report-val" style="color:var(--gold);">${fmtYen(totalEv, true)}</div>
+        <div class="report-sub" style="color:${luckDiff >= 0 ? "var(--sky)" : "var(--rose)"};">運のブレ: ${fmtYen(luckDiff, true)}</div>
+      </div>
+      <div class="report-cell">
+        <div class="report-lbl">1日ベスト / ワースト</div>
+        <div class="report-val" style="font-size:0.84rem;color:var(--emerald);">+${fmtShort(ps.bestDay)}</div>
+        <div class="report-sub" style="color:var(--rose);font-weight:800;">${fmtShort(ps.worstDay)}</div>
+      </div>
+    </div>
+  `;
+
+  const passive = getWeeklyPassive();
+  const cost = getWeeklyCost();
+  const firePct = cost.total <= 0 ? 100 : Math.min(100, Math.round((passive / cost.total) * 100));
+  const ownedRe = REAL_ESTATE_MASTER.filter(r => (state.realEstate[r.id] || 0) > 0).map(r => `${r.icon}${r.name}×${state.realEstate[r.id]}`);
+  const ownedLux = state.ownedItems.map(id => { const it = SHOP_MASTER.find(x => x.id === id); return it ? `${it.icon}${it.name}` : ""; }).filter(Boolean);
+  const ownedSummary = [...ownedRe, ...ownedLux];
+
+  document.getElementById("passport-box").innerHTML = `
+    <div style="font-weight:900;font-size:0.96rem;color:var(--gold);">${getLifeTitle()}</div>
+    <div style="font-size:0.78rem;color:var(--text-sub);">${state.name}（${state.age}歳） / 経過 ${state.dayCount}日 / 威信 ${getPrestige()} / バイト累計 ${fmtShort(state.baitoTotal)} / 強制帰国 ${state.deportCount}回</div>
+    <div style="margin-top:4px;">
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;margin-bottom:5px;" class="tabular">
+        <span>🌴 FIRE達成度 (${firePct}%)</span>
+        <span><span style="color:var(--emerald);">+${fmtShort(passive)}</span> / <span style="color:var(--rose);">-${fmtShort(cost.total)}</span>(週)</span>
+      </div>
+      <div class="bar-bg" style="height:8px;"><div class="bar-fill" style="width:${firePct}%;background:linear-gradient(90deg,var(--emerald),var(--sky));"></div></div>
+    </div>
+    <div style="font-size:0.78rem;font-weight:800;margin-top:4px;">🗺️ 訪問都市 (${state.visited.length}/10)</div>
+    <div class="stamp-wrap">
+      ${Object.values(CITIES).map(c => `<span class="stamp ${state.visited.includes(c.id) ? "visited" : ""}">${c.flag}${c.name}</span>`).join("")}
+    </div>
+    ${ownedSummary.length ? `<div style="font-size:0.78rem;font-weight:800;margin-top:4px;">🏛️ 所有資産</div><div style="font-size:0.75rem;color:var(--text-sub);">${ownedSummary.join(" / ")}</div>` : ""}
+    ${state.titles.length ? `<div style="font-size:0.78rem;font-weight:800;margin-top:4px;">🏆 獲得タイトル</div><div style="font-size:0.75rem;color:var(--gold);">${state.titles.map(t => `🏆 ${t}`).join("<br>")}</div>` : ""}
+  `;
+
+  renderSaveManager();
+
+  document.getElementById("settings-box").innerHTML = `
+    <div style="font-weight:900;font-size:0.9rem;">⚙️ 生活水準・ステーキング・借金</div>
+    <div class="btn-row">
+      ${Object.entries(LIFESTYLES).map(([k, v]) => `
+        <button type="button" class="btn-chip tactile ${state.lifestyle === k ? "btn-sky" : "btn-dark"}" onclick="setLifestyle('${k}')">${v.name}(${fmtShort(v.cost)})</button>
+      `).join("")}
+    </div>
+    <button type="button" class="btn-chip tactile ${state.staking ? "btn-gold" : "btn-dark"}" onclick="toggleStaking()" style="width:100%;">
+      🤝 ステーキング: ${state.staking ? "ON（バイイン半額・収支折半）" : "OFF（100%自己資金）"}
+    </button>
+    ${state.debt > 0 ? `
+      <div class="btn-row">
+        <button type="button" class="btn-chip tactile btn-buy" onclick="repayDebt(50000)">5万返済</button>
+        <button type="button" class="btn-chip tactile btn-buy" onclick="repayDebt(100000)">10万返済</button>
+        <button type="button" class="btn-chip tactile btn-buy" onclick="repayDebt(999999999)">全額返済</button>
+      </div>
+    ` : ""}
+  `;
+
+  const logEl = document.getElementById("full-log");
+  if (logEl) {
+    logEl.innerHTML = state.logs.map(l => `
+      <div class="log-item ${l.cls}">
+        <div style="font-size:0.68rem;color:var(--text-dim);margin-bottom:2px;">${l.date}</div>
+        <div>${l.text}</div>
+      </div>
+    `).join("") || `<div style="color:var(--text-dim);font-size:0.8rem;">まだ記録はありません</div>`;
+  }
+}
+
+// =========================================================================
+// 9. UI操作・タブ切替・全体描画
+// =========================================================================
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById("btn-sound");
+  if (btn) btn.textContent = soundEnabled ? "🔊" : "🔇";
+  if (soundEnabled) playSfx("click");
+}
+
+function setChartMode(mode) {
+  chartMode = mode;
+  document.querySelectorAll(".chart-tab").forEach(b => {
+    b.classList.toggle("active", b.dataset.cmode === mode);
+  });
+  drawChart();
+}
+
+function toggleChartCollapse() {
+  chartCollapsed = !chartCollapsed;
+  const body = document.getElementById("chart-body");
+  const btn = document.getElementById("btn-chart-toggle");
+  if (body) body.classList.toggle("collapsed", chartCollapsed);
+  if (btn) btn.textContent = chartCollapsed ? "▼ 開く" : "▲ たたむ";
+  if (!chartCollapsed) drawChart();
+}
+
+function setProgMode(mode) {
+  progMode = mode;
+  const dBtn = document.getElementById("prog-daily");
+  const wBtn = document.getElementById("prog-weekly");
+  if (dBtn) dBtn.classList.toggle("active", mode === "daily");
+  if (wBtn) {
+    wBtn.classList.toggle("active", mode === "weekly");
+    wBtn.classList.toggle("weekly", mode === "weekly");
+  }
+  renderPlanner();
+}
+
+function setGrindDays(d) {
+  grindDays = d;
+  const b1 = document.getElementById("mode-1d");
+  const b3 = document.getElementById("mode-3d");
+  if (b1) b1.classList.toggle("active", d === 1);
+  if (b3) b3.classList.toggle("active", d === 3);
+}
+
+function setAssetSubTab(sub) {
+  assetSubTab = sub;
+  document.querySelectorAll(".sub-tab").forEach(b => {
+    b.classList.toggle("active", b.dataset.asub === sub);
+  });
+  renderAssetsTab();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".nav-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === tab);
+  });
+  document.querySelectorAll(".tab-pane").forEach(p => {
+    p.classList.toggle("active", p.id === "pane-" + tab);
+  });
+  renderPlanner();
+  if (tab === "grind") renderGrindTab();
+  else if (tab === "life") renderLifeTab();
+  else if (tab === "assets") renderAssetsTab();
+  else if (tab === "travel") renderTravelTab();
+  else if (tab === "career") renderCareerTab();
+}
+
+function renderAll() {
+  if (!state) return;
+  renderHeaderAndStats();
+  renderPlanner();
+  drawChart();
+  if (activeTab === "grind") renderGrindTab();
+  else if (activeTab === "life") renderLifeTab();
+  else if (activeTab === "assets") renderAssetsTab();
+  else if (activeTab === "travel") renderTravelTab();
+  else if (activeTab === "career") renderCareerTab();
+}
+
+function loadSlotFromTitle(idx) {
+  const key = SLOT_KEYS[idx];
+  const loaded = deserializeState(readFromKey(key));
+  if (!loaded) {
+    showToast("セーブデータの読み込みに失敗しました");
+    return;
+  }
+  state = loaded;
+  weekPlan = Array(7).fill(null);
+  document.getElementById("setup-screen").classList.add("hidden");
+  setBanner(`💾 スロット ${idx + 1} を読み込みました（${state.name} / ${formatDateStr(state.date)}）`, "info");
+  autoSave();
+  playSfx("fanfare");
+  switchTab("grind");
+  renderAll();
+}
+
+function deleteSlotFromTitle(idx) {
+  const key = SLOT_KEYS[idx];
+  openConfirm(
+    `スロット ${idx + 1} の削除`,
+    `スロット ${idx + 1} のセーブデータを削除します。よろしいですか？`,
+    () => {
+      localStorage.removeItem(key);
+      showToast(`スロット ${idx + 1} を削除しました`);
+      showStartupScreen();
+    }
+  );
+}
+
+function showStartupScreen() {
+  const auto = readFromKey(AUTOSAVE_KEY);
+  const slots = SLOT_KEYS.map(k => readFromKey(k));
+  const hasAuto = !!(auto && auto.meta);
+  const manualCount = slots.filter(s => s && s.meta).length;
+  const totalSaves = (hasAuto ? 1 : 0) + manualCount;
+
+  const content = document.getElementById("title-load-content");
+  const countEl = document.getElementById("title-save-count");
+  const newForm = document.getElementById("new-game-form");
+  const toggleBtn = document.getElementById("btn-new-toggle");
+  const setup = document.getElementById("setup-screen");
+
+  if (countEl) countEl.textContent = totalSaves > 0 ? `${totalSaves}件のデータ` : "0件";
+
+  if (totalSaves === 0) {
+    if (content) {
+      content.innerHTML = `<div class="empty-save-note">セーブデータはまだありません</div>`;
+    }
+    if (newForm) newForm.style.display = "block";
+    if (toggleBtn) toggleBtn.style.display = "none";
+  } else {
+    let html = "";
+    if (hasAuto) {
+      const c = CITIES[auto.meta.city] || CITIES.tokyo;
+      html += `
+        <div class="continue-box">
+          <div class="continue-meta tabular">
+            <strong>${auto.meta.name}</strong>（${auto.meta.age}歳） / ${c.flag} ${c.name}<br>
+            ${auto.meta.dateStr} / 総資産 <strong style="color:var(--sky);">${fmtShort(auto.meta.netWorth)}</strong>
+            <span style="color:var(--text-dim);margin-left:4px;">(${formatSavedTime(auto.savedAt)})</span>
+          </div>
+          <button type="button" class="btn-continue tactile" onclick="continueAutosave()">▶ つづきから遊ぶ（オートセーブ）</button>
+        </div>
+      `;
+    }
+
+    html += `<div class="title-slot-list">`;
+    slots.forEach((data, idx) => {
+      const num = idx + 1;
+      if (data && data.meta) {
+        const c = CITIES[data.meta.city] || CITIES.tokyo;
+        html += `
+          <div class="title-slot-row">
+            <button type="button" class="title-slot-btn tactile" onclick="loadSlotFromTitle(${idx})">
+              <div class="title-slot-top">
+                <span>💾 スロット ${num}：${data.meta.name}（${data.meta.age}歳）</span>
+                <span style="color:var(--sky);" class="tabular">${fmtShort(data.meta.netWorth)}</span>
+              </div>
+              <div class="title-slot-sub tabular">
+                ${c.flag} ${c.name} / ${data.meta.dateStr} <span style="color:var(--text-dim);">(${formatSavedTime(data.savedAt)})</span>
+              </div>
+            </button>
+            <button type="button" class="title-slot-del tactile" onclick="deleteSlotFromTitle(${idx})" title="スロット ${num} を削除">🗑️</button>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="title-slot-row">
+            <div class="title-slot-btn empty">
+              <div class="title-slot-top" style="color:var(--text-dim);font-weight:700;">スロット ${num}：空きデータ</div>
+            </div>
+          </div>
+        `;
+      }
+    });
+    html += `</div>`;
+
+    if (content) content.innerHTML = html;
+    if (toggleBtn) toggleBtn.style.display = "block";
+    if (newForm) newForm.style.display = "none";
+  }
+
+  if (setup) setup.classList.remove("hidden");
+}
+
+function toggleNewForm() {
+  const form = document.getElementById("new-game-form");
+  if (form) form.style.display = form.style.display === "none" ? "block" : "none";
+}
+
+function continueAutosave() {
+  const loaded = deserializeState(readFromKey(AUTOSAVE_KEY));
+  if (!loaded) return;
+  state = loaded;
+  weekPlan = Array(7).fill(null);
+  document.getElementById("setup-screen").classList.add("hidden");
+  setBanner(`💾 セーブデータを読み込みました（${state.name} / ${formatDateStr(state.date)}）`, "info");
+  playSfx("fanfare");
+  switchTab("grind");
+  renderAll();
+}
+
+function startNewGame() {
+  const name = (document.getElementById("in-name").value || "").trim() || "ハルト";
+  const year = clamp(parseInt(document.getElementById("in-year").value, 10) || 2026, 2005, 2040);
+  const age = clamp(parseInt(document.getElementById("in-age").value, 10) || 22, 18, 65);
+  const money = parseInt(document.getElementById("in-money").value, 10) || 500000;
+  state = initState(name, year, age, money);
+  weekPlan = Array(7).fill(null);
+  lastWeekPlan = null;
+  pushLog(`🃏 ${name}（${age}歳）のポーカープロ人生がスタート！`, "event");
+  setBanner(`🃏 ${name}（${age}歳）のキャリアが東京から開幕！`, "event");
+  document.getElementById("setup-screen").classList.add("hidden");
+  autoSave();
+  playSfx("fanfare");
+  switchTab("grind");
+  renderAll();
+}
+
+// 初期化
+state = initState("ハルト", 2026, 22, 500000);
+showStartupScreen();
+renderAll();
+window.addEventListener("resize", drawChart);
+</script>
+</body>
+</html>
