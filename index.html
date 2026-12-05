@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>WORLD POKER GRINDER v6.0.0</title>
+<title>WORLD POKER GRINDER v6.1.0</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -30,7 +30,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .tac:active{transform:scale(.97);opacity:.85;}
 
 /* Overflow protection */
-.card,.act-card,.mbox,.m-hdr,.m-body,.m-ftr,.list,.hdr-top,.hdr-money,.st-box,.p-slot,.banner,.inc-box,.yr-row{
+.card,.act-card,.mbox,.m-hdr,.m-body,.m-ftr,.list,.hdr-top,.hdr-money,.st-box,.p-slot,.banner,.inc-box,.yr-row,.stat-cell,.rk-row{
   min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;
 }
 
@@ -193,6 +193,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .act-card.dark{border-color:rgba(239,68,68,.45);background:linear-gradient(135deg,rgba(239,68,68,.08),var(--card));}
 .act-card.cas{border-color:rgba(168,85,247,.45);background:linear-gradient(135deg,rgba(168,85,247,.08),var(--card));}
 .act-card.res{border-color:rgba(56,189,248,.5);background:linear-gradient(135deg,rgba(56,189,248,.12),var(--card));}
+.act-card.stv{border-color:rgba(236,72,153,.5);background:linear-gradient(135deg,rgba(236,72,153,.11),var(--card));}
 .act-card.maxed{opacity:.6;border-color:var(--em);background:rgba(16,185,129,.06);}
 .act-card:disabled{opacity:.5;pointer-events:none;}
 .act-t{font-weight:700;font-size:.82rem;color:var(--tx);line-height:1.35;}
@@ -203,23 +204,25 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .wr-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;font-size:.66rem;}
 
 /* Cash Mode Switcher & Casino Selector */
-.seg-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%;}
-.seg-btn{padding:6px 4px;border-radius:8px;font-size:.7rem;font-weight:700;background:var(--bg2);border:1px solid var(--bd);color:var(--sub);}
+.seg-bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;}
+.seg-btn{padding:6px 2px;border-radius:8px;font-size:.67rem;font-weight:700;background:var(--bg2);border:1px solid var(--bd);color:var(--sub);}
 .seg-btn.active{background:rgba(56,189,248,.2);border-color:var(--sk);color:#7dd3fc;}
 .seg-btn.active.vip{background:rgba(245,158,11,.2);border-color:var(--gd);color:#fcd34d;}
 .seg-btn.active.onl{background:rgba(168,85,247,.2);border-color:var(--pu);color:#d8b4fe;}
+.seg-btn.active.stv{background:rgba(236,72,153,.2);border-color:var(--pk);color:#f9a8d4;}
 .cas-bar{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
 .cas-btn{flex:1 1 95px;padding:6px 6px;border-radius:8px;font-size:.69rem;font-weight:700;background:var(--bg2);border:1px solid var(--bd);color:var(--sub);text-align:center;}
 .cas-btn.active{border-color:var(--em);background:rgba(16,185,129,.16);color:#6ee7b7;}
 .rel-bar{width:100%;height:6px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:4px;}
 .rel-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#10b981);transition:width .25s;}
 
-/* Annual Income Report */
+/* Annual Income, Detail Stats & Rankings */
 .inc-hero{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--bd);}
 .inc-total{font-size:1.15rem;font-weight:900;}
 .inc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;}
-.inc-box{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:.68rem;color:var(--sub);}
-.inc-box b{display:block;font-size:.8rem;margin-top:2px;color:var(--tx);}
+.inc-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.inc-box,.stat-cell{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:.66rem;color:var(--sub);}
+.inc-box b,.stat-cell b{display:block;font-size:.78rem;margin-top:2px;color:var(--tx);}
 .yr-list{max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px;}
 .yr-row{
   width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;
@@ -227,6 +230,14 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   font-size:.72rem;text-align:left;
 }
 .yr-row.active{border-color:var(--gd);background:rgba(245,158,11,.13);}
+.rk-list{max-height:420px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px;}
+.rk-row{
+  display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:6px;
+  padding:6px 8px;border-radius:7px;background:var(--bg2);border:1px solid var(--bd);font-size:.72rem;
+}
+.rk-row.me{border-color:var(--gd);background:rgba(245,158,11,.18);}
+.rk-num{font-weight:900;text-align:center;color:var(--sub);}
+.rk-row.top3 .rk-num{color:#fcd34d;}
 
 /* Checklist for Romance */
 .chk-list{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;background:var(--bg2);border-radius:8px;font-size:.72rem;}
@@ -284,8 +295,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v6.0.0 ♠</h1>
-      <p>オンライン卓・カジノ交友プライベート・VIP卓・リゾート地</p>
+      <h1>♠ WORLD POKER GRINDER v6.1.0 ♠</h1>
+      <p>50人世界ランキング・配信ライブ卓・詳細戦績・リゾート地</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -392,6 +403,11 @@ button{cursor:pointer;border:none;background:none;padding:0;}
     </div>
 
     <div class="pane" id="pane-career">
+      <div class="sub-tabs c3">
+        <button type="button" class="sub-tab active" data-act="careerSub" data-val="stats">📊 戦績・年収</button>
+        <button type="button" class="sub-tab" data-act="careerSub" data-val="rank">🏆 ランキング</button>
+        <button type="button" class="sub-tab" data-act="careerSub" data-val="cfg">⚙️ 税務・設定</button>
+      </div>
       <div id="career-body" class="list"></div>
     </div>
   </main>
@@ -452,7 +468,6 @@ const AUTOSAVE_KEY = "wpg_v521_auto";
 const SLOT_KEYS = ["wpg_v521_s1", "wpg_v521_s2", "wpg_v521_s3"];
 const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
 
-// ライブキャッシュ卓（高レートほど強豪が多く勝率上限が下がる）
 const TABLES = {
   t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20, maxZ:0.2533, maxWin:60.0 },
   t2:  { id:"t2",  sh:"$2/$5",     biUsd:500,   bi:75000,   lvl:32, maxZ:0.2404, maxWin:59.5 },
@@ -464,7 +479,6 @@ const TABLES = {
   t200:{ id:"t200",sh:"$200/$400", biUsd:40000, bi:6000000, lvl:94, maxZ:0.0880, maxWin:53.5 }
 };
 
-// オンラインキャッシュ卓（東京含めリゾート以外どこでも稼働可・同レート比で相手が強い）
 const ONLINE_TABLES = {
   o025:{ id:"o025", sh:"NL50 ($0.25/$0.5)", biUsd:50,    bi:7500,    lvl:18, maxZ:0.2404, maxWin:59.5 },
   o050:{ id:"o050", sh:"NL100 ($0.5/$1)",   biUsd:100,   bi:15000,   lvl:26, maxZ:0.2275, maxWin:59.0 },
@@ -477,7 +491,14 @@ const ONLINE_TABLES = {
 };
 const ONLINE_IDS = Object.keys(ONLINE_TABLES);
 
-// 招待制VIP卓（純粋なご褒美コンテンツ：人脈＋高級品で解放、富豪相手で勝ちやすい）
+// ライブ配信キャッシュ卓（Hustler Casino Live風：高分散・YT＆人脈大幅UP・ライブ収支ランク対象）
+const STREAM_TABLES = {
+  st1:{ id:"st1", nm:"📺 アジアライブ配信卓",   sh:"配信 $10/$20",   biUsd:2000,  bi:300000,  lvl:52, maxZ:0.2019, maxWin:58.0, ytG:320,  netG:0.8, reqNet:25, reqYt:1000,  cities:["manila","taipei","seoul","macau","vegas","london","dubai","monaco"] },
+  st2:{ id:"st2", nm:"📺 ミリオンライブTV",     sh:"配信 $50/$100",  biUsd:10000, bi:1500000, lvl:72, maxZ:0.1764, maxWin:57.0, ytG:1100, netG:1.2, reqNet:50, reqYt:10000, cities:["macau","vegas","london","dubai","monaco"] },
+  st3:{ id:"st3", nm:"📺 スーパーHRライブ配信", sh:"配信 $200/$400", biUsd:40000, bi:6000000, lvl:84, maxZ:0.1383, maxWin:55.5, ytG:2800, netG:1.8, reqNet:75, reqYt:50000, cities:["macau","vegas","dubai","monaco"] }
+};
+const STREAM_IDS = Object.keys(STREAM_TABLES);
+
 const VIP_TABLES = {
   vip1:{ id:"vip1", nm:"🥂 サロンVIP卓",     sh:"VIP $25/$50",   biUsd:5000,  bi:750000,  lvl:54, maxZ:0.2533, maxWin:60.0, reqNet:50, reqItems:1, cities:["manila","seoul","macau","vegas","london","dubai","monaco"] },
   vip2:{ id:"vip2", nm:"👑 プライムVIP卓",   sh:"VIP $100/$200", biUsd:20000, bi:3000000, lvl:72, maxZ:0.2275, maxWin:59.0, reqNet:70, reqItems:3, cities:["macau","vegas","london","dubai","monaco"] },
@@ -485,7 +506,6 @@ const VIP_TABLES = {
 };
 const VIP_IDS = Object.keys(VIP_TABLES);
 
-// 全15都市（東京・海外11都市＋リゾート3都市）
 const CITIES = {
   tokyo:   { id:"tokyo",   nm:"東京",       ct:"日本",       fl:"🇯🇵", reg:"jp", hotel:9000,  work:10000, birth:200000,  taxTp:"jp",   taxLbl:"累進15〜45%",        homePr:0,         tb:[],                                       mttTier:0, noCasino:true },
   manila:  { id:"manila",  nm:"マニラ",     ct:"フィリピン", fl:"🇵🇭", reg:"as", hotel:5000,  work:5500,  birth:120000,  taxTp:"flat", taxR:.15, taxLbl:"一律15%",   homePr:8000000,   tb:["t1","t2","t5","t10"],                   mttTier:1 },
@@ -505,7 +525,6 @@ const CITIES = {
 };
 const CITY_IDS = Object.keys(CITIES);
 
-// 海外11都市のカジノ一覧（交友値100でレーキ無料プライベート卓解放）
 const CASINOS = {
   manila: [
     { id:"mn_okada",  nm:"オカダ・マニラ",     tag:"観光客多め・標準",   lvlMod:0,  relGain:8,  tb:["t1","t2","t5","t10"] },
@@ -555,7 +574,6 @@ const CASINOS = {
   ]
 };
 
-// リゾート現地限定アイテム（通常ショップでは買えない）
 const RESORT_SHOP = [
   { id:"r_aloha", city:"hawaii",   nm:"🌺 ヴィンテージアロハ",       pr:800000,   sr:.7, hap:6,  yt:12, net:2,  desc:"幸福+6 / YT+12% / リゾートバフ獲得+4日" },
   { id:"r_surf",  city:"hawaii",   nm:"🏄 オーダーサーフボード",     pr:1500000,  sr:.6, hap:5,  yt:6,  net:2,  desc:"幸福+5 / 通常休養のHP回復+8" },
@@ -634,16 +652,41 @@ const WORLD_TOURS = [
 ];
 
 const RIVALS = [
-  { id:"r1",  nm:"ヴィクトル", tag:"GTOマシーン",           desc:"教科書通りの完璧な理論派。均衡から外れる極端な主導権争いを嫌う。", weak:"aggro" },
-  { id:"r2",  nm:"チェン",     tag:"マカオの豪腕富豪",     desc:"あらゆるボードで強引にブラフを打ち込んでくる超攻撃型。", weak:"trap" },
-  { id:"r3",  nm:"アーサー",   tag:"老獪な元世界王者",     desc:"堅実無比なベテラン。慎重にポットをコントロールするスタイル。", weak:"aggro" },
-  { id:"r4",  nm:"ケイ",       tag:"配信界のトリックスター",desc:"変則ラインと大胆なブラフで相手を揺さぶり続ける。", weak:"trap" },
-  { id:"r5",  nm:"ソフィア",   tag:"氷の欧州トッププロ",   desc:"冷静沈着な欧州王者。相手の偏りを見抜いて即座にアジャストしてくる。", weak:"gto" },
-  { id:"r6",  nm:"ダニエル",   tag:"伝説の読みの達人",     desc:"鋭いリーディング力。極端な罠や無理な攻めはすべて見透かされる。", weak:"gto" },
-  { id:"r7",  nm:"マルコ",     tag:"南米の情熱アグレッサー",desc:"リレイズとオールインで常に主導権を握りたがる熱血派。", weak:"trap" },
-  { id:"r8",  nm:"リュウ",     tag:"アジアの解析鬼才",     desc:"最新ソルバーを暗記する解析鬼才。想定内のレンジ戦では隙がない。", weak:"aggro" },
-  { id:"r9",  nm:"エヴァ",     tag:"ハイローラーの女王",   desc:"メンタル最強の万能型。偏った戦術を取ると逆手に取られる。", weak:"gto" },
-  { id:"r10", nm:"ジャック",   tag:"ベガスの古豪",         desc:"弱みを見せるとすかさず大きなベットを被せてくるライブ巧者。", weak:"trap" }
+  { id:"r1",  nm:"ヴィクトル", fl:"🇩🇪", tag:"GTOマシーン",           desc:"教科書通りの完璧な理論派。均衡から外れる極端な主導権争いを嫌う。", weak:"aggro" },
+  { id:"r2",  nm:"チェン",     fl:"🇲🇴", tag:"マカオの豪腕富豪",     desc:"あらゆるボードで強引にブラフを打ち込んでくる超攻撃型。", weak:"trap" },
+  { id:"r3",  nm:"アーサー",   fl:"🇺🇸", tag:"老獪な元世界王者",     desc:"堅実無比なベテラン。慎重にポットをコントロールするスタイル。", weak:"aggro" },
+  { id:"r4",  nm:"ケイ",       fl:"🇯🇵", tag:"配信界のトリックスター",desc:"変則ラインと大胆なブラフで相手を揺さぶり続ける。", weak:"trap" },
+  { id:"r5",  nm:"ソフィア",   fl:"🇸🇪", tag:"氷の欧州トッププロ",   desc:"冷静沈着な欧州王者。相手の偏りを見抜いて即座にアジャストしてくる。", weak:"gto" },
+  { id:"r6",  nm:"ダニエル",   fl:"🇨🇦", tag:"伝説の読みの達人",     desc:"鋭いリーディング力。極端な罠や無理な攻めはすべて見透かされる。", weak:"gto" },
+  { id:"r7",  nm:"マルコ",     fl:"🇧🇷", tag:"南米の情熱アグレッサー",desc:"リレイズとオールインで常に主導権を握りたがる熱血派。", weak:"trap" },
+  { id:"r8",  nm:"リュウ",     fl:"🇰🇷", tag:"アジアの解析鬼才",     desc:"最新ソルバーを暗記する解析鬼才。想定内のレンジ戦では隙がない。", weak:"aggro" },
+  { id:"r9",  nm:"エヴァ",     fl:"🇬🇧", tag:"ハイローラーの女王",   desc:"メンタル最強の万能型。偏った戦術を取ると逆手に取られる。", weak:"gto" },
+  { id:"r10", nm:"ジャック",   fl:"🇺🇸", tag:"ベガスの古豪",         desc:"弱みを見せるとすかさず大きなベットを被せてくるライブ巧者。", weak:"trap" }
+];
+
+// 世界ランキング用NPC名簿（ライバル10人＋世界のプロ40人＝計50人）
+const WORLD_NPCS_SEED = [
+  ...RIVALS.map((r, i) => ({ id:r.id, nm:r.nm, fl:r.fl, tier: i < 4 ? 3 : 2 })),
+  { id:"n11", nm:"フィル・アイザック", fl:"🇺🇸", tier:3 }, { id:"n12", nm:"ジェイソン・クーンツ", fl:"🇺🇸", tier:3 },
+  { id:"n13", nm:"ミキタ・バジアク",   fl:"🇧🇾", tier:3 }, { id:"n14", nm:"スティーブ・オドワイヤー", fl:"🇮🇪", tier:3 },
+  { id:"n15", nm:"アイク・ハクストン", fl:"🇺🇸", tier:3 }, { id:"n16", nm:"ブリン・ケネディ",   fl:"🇺🇸", tier:3 },
+  { id:"n17", nm:"エイドリアン・マテオ",fl:"🇪🇸", tier:3 }, { id:"n18", nm:"フェドール・ホルツ", fl:"🇩🇪", tier:3 },
+  { id:"n19", nm:"トム・ドワンツ",     fl:"🇺🇸", tier:3 }, { id:"n20", nm:"ジャングル・ダン",   fl:"🇺🇸", tier:3 },
+  { id:"n21", nm:"レン・タカハシ",     fl:"🇯🇵", tier:2 }, { id:"n22", nm:"ショータ・ナカムラ", fl:"🇯🇵", tier:2 },
+  { id:"n23", nm:"ツグナガ・コウジ",   fl:"🇯🇵", tier:2 }, { id:"n24", nm:"ミン・キム",         fl:"🇰🇷", tier:2 },
+  { id:"n25", nm:"ウェイ・リン",       fl:"🇹🇼", tier:2 }, { id:"n26", nm:"ポール・プア",       fl:"🇲🇾", tier:2 },
+  { id:"n27", nm:"リチャード・ヨン",   fl:"🇲🇾", tier:2 }, { id:"n28", nm:"エルトン・ツァン",   fl:"🇭🇰", tier:2 },
+  { id:"n29", nm:"アレックス・フォックス",fl:"🇺🇸", tier:2 }, { id:"n30", nm:"クリステン・ビクネル",fl:"🇨🇦", tier:2 },
+  { id:"n31", nm:"ニクラス・アステット",fl:"🇸🇪", tier:2 }, { id:"n32", nm:"リナス・ロリガー",   fl:"🇨🇭", tier:2 },
+  { id:"n33", nm:"サム・グリーンウッド",fl:"🇨🇦", tier:2 }, { id:"n34", nm:"ティモシー・アダムス",fl:"🇨🇦", tier:2 },
+  { id:"n35", nm:"クリス・ブルワー",   fl:"🇺🇸", tier:2 }, { id:"n36", nm:"ダン・スミス",       fl:"🇺🇸", tier:2 },
+  { id:"n37", nm:"パトリック・アントニオ",fl:"🇫🇮", tier:2 }, { id:"n38", nm:"ベニー・グレーザー", fl:"🇬🇧", tier:2 },
+  { id:"n39", nm:"マテウス・シルバ",   fl:"🇧🇷", tier:1 }, { id:"n40", nm:"ルカス・ミュラー",   fl:"🇦🇹", tier:1 },
+  { id:"n41", nm:"ケンジ・サトウ",     fl:"🇯🇵", tier:1 }, { id:"n42", nm:"ハルキ・ヤマダ",     fl:"🇯🇵", tier:1 },
+  { id:"n43", nm:"アダム・クラーク",   fl:"🇦🇺", tier:1 }, { id:"n44", nm:"レオン・デュポン",   fl:"🇫🇷", tier:1 },
+  { id:"n45", nm:"ロレンツォ・ロッシ", fl:"🇮🇹", tier:1 }, { id:"n46", nm:"トマス・ノヴァク",   fl:"🇨🇿", tier:1 },
+  { id:"n47", nm:"サミュエル・パーク", fl:"🇰🇷", tier:1 }, { id:"n48", nm:"カルロス・メンデス", fl:"🇲🇽", tier:1 },
+  { id:"n49", nm:"オリバー・ウェスト", fl:"🇬🇧", tier:1 }, { id:"n50", nm:"ノア・ファンデン",   fl:"🇳🇱", tier:1 }
 ];
 
 const LIFESTYLES = [
@@ -676,7 +719,6 @@ const HORSES = [
   { id:"h3", nm:"レオ（ハイローラー候補）",   amt:5000000, wkMin:80000,  wkMax:320000, bust:.035 }
 ];
 
-// 不動産は現実的な利回り（年利4.6%〜6.1%）へ調整
 const REAL_ESTATE = [
   ...CITY_IDS.filter(id => id !== "tokyo" && !CITIES[id].isResort).map(cid => ({
     id:"home_" + cid, nm:`${CITIES[cid].fl} ${CITIES[cid].nm}拠点レジデンス`, cid, tp:"home", pr:CITIES[cid].homePr, wk:0, hap:4
@@ -713,8 +755,9 @@ const BABY_NAMES_F = ["ヒナタ","サクラ","メイ","ツムギ","エマ","ア
 
 // === MODULE: CORE ===
 let S = null;
-let tab = "grind", gSub = "cash", lSub = "daily", aSub = "stocks";
-let cashMode = "live"; // "live" | "online" | "vip"
+let tab = "grind", gSub = "cash", lSub = "daily", aSub = "stocks", cSub = "stats";
+let cashMode = "live"; // "live" | "online" | "stream" | "vip"
+let rkScope = "year", rkCat = "mtt"; // "year"|"all", "mtt"|"live"
 let cMode = "bank", cCol = false, pMode = "daily", gDays = 1, careerYr = null;
 let wPlan = Array(7).fill(null), lastWPlan = null;
 let soundOn = true, audioCtx = null, cfCb = null;
@@ -761,9 +804,44 @@ function changeCash(amount) {
   S.evBank = Math.round(S.evBank + v);
 }
 
-function getCityCasinos(cid = S.city) {
-  return CASINOS[cid] || [];
+function generateInitialNpcs() {
+  return WORLD_NPCS_SEED.map((d, idx) => {
+    const t = d.tier;
+    const allMtt = Math.round((t === 3 ? 1.6e9 + Math.random() * 4.2e9 : t === 2 ? 2.8e8 + Math.random() * 1.4e9 : 4.5e7 + Math.random() * 2.5e8));
+    const allLive = Math.round((t === 3 ? 2.5e8 + Math.random() * 1.1e9 : t === 2 ? 4.5e7 + Math.random() * 3.0e8 : -1.5e7 + Math.random() * 9.5e7));
+    return { id:d.id, nm:d.nm, fl:d.fl, tier:t, yrMtt:0, allMtt, yrLive:0, allLive, rankSeed:idx };
+  });
 }
+
+function tickNpcRankings(isNewYear) {
+  if (!Array.isArray(S.npcPros) || S.npcPros.length < 50) S.npcPros = generateInitialNpcs();
+  S.npcPros.forEach(n => {
+    if (isNewYear) {
+      n.yrMtt = 0;
+      n.yrLive = 0;
+      return;
+    }
+    const t = n.tier || 1;
+    const pHit = t === 3 ? 0.16 : t === 2 ? 0.13 : 0.10;
+    if (Math.random() < pHit) {
+      const r = Math.random();
+      let gain = 0;
+      if (r < 0.06) gain = (t === 3 ? 9e7 : t === 2 ? 3.5e7 : 1.2e7) * (0.7 + Math.random() * 1.6);
+      else if (r < 0.28) gain = (t === 3 ? 2.2e7 : t === 2 ? 8e6 : 2.8e6) * (0.6 + Math.random() * 1.3);
+      else gain = (t === 3 ? 4.5e6 : t === 2 ? 1.8e6 : 6e5) * (0.5 + Math.random() * 1.2);
+      const g = Math.round(gain);
+      n.yrMtt += g;
+      n.allMtt += g;
+    }
+    const ev = t === 3 ? 1.2e6 : t === 2 ? 4.5e5 : 1.4e5;
+    const sd = t === 3 ? 6.5e6 : t === 2 ? 2.5e6 : 9e5;
+    const lDelta = Math.round(ev + randn() * sd);
+    n.yrLive += lDelta;
+    n.allLive += lDelta;
+  });
+}
+
+function getCityCasinos(cid = S.city) { return CASINOS[cid] || []; }
 function getSelectedCasino(cid = S.city) {
   const list = getCityCasinos(cid);
   if (!list.length) return null;
@@ -774,25 +852,54 @@ function getCasinoRel(casId) {
   if (!casId || !S || !S.casinoRel) return 0;
   return clamp(S.casinoRel[casId] || 0, 0, 100);
 }
-function getLuxuryCount() {
-  return S.items.filter(id => id !== "ring" && id !== "pc").length;
-}
+function getLuxuryCount() { return S.items.filter(id => id !== "ring" && id !== "pc").length; }
 function canJoinVip(v) {
   return v.cities.includes(S.city) && S.net >= v.reqNet && getLuxuryCount() >= v.reqItems;
 }
+function canJoinStream(st) {
+  return st.cities.includes(S.city) && (S.net >= st.reqNet || S.ytSubs >= st.reqYt || (st.id === "st3" && S.titles.length >= 1));
+}
 
-// ライブ通常／プライベート（レーキ無料）／オンライン／VIP 共通の勝率モデル
+function recordPokerTrack(delta, kind, cityId) {
+  const st = S.stats;
+  const v = Math.round(safeNum(delta, 0));
+  st.pokerDays++;
+  if (kind === "live") st.liveDays++;
+  else if (kind === "online") st.onlineDays++;
+  else if (kind === "mtt") st.mttDays++;
+
+  if (v > 0) {
+    st.curWinStreak++;
+    st.curLossStreak = 0;
+    if (st.curWinStreak > st.maxWinStreak) st.maxWinStreak = st.curWinStreak;
+  } else if (v < 0) {
+    st.curLossStreak++;
+    st.curWinStreak = 0;
+    if (st.curLossStreak > st.maxLossStreak) st.maxLossStreak = st.curLossStreak;
+  }
+
+  st.pokerCum += v;
+  if (st.pokerCum > st.pokerPeak) st.pokerPeak = st.pokerCum;
+  const dd = st.pokerPeak - st.pokerCum;
+  if (dd > st.maxDD) st.maxDD = dd;
+  if (v > st.bestDay) st.bestDay = v;
+  if (v < st.worstDay) st.worstDay = v;
+
+  const cid = kind === "online" ? "_online" : (cityId || S.city);
+  st.cityNet[cid] = Math.round(safeNum(st.cityNet[cid], 0) + v);
+}
+
 function evalTableStats(tb, opts = {}) {
   const isOnline = !!opts.online;
   const isPriv = !!opts.priv;
+  const isStream = !!opts.stream;
   const cas = opts.casino || null;
   const effBase = getEffSkill().val;
   const pcBonus = (isOnline && S.items.includes("pc")) ? 2.0 : 0;
   const eff = clamp(effBase + pcBonus, 5, 118);
   const lvl = tb.lvl + (cas ? (cas.lvlMod || 0) : 0);
   const diff = eff - lvl;
-  const std = Math.round(tb.bi * 1.1);
-  // プライベート卓はレーキ無料のため、ブレークイーブン基準と上限が上乗せ（ただし60%超にはしない）
+  const std = Math.round(tb.bi * (isStream ? 1.35 : 1.1));
   const shifted = diff + (isPriv ? 8 : 4);
   const capZ = isPriv ? Math.min(0.2533, tb.maxZ + 0.036) : tb.maxZ;
   const capWin = isPriv ? Math.min(60.0, +(tb.maxWin + 1.4).toFixed(1)) : tb.maxWin;
@@ -801,7 +908,7 @@ function evalTableStats(tb, opts = {}) {
     : 0.52 * Math.tanh(shifted / 22);
   const winProb = clamp(normalCdf(z) * 100, 28, capWin);
   const ev = Math.round(z * std);
-  const evBb = +(z * 110).toFixed(1);
+  const evBb = +(z * (isStream ? 135 : 110)).toFixed(1);
   let tier = "互角", tierCls = "b-gd";
   if (winProb >= 56.5) { tier = "大有利"; tierCls = "b-em"; }
   else if (winProb >= 51.5) { tier = "有利"; tierCls = "b-sk"; }
@@ -809,9 +916,7 @@ function evalTableStats(tb, opts = {}) {
   return { eff, lvl, diff, std, z, winProb, ev, evBb, tier, tierCls, maxWin: capWin };
 }
 
-function getItmCount(field) {
-  return Math.max(4, Math.min(field - 1, Math.round(field * 0.15)));
-}
+function getItmCount(field) { return Math.max(4, Math.min(field - 1, Math.round(field * 0.15))); }
 function getMttPayout(place, field, pool) {
   const itm = getItmCount(field);
   if (place < 1 || place > itm) return 0;
@@ -843,8 +948,12 @@ function evalMttStats(ev) {
 }
 
 function getYearSummary(yr) {
-  const d = (S.yStats && S.yStats[yr]) || { poker:0, liveCash:0, onlineCash:0, mtt:0, other:0, baito:0, invest:0, tax:0, filed:false };
+  const d = (S.yStats && S.yStats[yr]) || { poker:0, liveCash:0, onlineCash:0, mtt:0, mttGross:0, other:0, baito:0, invest:0, tax:0, filed:false };
   const poker = Math.round(safeNum(d.poker));
+  const liveCash = Math.round(safeNum(d.liveCash));
+  const onlineCash = Math.round(safeNum(d.onlineCash));
+  const mtt = Math.round(safeNum(d.mtt));
+  const mttGross = Math.round(safeNum(d.mttGross));
   const baito = Math.round(safeNum(d.baito));
   const invest = Math.round(safeNum(d.invest));
   const other = Math.round(safeNum(d.other));
@@ -854,7 +963,7 @@ function getYearSummary(yr) {
   const taxPaid = filed ? Math.round(safeNum(d.tax)) : (est.tax + est.fee);
   const netAfterTax = total - taxPaid;
   const ageAtYr = Math.max(18, S.age - (S.year - Number(yr)));
-  return { yr:Number(yr), ageAtYr, poker, baito, invest, other, total, filed, taxPaid, netAfterTax };
+  return { yr:Number(yr), ageAtYr, poker, liveCash, onlineCash, mtt, mttGross, baito, invest, other, total, filed, taxPaid, netAfterTax };
 }
 
 function getAllYearSummaries() {
@@ -864,6 +973,21 @@ function getAllYearSummaries() {
     .filter(n => Number.isFinite(n))
     .sort((a, b) => b - a);
   return yrs.map(yr => getYearSummary(yr));
+}
+
+function getRankingTable(scope, cat) {
+  const ys = yStat(S.year);
+  const meVal = cat === "mtt"
+    ? (scope === "year" ? Math.round(safeNum(ys.mttGross)) : Math.round(safeNum(S.mttGross)))
+    : (scope === "year" ? Math.round(safeNum(ys.liveCash)) : Math.round(safeNum(S.liveNetTotal)));
+  const meRow = { id:"_me", nm:S.name, fl:"🇯🇵", val:meVal, isMe:true };
+  const npcs = (S.npcPros || []).map(n => ({
+    id:n.id, nm:n.nm, fl:n.fl, isMe:false,
+    val: cat === "mtt" ? (scope === "year" ? n.yrMtt : n.allMtt) : (scope === "year" ? n.yrLive : n.allLive)
+  }));
+  const all = [meRow, ...npcs].sort((a, b) => b.val - a.val);
+  const myRank = all.findIndex(x => x.isMe) + 1;
+  return { rows: all.slice(0, 50), myRank, meVal };
 }
 
 function sfx(tp) {
@@ -917,7 +1041,7 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:600, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:610, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
@@ -928,9 +1052,12 @@ function createInitialState(name, diff) {
     stocks, re:{}, biz:{}, items:[], itemBonus:{}, horses:{}, tickets:{},
     rom:{ pid:null, aff:0, datingDays:0, proposeCooldown:0, engaged:false, married:false, div:0, familyPlan:false, pregDays:0, kids:[], pendingBirth:null },
     bracelets:0, titles:[], mttGross:0, mttBest:0, mttHist:[],
+    liveNetTotal:0,
     careerPts:0, yearPts:0, poyWins:0, activeMtt:null,
+    npcPros: generateInitialNpcs(),
+    stats:{ pokerDays:0, liveDays:0, onlineDays:0, mttDays:0, curWinStreak:0, curLossStreak:0, maxWinStreak:0, maxLossStreak:0, pokerCum:0, pokerPeak:0, maxDD:0, bestDay:0, worstDay:0, cityNet:{} },
     baitoSum:0,
-    yStats:{ 2026:{ poker:0, liveCash:0, onlineCash:0, mtt:0, other:0, baito:0, invest:0, tax:0, filed:false } },
+    yStats:{ 2026:{ poker:0, liveCash:0, onlineCash:0, mtt:0, mttGross:0, other:0, baito:0, invest:0, tax:0, filed:false } },
     hist:[{ d:1, b:cfg.b, nw:cfg.b, ev:cfg.b }],
     logs:[{ t:"1/1 キャリア開始！東京ではオンライン＆座学で腕を磨き、海外カジノへ飛び出そう！", c:"event" }]
   };
@@ -957,6 +1084,10 @@ function normalizeState(raw) {
   st.hap = clamp(st.hap, 0, 100);
   st.skill = clamp(st.skill, 1, 100);
   st.net = clamp(st.net, 0, 100);
+  st.liveNetTotal = safeNum(raw.liveNetTotal, 0);
+  st.npcPros = (Array.isArray(raw.npcPros) && raw.npcPros.length >= 50) ? raw.npcPros : generateInitialNpcs();
+  st.stats = { ...base.stats, ...(raw.stats || {}) };
+  if (!st.stats.cityNet || typeof st.stats.cityNet !== "object") st.stats.cityNet = {};
   st.rom = { ...base.rom, ...(raw.rom || {}) };
   if (!Array.isArray(st.rom.kids)) st.rom.kids = [];
   if (!Array.isArray(st.visitedCities) || !st.visitedCities.length) st.visitedCities = [st.city || "tokyo"];
@@ -970,14 +1101,14 @@ function normalizeState(raw) {
   STOCKS_DEF.forEach(d => { if (!st.stocks[d.id]) st.stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   st.re = st.re || {}; st.biz = st.biz || {}; st.horses = st.horses || {}; st.tickets = st.tickets || {};
   st.yStats = st.yStats || {};
-  if (!st.yStats[st.year]) st.yStats[st.year] = { poker:0, liveCash:0, onlineCash:0, mtt:0, other:0, baito:0, invest:0, tax:0, filed:false };
+  if (!st.yStats[st.year]) st.yStats[st.year] = { poker:0, liveCash:0, onlineCash:0, mtt:0, mttGross:0, other:0, baito:0, invest:0, tax:0, filed:false };
   if (!CITIES[st.city]) st.city = "tokyo";
   if (!CITIES[st.taxHome] || CITIES[st.taxHome].isResort) st.taxHome = "tokyo";
   return st;
 }
 
 function resetUiToDefault() {
-  tab = "grind"; gSub = "cash"; lSub = "daily"; aSub = "stocks";
+  tab = "grind"; gSub = "cash"; lSub = "daily"; aSub = "stocks"; cSub = "stats";
   cashMode = (S && CITIES[S.city].noCasino) ? "online" : "live";
   pMode = "daily"; gDays = 1; careerYr = null;
   wPlan = Array(7).fill(null); lastWPlan = null;
@@ -988,6 +1119,7 @@ function resetUiToDefault() {
   document.querySelectorAll("#pane-grind .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === "cash"));
   document.querySelectorAll("#pane-life .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === "daily"));
   document.querySelectorAll("#pane-assets .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === "stocks"));
+  document.querySelectorAll("#pane-career .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === "stats"));
 }
 
 function saveKey(k, silent = true) {
@@ -1004,18 +1136,19 @@ function loadKey(k) {
 }
 
 const yStat = (yr = S.year) => {
-  if (!S.yStats[yr]) S.yStats[yr] = { poker:0, liveCash:0, onlineCash:0, mtt:0, other:0, baito:0, invest:0, tax:0, filed:false };
+  if (!S.yStats[yr]) S.yStats[yr] = { poker:0, liveCash:0, onlineCash:0, mtt:0, mttGross:0, other:0, baito:0, invest:0, tax:0, filed:false };
   const y = S.yStats[yr];
   if (y.liveCash === undefined) y.liveCash = 0;
   if (y.onlineCash === undefined) y.onlineCash = 0;
   if (y.mtt === undefined) y.mtt = 0;
+  if (y.mttGross === undefined) y.mttGross = 0;
   return y;
 };
 const maxHpOf = age => age < 60 ? 100 : Math.max(55, 100 - (age - 59) * 2);
 
 function getActHpDelta(act, id) {
   let d = 0;
-  if (act === "cash" || act === "privCash" || act === "vip") d = -18;
+  if (act === "cash" || act === "privCash" || act === "vip" || act === "stream") d = -18;
   else if (act === "online") d = -16;
   else if (act === "dailyMtt") d = -20;
   else if (act === "work") d = id === "coach" ? -15 : id === "night" ? -20 : -18;
@@ -1190,6 +1323,7 @@ function advanceOneDay() {
 
   if (S.day % 7 === 0) {
     S.ytWkPosts = 0;
+    tickNpcRankings(false);
     const lf = LIFESTYLES.find(x => x.id === S.life) || LIFESTYLES[1];
     let wkCost = lf.wk;
     if (S.accType === "honest") wkCost += 25000;
@@ -1299,6 +1433,7 @@ function advanceOneDay() {
   }
 
   if (newYear) {
+    tickNpcRankings(true);
     yStat(S.year);
     if (careerYr === S.year - 1) careerYr = S.year;
     S.rom.kids.forEach(k => {
@@ -1341,16 +1476,17 @@ function runCashSession(tb, opts, hpDelta, silent) {
   const isOnline = !!opts.online;
   const isVip = !!opts.vip;
   const isPriv = !!opts.priv;
+  const isStream = !!opts.stream;
   const cas = opts.casino || null;
 
-  if (S.staking && !isVip) {
+  const useStake = S.staking && !isVip && !isStream;
+  if (useStake) {
     if (st.eff < st.lvl - 5) return { ok:false, reason:`ステーキング契約は実効技術${st.lvl - 5}以上の卓のみ稼働できます` };
   } else if (S.bank < tb.bi) {
     return { ok:false, reason:`${tb.sh}の100BB（${fmtS(tb.bi)}）分の資金が不足しています` };
   }
 
   let rawRes = Math.round(st.ev + randn() * st.std);
-  const useStake = S.staking && !isVip;
   const maxLoss = Math.min(useStake ? tb.bi * 3 : S.bank, tb.bi * 3);
   if (rawRes < -maxLoss) rawRes = -maxLoss;
 
@@ -1377,8 +1513,14 @@ function runCashSession(tb, opts, hpDelta, silent) {
   S.evBank = Math.round(S.evBank + evDelta);
   const ys = yStat();
   ys.poker += playerDelta;
-  if (isOnline) ys.onlineCash += playerDelta;
-  else ys.liveCash += playerDelta;
+  if (isOnline) {
+    ys.onlineCash += playerDelta;
+    recordPokerTrack(playerDelta, "online", "_online");
+  } else {
+    ys.liveCash += playerDelta;
+    S.liveNetTotal = Math.round(safeNum(S.liveNetTotal, 0) + playerDelta);
+    recordPokerTrack(playerDelta, "live", S.city);
+  }
 
   S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
   const rawSk = (isOnline ? 0.14 : 0.10) + Math.random() * 0.20;
@@ -1386,21 +1528,29 @@ function runCashSession(tb, opts, hpDelta, silent) {
   S.skill = clamp(+(S.skill + rawSk).toFixed(2), 1, 100);
   const skGain = +(S.skill - prevSk).toFixed(2);
 
-  let relNote = "";
-  if (cas && !isOnline && !isVip) {
+  let extraNote = "";
+  if (cas && !isOnline && !isVip && !isStream) {
     const prevRel = getCasinoRel(cas.id);
     const nextRel = clamp(prevRel + (cas.relGain || 8), 0, 100);
     S.casinoRel[cas.id] = nextRel;
     if (prevRel < 100 && nextRel >= 100) {
-      relNote = ` 🎉${cas.nm}プライベート卓解放!`;
+      extraNote = ` 🎉${cas.nm}プライベート卓解放!`;
       if (!silent) toast(`🔓 ${cas.nm}の交友値MAX！レーキ無料プライベート卓が開けます！`);
     }
   }
   if (isVip) S.net = clamp(+(S.net + 0.3).toFixed(1), 0, 100);
+  if (isStream) {
+    let ytAdd = Math.round((tb.ytG || 300) * (0.7 + Math.random() * 0.6));
+    let buzz = false;
+    if (Math.random() < 0.10) { ytAdd = Math.round(ytAdd * 4); buzz = true; }
+    S.ytSubs += ytAdd;
+    S.net = clamp(+(S.net + (tb.netG || 1.0)).toFixed(1), 0, 100);
+    extraNote += buzz ? ` 🔥切り抜き大バズ YT+${ytAdd.toLocaleString()}!` : ` [YT+${ytAdd.toLocaleString()}]`;
+  }
 
   if (!silent) {
-    const tag = isOnline ? "💻 オンライン" : isVip ? "👑 VIP" : isPriv ? `🔓 プライベート(${cas ? cas.nm : ""})` : `💵 ライブ(${cas ? cas.nm : ""})`;
-    addLog(`${tag} ${tb.sh}(勝率${st.winProb.toFixed(1)}%): ${fmtY(playerDelta, true)}${stakeNote}${skGain > 0 ? ` / 技術+${skGain.toFixed(1)}` : ""}${relNote}`, playerDelta >= 0 ? "win" : "loss");
+    const tag = isOnline ? "💻 オンライン" : isStream ? "📺 配信卓" : isVip ? "👑 VIP" : isPriv ? `🔓 プライベート(${cas ? cas.nm : ""})` : `💵 ライブ(${cas ? cas.nm : ""})`;
+    addLog(`${tag} ${tb.sh}(勝率${st.winProb.toFixed(1)}%): ${fmtY(playerDelta, true)}${stakeNote}${skGain > 0 ? ` / 技術+${skGain.toFixed(1)}` : ""}${extraNote}`, playerDelta >= 0 ? "win" : "loss");
     floatDelta(playerDelta); floatSkill(skGain); sfx(playerDelta >= 0 ? "win" : "loss");
   }
   return { ok:true, delta:playerDelta, skGain, aborted:false };
@@ -1434,6 +1584,15 @@ function runAction(act, id, silent = false) {
     const tb = ONLINE_TABLES[id];
     if (!tb) return fail("オンライン卓が見つかりません");
     const r = runCashSession(tb, { online:true }, hpDelta, silent);
+    if (!r.ok) return fail(r.reason);
+    delta = r.delta; skGain = r.skGain;
+  }
+  else if (act === "stream") {
+    if (curCity.noCasino) return fail(`${curCity.nm}ではライブ配信卓は開催されていません`);
+    const stObj = STREAM_TABLES[id];
+    if (!stObj) return fail("配信卓が見つかりません");
+    if (!canJoinStream(stObj)) return fail(`出演条件未達（要：人脈${stObj.reqNet}+ または YT${stObj.reqYt.toLocaleString()}人+）`);
+    const r = runCashSession(stObj, { stream:true }, hpDelta, silent);
     if (!r.ok) return fail(r.reason);
     delta = r.delta; skGain = r.skGain;
   }
@@ -1485,7 +1644,9 @@ function runAction(act, id, silent = false) {
     const ys = yStat();
     ys.poker += (gross - st.biYen);
     ys.mtt += (gross - st.biYen);
+    ys.mttGross += gross;
     delta = gross - st.biYen;
+    recordPokerTrack(delta, "mtt", S.city);
     const rawSk = 0.15 + Math.random() * 0.25;
     const prevSk = S.skill;
     S.skill = clamp(+(S.skill + rawSk).toFixed(2), 1, 100);
@@ -1662,7 +1823,7 @@ function execActionOrPlan(act, id, label) {
     renderPlanner();
     return;
   }
-  const isMulti = (act === "cash" || act === "privCash" || act === "online" || act === "vip");
+  const isMulti = (act === "cash" || act === "privCash" || act === "online" || act === "stream" || act === "vip");
   const times = (isMulti && pMode === "daily") ? gDays : 1;
   let tot = 0, totSk = 0, ran = 0, stopReason = "";
   for (let i = 0; i < times; i++) {
@@ -1711,7 +1872,7 @@ function getMttDayTarget(field, days, curDay) {
   if (curDay >= steps) return Math.min(9, field);
   return Math.max(10, Math.round(field * Math.pow(9 / field, curDay / steps)));
 }
-function recordMttResult(evNm, place, field, grossPrize, mySharePct, ptsEarned, isBracelet, isMajor) {
+function recordMttResult(evNm, place, field, grossPrize, mySharePct, buyInPaid, ptsEarned, isBracelet, isMajor) {
   const myPrize = Math.round(grossPrize * (mySharePct / 100));
   if (myPrize > 0) {
     S.bank += myPrize;
@@ -1722,6 +1883,8 @@ function recordMttResult(evNm, place, field, grossPrize, mySharePct, ptsEarned, 
   const ys = yStat();
   ys.poker += myPrize;
   ys.mtt += myPrize;
+  ys.mttGross += myPrize;
+  recordPokerTrack(myPrize - safeNum(buyInPaid, 0), "mtt", S.city);
   if (ptsEarned > 0) { S.careerPts += ptsEarned; S.yearPts += ptsEarned; }
   if (place === 1) {
     if (isBracelet) S.bracelets++;
@@ -1845,6 +2008,7 @@ function renderMttPlayModal() {
   const m = S.activeMtt; if (!m) return;
   const itmCount = m.itmCount || getItmCount(m.field);
   const targetLeft = m.stage === "ft" ? 2 : getMttDayTarget(m.field, m.days, m.curDay);
+  const hpCost = S.resortBuffDays > 0 ? 10 : 12;
   let body = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:.74rem;color:var(--sub);margin-bottom:8px;">
       <span>Day ${m.curDay}/${m.days}${m.stage === "ft" ? " (FT)" : ""}</span>
       <span>残り <strong>${m.left}</strong>/${m.field}人</span>
@@ -1856,7 +2020,7 @@ function renderMttPlayModal() {
 
   if (m.stage === "day" || m.stage === "ft") {
     const isFt = m.stage === "ft";
-    body += `<div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">${isFt ? "ファイナルテーブル（残り9人→HU2人）" : `本日の目標：残り${targetLeft}人へ進出（入賞${itmCount}位〜）`} / 体力-12</div>
+    body += `<div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">${isFt ? "ファイナルテーブル（残り9人→HU2人）" : `本日の目標：残り${targetLeft}人へ進出（入賞${itmCount}位〜）`} / 体力-${hpCost}</div>
       <div class="list">
         <button type="button" class="act-card gold tac" data-act="mttStep" data-val="aggro"><div><div class="act-t">💥 アグレッシブ（高分散）</div><div class="act-d">飛びやすいが通過時ディープスタック＆バウンティ狙い</div></div><div class="act-c">攻め</div></button>
         <button type="button" class="act-card tac" data-act="mttStep" data-val="bal"><div><div class="act-t">🎯 バランス重視（EV最大）</div><div class="act-d">自分のポーカー技術が最も素直に活きる王道</div></div><div class="act-c">王道</div></button>
@@ -1883,7 +2047,7 @@ function renderMttPlayModal() {
     const rv = RIVALS.find(r => r.id === m.rivalId) || RIVALS[0];
     body += `<div class="card" style="border-color:var(--gd);margin-bottom:10px;">
       <div style="font-size:.86rem;font-weight:800;color:#fcd34d;">⚔️ ヘッズアップ最終決戦！</div>
-      <div style="font-size:.8rem;margin-top:4px;">対戦相手：<strong>${rv.nm}【${rv.tag}】</strong></div>
+      <div style="font-size:.8rem;margin-top:4px;">対戦相手：<strong>${rv.fl || ""} ${rv.nm}【${rv.tag}】</strong></div>
       <div style="font-size:.72rem;color:var(--sub);margin-top:2px;">${rv.desc}</div>
     </div>
     <div class="list">
@@ -1961,7 +2125,7 @@ function stepMttDay(strat) {
         const regPrize = itm ? getMttPayout(place, m.field, regPool) : 0;
         const gross = regPrize + m.btyWon;
         const pts = itm ? Math.max(10, Math.round(m.pts * Math.pow(place, -0.55))) : 0;
-        const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, false, false);
+        const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, m.myCost, pts, false, false);
         m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
         m.lastMsg = itm ? `💰 Day ${m.curDay}でインマネ入賞（${place}位 / 賞金${fmtS(res.myPrize)}）！` : `💀 Day ${m.curDay}（${place}位）でバブル前に敗退…`;
         addLog(`🏆 ${m.nm} ${place}/${m.field}位（獲得 ${fmtS(res.myPrize)}）`, res.myPrize > 0 ? "win" : "loss");
@@ -2005,7 +2169,7 @@ function stepMttDay(strat) {
       const regPrize = itm ? getMttPayout(place, m.field, regPool) : 0;
       const gross = regPrize + m.btyWon;
       const pts = itm ? Math.round(m.pts * Math.pow(place, -0.50)) : 0;
-      const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, false, false);
+      const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, m.myCost, pts, false, false);
       m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
       m.lastMsg = itm ? `🏅 ファイナルテーブル ${place}位入賞！賞金 ${fmtS(res.myPrize)} を獲得！` : `💀 FTバブル（${place}位）で惜しくも敗退…`;
       addLog(`🏆 ${m.nm} FT ${place}位（獲得 ${fmtS(res.myPrize)}）`, res.myPrize > 0 ? "win" : "loss");
@@ -2030,7 +2194,7 @@ function resolveHu(tactic) {
   const p2 = m.secondPrize || Math.round(m.topPrize * 0.58);
   const gross = (win ? m.topPrize : p2) + m.btyWon;
   const pts = win ? m.pts : Math.round(m.pts * 0.65);
-  const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, win && m.br, win && m.maj);
+  const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, m.myCost, pts, win && m.br, win && m.maj);
   m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
   m.lastMsg = win
     ? `🏆 優勝！！${rv.nm}を撃破し、${m.nm}を制覇しました！！${m.br ? "🥇 ゴールドブレスレット獲得！" : ""}`
@@ -2241,16 +2405,17 @@ function renderGrind() {
     if (effInfo.itemB) modParts.push(`限定時計+${effInfo.itemB}`);
 
     let html = `<div class="seg-bar">
-      <button type="button" class="seg-btn ${cashMode==="live"?"active":""} tac" data-act="cashMode" data-val="live">💵 ライブカジノ</button>
+      <button type="button" class="seg-btn ${cashMode==="live"?"active":""} tac" data-act="cashMode" data-val="live">💵 ライブ</button>
       <button type="button" class="seg-btn ${cashMode==="online"?"active onl":""} tac" data-act="cashMode" data-val="online">💻 オンライン</button>
-      <button type="button" class="seg-btn ${cashMode==="vip"?"active vip":""} tac" data-act="cashMode" data-val="vip">👑 VIP招待卓</button>
+      <button type="button" class="seg-btn ${cashMode==="stream"?"active stv":""} tac" data-act="cashMode" data-val="stream">📺 配信卓</button>
+      <button type="button" class="seg-btn ${cashMode==="vip"?"active vip":""} tac" data-act="cashMode" data-val="vip">👑 VIP卓</button>
     </div>
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
       <span style="font-size:.72rem;color:var(--sub);">${c.fl} ${c.nm} / 実効技術 <strong style="color:#7dd3fc;">${effInfo.val.toFixed(1)}</strong>${modParts.length ? ` (${modParts.join("・")})` : ""}</span>
       ${pMode === "daily" ? `<div style="display:flex;gap:4px;">${[1,3,5].map(d => `<button type="button" class="d-tab ${gDays===d?"active":""}" data-act="grindDays" data-val="${d}">${d}日</button>`).join("")}</div>` : ""}
     </div>`;
 
-    if (S.staking && cashMode !== "vip") {
+    if (S.staking && cashMode !== "vip" && cashMode !== "stream") {
       html += `<div class="card" style="background:var(--bg2);padding:7px 10px;font-size:.7rem;border-color:var(--em);">
         🤝 <strong>ステーキング契約中</strong>（損失自己負担¥0・純利益50%配分 / 未精算メイクアップ：<strong>${fmtS(S.makeup)}</strong>）
       </div>`;
@@ -2312,7 +2477,7 @@ function renderGrind() {
     } else if (cashMode === "online") {
       const hasPc = S.items.includes("pc");
       html += `<div class="card" style="background:var(--bg2);padding:7px 10px;font-size:.7rem;border-color:var(--pu);">
-        💻 <strong>オンラインキャッシュ</strong>（どこからでも稼働可・ライブより相手が強い）<br>
+        💻 <strong>オンラインキャッシュ</strong>（どこからでも稼働可・ライブ収支ランク対象外）<br>
         <span style="color:var(--sub);">${hasPc ? "✅ 解析PCボーナス適用中（オンライン実効技術 +2.0）" : "💡 ショップで「ハイスペック解析PC」を買うとオンライン実効技術+2.0"}</span>
       </div>`;
       ONLINE_IDS.forEach(oid => {
@@ -2337,11 +2502,38 @@ function renderGrind() {
           <div class="act-c" style="color:${ok?"#6ee7b7":"#fca5a5"};">${ok ? "着席 ▶" : !stakeOk ? "技術不足" : "資金不足"}</div>
         </button>`;
       });
+    } else if (cashMode === "stream") {
+      html += `<div class="card" style="background:var(--bg2);padding:8px 10px;font-size:.71rem;border-color:var(--pk);">
+        📺 <strong>ライブ配信キャッシュ卓（Hustler Live風）</strong><br>
+        <span style="color:var(--sub);">荒れやすい高分散テレビ配信卓。収支は<strong>ライブ収支ランキング</strong>に加算され、出演するだけでYouTube登録者と人脈が大きく伸びます（10%で切り抜き大バズ）。</span>
+      </div>`;
+      STREAM_IDS.forEach(sid => {
+        const stObj = STREAM_TABLES[sid];
+        const inCity = stObj.cities.includes(S.city);
+        const unlocked = canJoinStream(stObj);
+        const st = evalTableStats(stObj, { stream:true });
+        const bankOk = S.bank >= stObj.bi;
+        const ok = unlocked && bankOk;
+        const wrCol = st.winProb >= 55 ? "#6ee7b7" : st.winProb >= 50 ? "#7dd3fc" : "#fca5a5";
+        const cityNames = stObj.cities.map(x => CITIES[x].fl + CITIES[x].nm).join("・");
+        html += `<button type="button" class="act-card ${unlocked ? "stv" : ""} tac" data-act="doAct" data-a="stream" data-id="${sid}" data-lb="${stObj.sh}" ${unlocked ? "" : "disabled"}>
+          <div>
+            <div class="act-t">${stObj.nm}（${stObj.sh}） <span class="badge ${unlocked ? "b-pk" : "b-rd"}">${unlocked ? "出演可" : "条件未達"}</span>${unlocked ? hpTagHtml("stream", sid) : ""}</div>
+            ${unlocked ? `<div class="wr-row">
+              <span class="badge ${st.tierCls}">${st.tier}</span>
+              <span style="color:${wrCol};font-weight:700;">勝率 ${st.winProb.toFixed(1)}%</span>
+              <span style="color:var(--sub);">EV ${fmtS(st.ev, true)}/日 / YT+${stObj.ytG}目安・人脈+${stObj.netG}</span>
+            </div>` : `<div class="act-d" style="color:#fca5a5;">条件：人脈${stObj.reqNet}+ または YT${stObj.reqYt.toLocaleString()}人+${stObj.id==="st3"?" または メジャー優勝":""}${!inCity ? ` / 開催都市：${cityNames}` : ""}</div>`}
+            <div class="act-d">100BB: ${fmtUsd(stObj.biUsd)} (${fmtY(stObj.bi)}) / 高分散(標準偏差135BB)</div>
+          </div>
+          <div class="act-c" style="color:${ok?"#f9a8d4":"#fca5a5"};">${ok ? "出演 ▶" : !unlocked ? "🔒" : "資金不足"}</div>
+        </button>`;
+      });
     } else {
       const luxCnt = getLuxuryCount();
       html += `<div class="card" style="background:var(--bg2);padding:8px 10px;font-size:.71rem;border-color:var(--gd);">
         👑 <strong>招待制VIP卓（純粋なご褒美テーブル）</strong><br>
-        <span style="color:var(--sub);">人脈と高級品を揃えると富豪アマチュア卓に招待されます。通常卓より勝ちやすく人脈も微増します。（現在の高級品：<strong>${luxCnt}点</strong> / 人脈：<strong>${Math.round(S.net)}</strong>）</span>
+        <span style="color:var(--sub);">人脈と高級品を揃えると富豪アマチュア卓に招待されます。通常卓より勝ちやすくライブ収支ランクにも反映されます。（高級品：<strong>${luxCnt}点</strong> / 人脈：<strong>${Math.round(S.net)}</strong>）</span>
       </div>`;
       VIP_IDS.forEach(vid => {
         const vt = VIP_TABLES[vid];
@@ -2759,96 +2951,176 @@ function renderAssets() {
 
 function renderCareer() {
   const el = document.getElementById("career-body");
-  const tc = CITIES[S.taxHome];
-  const allYrs = getAllYearSummaries();
-  if (!careerYr || !S.yStats[careerYr]) careerYr = S.year;
-  const sel = allYrs.find(y => y.yr === careerYr) || allYrs[0];
-  const bestYr = allYrs.reduce((best, cur) => (cur.total > best.total ? cur : best), allYrs[0]);
-  const careerSum = allYrs.reduce((s, y) => s + y.total, 0);
   const valCol = v => v > 0 ? "#6ee7b7" : v < 0 ? "#fca5a5" : "var(--tx)";
 
-  const yrRowsHtml = allYrs.map(y => `
-    <button type="button" class="yr-row ${y.yr === sel.yr ? "active" : ""} tac" data-act="selCareerYr" data-val="${y.yr}">
-      <div><strong>${y.yr}年</strong> <span style="color:var(--sub);">(${y.ageAtYr}歳)</span>${y.yr === S.year ? ' <span class="badge b-sk">今年</span>' : ""}</div>
-      <div style="text-align:right;">
-        <strong style="color:${valCol(y.total)};">${fmtY(y.total, true)}</strong>
-        <div style="font-size:.62rem;color:var(--sub);">🃏 ${fmtS(y.poker, true)} / 他 ${fmtS(y.baito + y.invest + y.other, true)}</div>
-      </div>
-    </button>`).join("");
+  if (cSub === "stats") {
+    const allYrs = getAllYearSummaries();
+    if (!careerYr || !S.yStats[careerYr]) careerYr = S.year;
+    const sel = allYrs.find(y => y.yr === careerYr) || allYrs[0];
+    const bestYr = allYrs.reduce((best, cur) => (cur.total > best.total ? cur : best), allYrs[0]);
+    const careerSum = allYrs.reduce((s, y) => s + y.total, 0);
+    const cashSum = sel.liveCash + sel.onlineCash;
+    const st = S.stats;
 
-  el.innerHTML = `
-    <div class="cat-div" style="margin-top:0;">💰 年収・年別収支レポート</div>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
-        <strong>${sel.yr}年の年収（${sel.ageAtYr}歳）</strong>
-        <span class="badge ${sel.yr === S.year ? "b-sk" : sel.filed ? "b-em" : "b-gd"}">${sel.yr === S.year ? "進行中" : sel.filed ? "確定申告済" : "未申告"}</span>
-      </div>
-      <div class="inc-hero">
-        <span style="font-size:.74rem;color:var(--sub);">年間合計収支（税引前）</span>
-        <span class="inc-total" style="color:${valCol(sel.total)};">${fmtY(sel.total, true)}</span>
-      </div>
-      <div class="inc-grid">
-        <div class="inc-box">🃏 ポーカー収支<b style="color:${valCol(sel.poker)};">${fmtY(sel.poker, true)}</b></div>
-        <div class="inc-box">💼 労働・バイト<b style="color:${valCol(sel.baito)};">${fmtY(sel.baito, true)}</b></div>
-        <div class="inc-box">📊 投資・若手配当<b style="color:${valCol(sel.invest)};">${fmtY(sel.invest, true)}</b></div>
-        <div class="inc-box">🏢 事業・不動産・YT<b style="color:${valCol(sel.other)};">${fmtY(sel.other, true)}</b></div>
-      </div>
-      <div style="font-size:.7rem;color:var(--sub);margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
-        <span>🧾 ${sel.filed ? "納税済" : "予想税額"}：<strong style="color:#fca5a5;">${fmtS(-sel.taxPaid)}</strong></span>
-        <span>💴 ${sel.filed ? "税引後手取り" : "税引後見込"}：<strong style="color:${valCol(sel.netAfterTax)};">${fmtY(sel.netAfterTax, true)}</strong></span>
-      </div>
-      <div style="font-size:.69rem;color:var(--sub);margin-top:6px;padding-top:6px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
-        <span>🏆 最高年収：<strong>${bestYr.yr}年 ${fmtS(bestYr.total, true)}</strong></span>
-        <span>📈 生涯累計：<strong>${fmtS(careerSum, true)}</strong></span>
-      </div>
-      ${allYrs.length > 1 ? `<div style="font-size:.68rem;color:var(--dim);margin-top:8px;">📅 年度をタップして年収詳細を切替</div><div class="yr-list">${yrRowsHtml}</div>` : ""}
-    </div>
+    const yrRowsHtml = allYrs.map(y => `
+      <button type="button" class="yr-row ${y.yr === sel.yr ? "active" : ""} tac" data-act="selCareerYr" data-val="${y.yr}">
+        <div><strong>${y.yr}年</strong> <span style="color:var(--sub);">(${y.ageAtYr}歳)</span>${y.yr === S.year ? ' <span class="badge b-sk">今年</span>' : ""}</div>
+        <div style="text-align:right;">
+          <strong style="color:${valCol(y.total)};">${fmtY(y.total, true)}</strong>
+          <div style="font-size:.61rem;color:var(--sub);">💵${fmtS(y.liveCash + y.onlineCash, true)} / 🏆${fmtS(y.mtt, true)}</div>
+        </div>
+      </button>`).join("");
 
-    <div class="cat-div">🏆 トロフィー＆世界ランキング</div>
-    <div class="card" style="font-size:.78rem;line-height:1.6;">
-      世界ランク：<strong>${getRankText()}</strong>（通算 ${S.careerPts}pt / 今年 ${S.yearPts}pt / POY ${S.poyWins}回）<br>
-      ゴールドブレスレット：<strong>${S.bracelets}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong><br>
-      生涯トナメ獲得賞金：<strong>${fmtS(S.mttGross)}</strong>（最高 ${fmtS(S.mttBest)}）
-      ${S.titles.length ? `<div style="margin-top:6px;color:#fcd34d;font-size:.72rem;">👑 ${S.titles.slice(0,5).join(" / ")}</div>` : ""}
-    </div>
-    ${S.mttHist.length ? `<div class="card" style="font-size:.7rem;">
-      <div style="font-weight:700;margin-bottom:4px;">📋 直近のトナメ戦績（Hendon Mob風）</div>
-      ${S.mttHist.slice(0,8).map(h => `<div>${h.d} ${escHtml(h.nm)}：<strong>${h.pl}/${h.fld}位</strong> (${fmtS(h.pr)})</div>`).join("")}
-    </div>` : ""}
+    const cityEntries = Object.entries(st.cityNet || {}).sort((a, b) => b[1] - a[1]);
+    const cityRowsHtml = cityEntries.length
+      ? cityEntries.map(([cid, net]) => {
+          const lb = cid === "_online" ? "💻 オンライン" : (CITIES[cid] ? `${CITIES[cid].fl} ${CITIES[cid].nm}` : cid);
+          return `<div style="display:flex;justify-content:space-between;font-size:.72rem;padding:4px 0;border-bottom:1px solid rgba(40,53,72,.5);">
+            <span>${lb}</span><strong style="color:${valCol(net)};">${fmtY(net, true)}</strong>
+          </div>`;
+        }).join("")
+      : `<div style="font-size:.72rem;color:var(--dim);">まだ稼働履歴がありません</div>`;
 
-    <div class="cat-div">🌍 税金・移住・生活管理</div>
-    <div class="card" style="font-size:.76rem;">
-      現在の税務居住地：<strong>${tc.fl} ${tc.ct}（${tc.taxLbl}）</strong>
-      <div class="btn-row">
-        <button type="button" class="chip ${S.accType==="none"?"c-sk":"c-dk"} tac" data-act="setAcc" data-val="none">契約なし<br><span style="font-size:.6rem;">¥0</span></button>
-        <button type="button" class="chip ${S.accType==="honest"?"c-gd":"c-dk"} tac" data-act="setAcc" data-val="honest">👔 堅実税理士<br><span style="font-size:.6rem;">週2.5万・税-12%</span></button>
-        <button type="button" class="chip ${S.accType==="shady"?"c-sell":"c-dk"} tac" data-act="setAcc" data-val="shady">🕶️ 強引な節税コンサル<br><span style="font-size:.6rem;">週1.5万・税-28%</span></button>
+    el.innerHTML = `
+      <div class="cat-div" style="margin-top:0;">💰 年収・ポーカー分離レポート</div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+          <strong>${sel.yr}年の年収（${sel.ageAtYr}歳）</strong>
+          <span class="badge ${sel.yr === S.year ? "b-sk" : sel.filed ? "b-em" : "b-gd"}">${sel.yr === S.year ? "進行中" : sel.filed ? "確定申告済" : "未申告"}</span>
+        </div>
+        <div class="inc-hero">
+          <span style="font-size:.74rem;color:var(--sub);">年間合計収支（税引前）</span>
+          <span class="inc-total" style="color:${valCol(sel.total)};">${fmtY(sel.total, true)}</span>
+        </div>
+        <div class="inc-grid">
+          <div class="inc-box">💵 キャッシュ計（ライブ＋オンライン）<b style="color:${valCol(cashSum)};">${fmtY(cashSum, true)}</b>
+            <div style="font-size:.62rem;margin-top:2px;">ライブ ${fmtS(sel.liveCash, true)} / オンライン ${fmtS(sel.onlineCash, true)}</div>
+          </div>
+          <div class="inc-box">🏆 トーナメント収支<b style="color:${valCol(sel.mtt)};">${fmtY(sel.mtt, true)}</b>
+            <div style="font-size:.62rem;margin-top:2px;">獲得賞金総額 ${fmtS(sel.mttGross)}</div>
+          </div>
+          <div class="inc-box">💼 労働・バイト<b style="color:${valCol(sel.baito)};">${fmtY(sel.baito, true)}</b></div>
+          <div class="inc-box">📊 投資・事業・不動産・YT<b style="color:${valCol(sel.invest + sel.other)};">${fmtY(sel.invest + sel.other, true)}</b></div>
+        </div>
+        <div style="font-size:.7rem;color:var(--sub);margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+          <span>🧾 ${sel.filed ? "納税済" : "予想税額"}：<strong style="color:#fca5a5;">${fmtS(-sel.taxPaid)}</strong></span>
+          <span>💴 ${sel.filed ? "税引後手取り" : "税引後見込"}：<strong style="color:${valCol(sel.netAfterTax)};">${fmtY(sel.netAfterTax, true)}</strong></span>
+        </div>
+        <div style="font-size:.69rem;color:var(--sub);margin-top:6px;padding-top:6px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+          <span>🏆 最高年収：<strong>${bestYr.yr}年 ${fmtS(bestYr.total, true)}</strong></span>
+          <span>📈 生涯累計：<strong>${fmtS(careerSum, true)}</strong></span>
+        </div>
+        ${allYrs.length > 1 ? `<div style="font-size:.68rem;color:var(--dim);margin-top:8px;">📅 年度をタップして年収詳細を切替</div><div class="yr-list">${yrRowsHtml}</div>` : ""}
       </div>
-      <div style="font-size:.66rem;color:var(--dim);margin-top:4px;">※堅実は決算料2%。強引な節税コンサルは毎年3/31に18%で税務調査(追徴40%・人脈-15・YT登録-25%低下)リスク！</div>
-    </div>
 
-    <div class="card">
-      <div style="font-size:.74rem;font-weight:700;">🏠 生活レベル・契約設定</div>
-      <div class="btn-row">
-        ${LIFESTYLES.map(l => `<button type="button" class="chip ${S.life===l.id?"c-gd":"c-dk"} tac" data-act="setLife" data-val="${l.id}">${l.nm}<br><span style="font-size:.6rem;">週${fmtS(l.wk)}</span></button>`).join("")}
+      <div class="cat-div">📈 ポーカー詳細戦績（キャリア通算）</div>
+      <div class="card">
+        <div class="inc-grid c3" style="margin-top:0;">
+          <div class="stat-cell">通算稼働日数<b>${st.pokerDays}日</b><div style="font-size:.58rem;">生${st.liveDays}/網${st.onlineDays}/T${st.mttDays}</div></div>
+          <div class="stat-cell">最大連勝 / 連敗<b><span style="color:#6ee7b7;">${st.maxWinStreak}</span> / <span style="color:#fca5a5;">${st.maxLossStreak}</span></b><div style="font-size:.58rem;">現在:${st.curWinStreak>0?`${st.curWinStreak}連勝`:st.curLossStreak>0?`${st.curLossStreak}連敗`:"-"}</div></div>
+          <div class="stat-cell">最大ドローダウン<b style="color:#fca5a5;">${st.maxDD > 0 ? fmtS(-st.maxDD) : "¥0"}</b><div style="font-size:.58rem;">最大下振れ幅</div></div>
+        </div>
+        <div class="inc-grid" style="margin-top:6px;">
+          <div class="stat-cell">🔥 最高の一撃<b style="color:#6ee7b7;">${fmtY(st.bestDay, true)}</b></div>
+          <div class="stat-cell">💀 最悪の一日<b style="color:#fca5a5;">${fmtY(st.worstDay, true)}</b></div>
+        </div>
+        <div style="font-size:.7rem;font-weight:700;color:var(--gd);margin-top:9px;margin-bottom:3px;">🌍 都市別・オンライン別 通算ポーカー収支</div>
+        <div>${cityRowsHtml}</div>
       </div>
-      <div class="btn-row">
-        <button type="button" class="chip ${S.staking?"c-em":"c-dk"} tac" data-act="togStake">🤝 ステーキング：${S.staking ? `ON (持越${fmtS(S.makeup)})` : "OFF"}</button>
-        ${S.debt > 0 ? `<button type="button" class="chip c-rd tac" data-act="payDebt">💸 借金返済 (${fmtS(S.debt)})</button>` : ""}
-      </div>
-      <div style="font-size:.65rem;color:var(--dim);margin-top:4px;">※ステーキングは負け分がメイクアップ(持越)となり、返済後の純利益を50%配分します。</div>
-    </div>
 
-    <div class="cat-div">💾 セーブ・引退</div>
-    <div class="card">
-      <div class="btn-row" style="margin-top:0;">
-        ${SLOT_KEYS.map((k, i) => `<button type="button" class="chip c-sk tac" data-act="saveSlot" data-val="${k}">💾 保存${i+1}</button>`).join("")}
+      <div class="cat-div">🏆 トロフィー＆大会戦績</div>
+      <div class="card" style="font-size:.76rem;line-height:1.6;">
+        ポイント世界ランク：<strong>${getRankText()}</strong>（通算 ${S.careerPts}pt / 今年 ${S.yearPts}pt / POY ${S.poyWins}回）<br>
+        ゴールドブレスレット：<strong>${S.bracelets}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong><br>
+        生涯トナメ獲得賞金：<strong>${fmtS(S.mttGross)}</strong>（最高 ${fmtS(S.mttBest)}） / ライブ通算収支：<strong style="color:${valCol(S.liveNetTotal)};">${fmtS(S.liveNetTotal, true)}</strong>
+        ${S.titles.length ? `<div style="margin-top:6px;color:#fcd34d;font-size:.72rem;">👑 ${S.titles.slice(0,5).join(" / ")}</div>` : ""}
       </div>
-      <div class="btn-row">
-        <button type="button" class="chip c-dk tac" data-act="toTitle">🏠 タイトルへ</button>
-        <button type="button" class="chip c-gd tac" data-act="retire">👑 現役を引退する</button>
+      ${S.mttHist.length ? `<div class="card" style="font-size:.7rem;">
+        <div style="font-weight:700;margin-bottom:4px;">📋 直近のトナメ戦績（Hendon Mob風）</div>
+        ${S.mttHist.slice(0,10).map(h => `<div>${h.d} ${escHtml(h.nm)}：<strong>${h.pl}/${h.fld}位</strong> (${fmtS(h.pr)})</div>`).join("")}
+      </div>` : ""}`;
+  } else if (cSub === "rank") {
+    const tbl = getRankingTable(rkScope, rkCat);
+    const isLive = rkCat === "live";
+    const titleTxt = `${rkScope === "year" ? `${S.year}年 年間` : "通算（生涯）"}${isLive ? "ライブゲーム収支" : "トーナメント獲得賞金"}ランキング`;
+    const rowsHtml = tbl.rows.map((r, i) => {
+      const num = i + 1;
+      const cls = `rk-row${r.isMe ? " me" : ""}${num <= 3 ? " top3" : ""}`;
+      const medal = num === 1 ? "🥇" : num === 2 ? "🥈" : num === 3 ? "🥉" : `#${num}`;
+      const vStr = isLive ? fmtS(r.val, true) : fmtS(r.val);
+      return `<div class="${cls}">
+        <div class="rk-num">${medal}</div>
+        <div>${r.fl} <strong>${escHtml(r.nm)}</strong>${r.isMe ? ' <span class="badge b-gd">YOU</span>' : ""}</div>
+        <div style="font-weight:800;color:${isLive ? valCol(r.val) : "#fcd34d"};">${vStr}</div>
+      </div>`;
+    }).join("");
+
+    const outOfTop50 = tbl.myRank > 50 ? `<div class="rk-row me" style="margin-top:6px;">
+      <div class="rk-num">#${tbl.myRank}</div>
+      <div>🇯🇵 <strong>${escHtml(S.name)}</strong> <span class="badge b-gd">YOU</span></div>
+      <div style="font-weight:800;color:${isLive ? valCol(tbl.meVal) : "#fcd34d"};">${isLive ? fmtS(tbl.meVal, true) : fmtS(tbl.meVal)}</div>
+    </div>` : "";
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="chip ${rkCat==="mtt"?"c-gd":"c-dk"} tac" data-act="rkCat" data-val="mtt">🏆 トナメ獲得賞金</button>
+          <button type="button" class="chip ${rkCat==="live"?"c-em":"c-dk"} tac" data-act="rkCat" data-val="live">💵 ライブ収支</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="chip ${rkScope==="year"?"c-sk":"c-dk"} tac" data-act="rkScope" data-val="year">📅 年間（${S.year}年）</button>
+          <button type="button" class="chip ${rkScope==="all"?"c-pu":"c-dk"} tac" data-act="rkScope" data-val="all">🌐 通算成績</button>
+        </div>
+        <div class="inc-hero" style="margin-top:8px;">
+          <div>
+            <div style="font-size:.7rem;color:var(--sub);">${titleTxt}</div>
+            <div style="font-size:.82rem;font-weight:800;">あなたの順位：<span style="color:#fcd34d;">#${tbl.myRank}</span> / 51人</div>
+          </div>
+          <div style="font-size:.95rem;font-weight:900;color:${isLive ? valCol(tbl.meVal) : "#fcd34d"};">${isLive ? fmtY(tbl.meVal, true) : fmtY(tbl.meVal)}</div>
+        </div>
+        <div style="font-size:.64rem;color:var(--dim);margin-top:5px;">
+          ${isLive ? "※海外ライブ通常卓・プライベート卓・配信卓・VIP卓の純収支（オンラインは対象外）" : "※デイリー＆世界ツアーの獲得賞金総額（毎週世界のプロ50人も成績変動）"}
+        </div>
+        <div class="rk-list">${rowsHtml}</div>
+        ${outOfTop50}
+      </div>`;
+  } else {
+    const tc = CITIES[S.taxHome];
+    el.innerHTML = `
+      <div class="cat-div" style="margin-top:0;">🌍 税金・移住・生活管理</div>
+      <div class="card" style="font-size:.76rem;">
+        現在の税務居住地：<strong>${tc.fl} ${tc.ct}（${tc.taxLbl}）</strong>
+        <div class="btn-row">
+          <button type="button" class="chip ${S.accType==="none"?"c-sk":"c-dk"} tac" data-act="setAcc" data-val="none">契約なし<br><span style="font-size:.6rem;">¥0</span></button>
+          <button type="button" class="chip ${S.accType==="honest"?"c-gd":"c-dk"} tac" data-act="setAcc" data-val="honest">👔 堅実税理士<br><span style="font-size:.6rem;">週2.5万・税-12%</span></button>
+          <button type="button" class="chip ${S.accType==="shady"?"c-sell":"c-dk"} tac" data-act="setAcc" data-val="shady">🕶️ 強引な節税コンサル<br><span style="font-size:.6rem;">週1.5万・税-28%</span></button>
+        </div>
+        <div style="font-size:.66rem;color:var(--dim);margin-top:4px;">※堅実は決算料2%。強引な節税コンサルは毎年3/31に18%で税務調査(追徴40%・人脈-15・YT登録-25%低下)リスク！</div>
       </div>
-    </div>`;
+
+      <div class="card">
+        <div style="font-size:.74rem;font-weight:700;">🏠 生活レベル・契約設定</div>
+        <div class="btn-row">
+          ${LIFESTYLES.map(l => `<button type="button" class="chip ${S.life===l.id?"c-gd":"c-dk"} tac" data-act="setLife" data-val="${l.id}">${l.nm}<br><span style="font-size:.6rem;">週${fmtS(l.wk)}</span></button>`).join("")}
+        </div>
+        <div class="btn-row">
+          <button type="button" class="chip ${S.staking?"c-em":"c-dk"} tac" data-act="togStake">🤝 ステーキング：${S.staking ? `ON (持越${fmtS(S.makeup)})` : "OFF"}</button>
+          ${S.debt > 0 ? `<button type="button" class="chip c-rd tac" data-act="payDebt">💸 借金返済 (${fmtS(S.debt)})</button>` : ""}
+        </div>
+        <div style="font-size:.65rem;color:var(--dim);margin-top:4px;">※ステーキングは負け分がメイクアップ(持越)となり、返済後の純利益を50%配分します。</div>
+      </div>
+
+      <div class="cat-div">💾 セーブ・引退</div>
+      <div class="card">
+        <div class="btn-row" style="margin-top:0;">
+          ${SLOT_KEYS.map((k, i) => `<button type="button" class="chip c-sk tac" data-act="saveSlot" data-val="${k}">💾 保存${i+1}</button>`).join("")}
+        </div>
+        <div class="btn-row">
+          <button type="button" class="chip c-dk tac" data-act="toTitle">🏠 タイトルへ</button>
+          <button type="button" class="chip c-gd tac" data-act="retire">👑 現役を引退する</button>
+        </div>
+      </div>`;
+  }
 }
 
 function openBirthModal() {
@@ -2966,6 +3238,16 @@ function handleClick(e) {
     } else if (act === "selCareerYr") {
       careerYr = parseInt(val, 10) || S.year;
       renderCareer();
+    } else if (act === "careerSub") {
+      cSub = val;
+      document.querySelectorAll("#pane-career .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === val));
+      renderCareer();
+    } else if (act === "rkScope") {
+      rkScope = val;
+      renderCareer();
+    } else if (act === "rkCat") {
+      rkCat = val;
+      renderCareer();
     } else if (act === "tab") {
       tab = val;
       document.querySelectorAll(".nbtn").forEach(b => b.classList.toggle("active", b.dataset.val === val));
@@ -3009,7 +3291,7 @@ function handleClick(e) {
         let replaced = false;
         wPlan = lastWPlan.map(x => {
           if (!x) return null;
-          if (curCity.isResort && (x.act === "cash" || x.act === "privCash" || x.act === "online" || x.act === "vip" || x.act === "work")) {
+          if (curCity.isResort && (x.act === "cash" || x.act === "privCash" || x.act === "online" || x.act === "stream" || x.act === "vip" || x.act === "work")) {
             replaced = true;
             return { act:"rest", id:"hotel", label:"休養" };
           }
@@ -3018,6 +3300,14 @@ function handleClick(e) {
             if (curCity.noCasino) return { act:"online", id:"o025", label:"💻NL50" };
             const fb = cas.tb[0];
             return { act:"cash", id:fb, label:TABLES[fb].sh };
+          }
+          if (x.act === "stream" && (curCity.noCasino || !STREAM_TABLES[x.id] || !canJoinStream(STREAM_TABLES[x.id]))) {
+            replaced = true;
+            return { act:"rest", id:"hotel", label:"休養" };
+          }
+          if (x.act === "vip" && (curCity.noCasino || !VIP_TABLES[x.id] || !canJoinVip(VIP_TABLES[x.id]))) {
+            replaced = true;
+            return { act:"rest", id:"hotel", label:"休養" };
           }
           return { ...x };
         });
@@ -3086,6 +3376,7 @@ function handleClick(e) {
       const ys = yStat();
       ys.poker -= satYen;
       ys.mtt -= satYen;
+      recordPokerTrack(-satYen, "mtt", S.city);
       S.hp = clamp(S.hp - 16, 0, maxHpOf(S.age));
       if (Math.random() < st.satProb) {
         S.tickets[f.ev.id] = (S.tickets[f.ev.id] || 0) + 1;
@@ -3118,7 +3409,7 @@ function handleClick(e) {
       const m = S.activeMtt; if (!m) return;
       const itmCount = m.itmCount || getItmCount(m.field);
       const place = itmCount + 1 + Math.floor(Math.random() * Math.max(1, m.field - itmCount));
-      const res = recordMttResult(m.nm, place, m.field, m.btyWon, m.myShare, 0, false, false);
+      const res = recordMttResult(m.nm, place, m.field, m.btyWon, m.myShare, m.myCost, 0, false, false);
       m.finPlace = place; m.finPrize = res.myPrize; m.finPts = 0; m.stage = "done";
       m.lastMsg = `Day 1（${place}位）で敗退となりました。次の機会にリベンジしましょう。`;
       addLog(`💀 ${m.nm} Day 1敗退（${place}/${m.field}位）`, "loss");
@@ -3127,7 +3418,7 @@ function handleClick(e) {
       const m = S.activeMtt; if (!m) return;
       if (val === "accept") {
         const pts = Math.round(m.pts * .7);
-        const res = recordMttResult(m.nm, 2, m.field, (m.dealOffer || Math.round(m.topPrize * .72)) + m.btyWon, m.myShare, pts, false, false);
+        const res = recordMttResult(m.nm, 2, m.field, (m.dealOffer || Math.round(m.topPrize * .72)) + m.btyWon, m.myShare, m.myCost, pts, false, false);
         m.finPlace = 2; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
         m.lastMsg = `🤝 ICMディール成立！堅実に巨額賞金 ${fmtS(res.myPrize)} を確定させました！`;
         addLog(`🤝 ${m.nm} ディール成立！賞金 ${fmtS(res.myPrize)}（+${pts}pt）`, "win");
@@ -3330,7 +3621,9 @@ function handleClick(e) {
       const nw = getNetWorth(), rk = getWorldRank();
       const allYrs = getAllYearSummaries();
       const bestYr = allYrs.reduce((b, c) => (c.total > b.total ? c : b), allYrs[0]);
-      const hallOfFame = (S.bracelets >= 1 || (rk && rk <= 10) || S.poyWins >= 1) && nw >= 1e8;
+      const allMttRk = getRankingTable("all", "mtt").myRank;
+      const allLiveRk = getRankingTable("all", "live").myRank;
+      const hallOfFame = (S.bracelets >= 1 || (rk && rk <= 10) || S.poyWins >= 1 || allMttRk <= 10 || allLiveRk <= 10) && nw >= 1e8;
       let rank = "D", ttl = "波乱万丈のグラインダー";
       if (hallOfFame || nw >= 5e8) { rank = "S"; ttl = hallOfFame ? "👑 ポーカー殿堂入り・伝説の王者" : "👑 世界を制した伝説の億万長者プロ"; }
       else if (nw >= 1e8 || S.titles.length >= 2) { rank = "A"; ttl = "🏆 歴史に名を刻んだ一流トッププロ"; }
@@ -3339,12 +3632,13 @@ function handleClick(e) {
       document.getElementById("ret-rank").textContent = rank;
       document.getElementById("ret-title").textContent = ttl;
       document.getElementById("ret-body").innerHTML = `
-        <strong>${escHtml(S.name)}（引退時 ${S.age}歳 / 稼働 ${S.day}日）</strong><br><br>
+        <strong>${escHtml(S.name)}（引退時 ${S.age}歳 / 稼働 ${S.day}日・ポーカー${S.stats.pokerDays}日）</strong><br><br>
         ・最終総資産：<strong>${fmtY(nw)}</strong><br>
         ・最高年収：<strong>${bestYr.yr}年 ${fmtY(bestYr.total, true)}</strong><br>
-        ・世界ランキング：<strong>${getRankText()}</strong>（通算 ${S.careerPts||0}pt / POY ${S.poyWins||0}回）<br>
+        ・通算トナメ賞金ランク：<strong>#${allMttRk}</strong>（${fmtS(S.mttGross||0)}）<br>
+        ・通算ライブ収支ランク：<strong>#${allLiveRk}</strong>（${fmtS(S.liveNetTotal||0, true)}）<br>
         ・獲得ブレスレット：<strong>${S.bracelets||0}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong><br>
-        ・生涯トナメ獲得賞金：<strong>${fmtS(S.mttGross||0)}</strong><br>
+        ・最大連勝 / 最大DD：<strong>${S.stats.maxWinStreak}連勝</strong> / <strong>${fmtS(-S.stats.maxDD)}</strong><br>
         ・家族構成：${S.rom.married ? `💍 ${getPartner().nm} / 子ども ${S.rom.kids.length}人` : S.rom.engaged ? `💍 婚約中(${getPartner().nm})` : "独身"}（離婚歴 ${S.rom.div}回）<br>
         ・最終居住地：${CITIES[S.taxHome].fl} ${CITIES[S.taxHome].ct}`;
       document.getElementById("ret-modal").classList.add("open");
