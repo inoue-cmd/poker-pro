@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>WORLD POKER GRINDER v6.2.0</title>
+<title>WORLD POKER GRINDER v6.3.0</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -75,7 +75,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   box-shadow:0 4px 12px rgba(245,158,11,.25);
 }
 .btn-main:disabled{opacity:.42;pointer-events:none;}
-.in-txt{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:16px;}
+.in-txt,.in-sel{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:15px;}
 .badge{
   display:inline-block;padding:2px 6px;border-radius:6px;font-size:.64rem;font-weight:700;
   background:var(--card2);color:var(--sub);border:1px solid var(--bd);vertical-align:middle;
@@ -116,6 +116,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .banner.mtt{background:rgba(245,158,11,.18);border:1px solid var(--gd);color:#fde68a;cursor:pointer;}
 .banner.res{background:rgba(56,189,248,.16);border:1px solid var(--sk);color:#7dd3fc;}
 .banner.evb{background:rgba(168,85,247,.2);border:1px solid var(--pu);color:#e9d5ff;cursor:pointer;}
+.banner.sea{background:linear-gradient(90deg,rgba(14,165,233,.24),rgba(16,185,129,.2));border:1px solid var(--sk);color:#bae6fd;}
 
 /* Chart & Log & Planner */
 .top-tools{padding:8px 10px 0;display:flex;flex-direction:column;gap:8px;width:100%;}
@@ -182,7 +183,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .sub-tabs{display:grid;gap:5px;margin-bottom:8px;width:100%;}
 .sub-tabs.c3{grid-template-columns:repeat(3,minmax(0,1fr));}
 .sub-tabs.c4{grid-template-columns:repeat(4,minmax(0,1fr));}
-.sub-tab{padding:8px 3px;border-radius:8px;font-size:.71rem;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--sub);}
+.sub-tab{padding:8px 3px;border-radius:8px;font-size:.69rem;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--sub);}
 .sub-tab.active{background:var(--gd);color:#0b1120;border-color:var(--gd);}
 .list{display:flex;flex-direction:column;gap:8px;width:100%;}
 .act-card{
@@ -214,6 +215,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .cas-bar{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;}
 .cas-btn{flex:1 1 95px;padding:6px 6px;border-radius:8px;font-size:.69rem;font-weight:700;background:var(--bg2);border:1px solid var(--bd);color:var(--sub);text-align:center;}
 .cas-btn.active{border-color:var(--em);background:rgba(16,185,129,.16);color:#6ee7b7;}
+.cas-btn.own{border-color:var(--gd);background:rgba(245,158,11,.14);color:#fcd34d;}
 .rel-bar{width:100%;height:6px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:4px;}
 .rel-fill{height:100%;background:linear-gradient(90deg,#f59e0b,#10b981);transition:width .25s;}
 
@@ -241,6 +243,12 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .rk-num{font-weight:900;text-align:center;color:var(--sub);}
 .rk-row.top3 .rk-num{color:#fcd34d;}
 
+/* Cruise Route Chips */
+.rt-chip{
+  display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:7px;
+  background:rgba(56,189,248,.16);border:1px solid var(--sk);color:#bae6fd;font-size:.68rem;font-weight:700;
+}
+
 /* Checklist for Romance */
 .chk-list{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;background:var(--bg2);border-radius:8px;font-size:.72rem;}
 .chk-item{display:flex;justify-content:space-between;align-items:center;gap:6px;}
@@ -263,7 +271,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   display:none;align-items:center;justify-content:center;padding:12px;
 }
 .modal.open{display:flex;}
-#audit-modal,#birth-modal,#ev-modal{z-index:1050;}
+#audit-modal,#birth-modal,#ev-modal,#host-modal,#hu-modal{z-index:1050;}
 #cf-modal{z-index:1080;}
 .mbox{
   width:100%;max-width:460px;max-height:88dvh;
@@ -297,8 +305,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v6.2.0 ♠</h1>
-      <p>スタイル・スポンサー・出版・ステイブル・二世プロ・月次イベント</p>
+      <h1>♠ WORLD POKER GRINDER v6.3.0 ♠</h1>
+      <p>全24都市・クルーズ航海・冠トナメ主催・億単位HU・自社カジノ</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -340,6 +348,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
       <div class="st-box">人脈<b id="h-net">10</b></div>
       <div class="st-box">世界位<b id="h-rk">圏外</b></div>
     </div>
+    <div id="b-sea" class="banner sea hidden"></div>
     <div id="b-res" class="banner res hidden"></div>
     <div id="b-ev" class="banner evb hidden" data-act="openPendingEv"></div>
     <div id="b-preg" class="banner preg hidden"></div>
@@ -376,7 +385,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
     <div class="pane active" id="pane-grind">
       <div class="sub-tabs c4">
         <button type="button" class="sub-tab active" data-act="grindSub" data-val="cash">💵 キャッシュ</button>
-        <button type="button" class="sub-tab" data-act="grindSub" data-val="mtt">🏆 トナメ</button>
+        <button type="button" class="sub-tab" data-act="grindSub" data-val="mtt">🏆 大会・主催</button>
         <button type="button" class="sub-tab" data-act="grindSub" data-val="study">📚 座学</button>
         <button type="button" class="sub-tab" data-act="grindSub" data-val="work">💼 労働</button>
       </div>
@@ -397,10 +406,11 @@ button{cursor:pointer;border:none;background:none;padding:0;}
     </div>
 
     <div class="pane" id="pane-assets">
-      <div class="sub-tabs c3">
+      <div class="sub-tabs c4">
         <button type="button" class="sub-tab active" data-act="assetSub" data-val="stocks">📊 株式・軍団</button>
         <button type="button" class="sub-tab" data-act="assetSub" data-val="re">🏢 不動産・事業</button>
         <button type="button" class="sub-tab" data-act="assetSub" data-val="shop">🛍️ 高級品</button>
+        <button type="button" class="sub-tab" data-act="assetSub" data-val="empire">👑 帝国</button>
       </div>
       <div id="assets-body" class="list"></div>
     </div>
@@ -427,6 +437,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <!-- Modals -->
 <div class="modal" id="mtt-entry-modal"><div class="mbox" id="mtt-entry-box"></div></div>
 <div class="modal" id="mtt-play-modal"><div class="mbox" id="mtt-play-box"></div></div>
+<div class="modal" id="host-modal"><div class="mbox" id="host-box"></div></div>
+<div class="modal" id="hu-modal"><div class="mbox" id="hu-box"></div></div>
 <div class="modal" id="birth-modal"><div class="mbox" id="birth-box"></div></div>
 <div class="modal" id="ev-modal"><div class="mbox" id="ev-box"></div></div>
 <div class="modal" id="audit-modal"><div class="mbox" id="audit-box"></div></div>
@@ -483,6 +495,15 @@ const TABLES = {
   t200:{ id:"t200",sh:"$200/$400", biUsd:40000, bi:6000000, lvl:94, maxZ:0.0880, maxWin:53.5 }
 };
 
+// 公海クルーズ船上卓（レーキ無料＆富豪ゲスト卓）
+const SEA_TABLES = {
+  s10: { id:"s10", sh:"船上 $10/$20",   biUsd:2000,  bi:300000,  lvl:50, maxZ:0.2275, maxWin:59.0 },
+  s50: { id:"s50", sh:"船上 $50/$100",  biUsd:10000, bi:1500000, lvl:68, maxZ:0.2147, maxWin:58.5 },
+  s100:{ id:"s100",sh:"船上 $100/$200", biUsd:20000, bi:3000000, lvl:78, maxZ:0.2019, maxWin:58.0 },
+  s200:{ id:"s200",sh:"船上 $200/$400", biUsd:40000, bi:6000000, lvl:86, maxZ:0.1891, maxWin:57.5 }
+};
+const SEA_IDS = Object.keys(SEA_TABLES);
+
 const ONLINE_TABLES = {
   o025:{ id:"o025", sh:"NL50 ($0.25/$0.5)", biUsd:50,    bi:7500,    lvl:18, maxZ:0.2404, maxWin:59.5 },
   o050:{ id:"o050", sh:"NL100 ($0.5/$1)",   biUsd:100,   bi:15000,   lvl:26, maxZ:0.2275, maxWin:59.0 },
@@ -496,27 +517,25 @@ const ONLINE_TABLES = {
 const ONLINE_IDS = Object.keys(ONLINE_TABLES);
 
 const STREAM_TABLES = {
-  st1:{ id:"st1", nm:"📺 アジアライブ配信卓",   sh:"配信 $10/$20",   biUsd:2000,  bi:300000,  lvl:52, maxZ:0.2019, maxWin:58.0, ytG:320,  netG:0.8, reqNet:25, reqYt:1000,  cities:["manila","taipei","seoul","macau","vegas","london","dubai","monaco"] },
-  st2:{ id:"st2", nm:"📺 ミリオンライブTV",     sh:"配信 $50/$100",  biUsd:10000, bi:1500000, lvl:72, maxZ:0.1764, maxWin:57.0, ytG:1100, netG:1.2, reqNet:50, reqYt:10000, cities:["macau","vegas","london","dubai","monaco"] },
-  st3:{ id:"st3", nm:"📺 スーパーHRライブ配信", sh:"配信 $200/$400", biUsd:40000, bi:6000000, lvl:84, maxZ:0.1383, maxWin:55.5, ytG:2800, netG:1.8, reqNet:75, reqYt:50000, cities:["macau","vegas","dubai","monaco"] }
+  st1:{ id:"st1", nm:"📺 アジアライブ配信卓",   sh:"配信 $10/$20",   biUsd:2000,  bi:300000,  lvl:52, maxZ:0.2019, maxWin:58.0, ytG:320,  netG:0.8, reqNet:25, reqYt:1000,  cities:["manila","taipei","seoul","singapore","macau","vegas","london","dubai","monaco","bahamas","barcelona","melbourne"] },
+  st2:{ id:"st2", nm:"📺 ミリオンライブTV",     sh:"配信 $50/$100",  biUsd:10000, bi:1500000, lvl:72, maxZ:0.1764, maxWin:57.0, ytG:1100, netG:1.2, reqNet:50, reqYt:10000, cities:["singapore","macau","vegas","london","dubai","monaco","bahamas","cyprus","barcelona","paris"] },
+  st3:{ id:"st3", nm:"📺 スーパーHRライブ配信", sh:"配信 $200/$400", biUsd:40000, bi:6000000, lvl:84, maxZ:0.1383, maxWin:55.5, ytG:2800, netG:1.8, reqNet:75, reqYt:50000, cities:["singapore","macau","vegas","dubai","monaco","bahamas","cyprus"] }
 };
 const STREAM_IDS = Object.keys(STREAM_TABLES);
 
 const VIP_TABLES = {
-  vip1:{ id:"vip1", nm:"🥂 サロンVIP卓",     sh:"VIP $25/$50",   biUsd:5000,  bi:750000,  lvl:54, maxZ:0.2533, maxWin:60.0, reqNet:50, reqItems:1, cities:["manila","seoul","macau","vegas","london","dubai","monaco"] },
-  vip2:{ id:"vip2", nm:"👑 プライムVIP卓",   sh:"VIP $100/$200", biUsd:20000, bi:3000000, lvl:72, maxZ:0.2275, maxWin:59.0, reqNet:70, reqItems:3, cities:["macau","vegas","london","dubai","monaco"] },
-  vip3:{ id:"vip3", nm:"💎 スーパーVIP卓",   sh:"VIP $200/$400", biUsd:40000, bi:6000000, lvl:82, maxZ:0.2019, maxWin:58.0, reqNet:85, reqItems:5, cities:["macau","dubai","monaco"] }
+  vip1:{ id:"vip1", nm:"🥂 サロンVIP卓",     sh:"VIP $25/$50",   biUsd:5000,  bi:750000,  lvl:54, maxZ:0.2533, maxWin:60.0, reqNet:50, reqItems:1, cities:["manila","seoul","singapore","macau","vegas","london","dubai","monaco","bahamas","melbourne","cyprus","barcelona","paris","vancouver"] },
+  vip2:{ id:"vip2", nm:"👑 プライムVIP卓",   sh:"VIP $100/$200", biUsd:20000, bi:3000000, lvl:72, maxZ:0.2275, maxWin:59.0, reqNet:70, reqItems:3, cities:["singapore","macau","vegas","london","dubai","monaco","bahamas","cyprus","paris"] },
+  vip3:{ id:"vip3", nm:"💎 スーパーVIP卓",   sh:"VIP $200/$400", biUsd:40000, bi:6000000, lvl:82, maxZ:0.2019, maxWin:58.0, reqNet:85, reqItems:5, cities:["singapore","macau","dubai","monaco","bahamas"] }
 };
 const VIP_IDS = Object.keys(VIP_TABLES);
 
-// プレイスタイル（いつでも切替可・デメリットなし）
 const PLAYSTYLES = [
-  { id:"cash",   nm:"💵 キャッシュ職人",   sh:"キャッシュ職人", desc:"ライブ・オンライン・VIP・配信のキャッシュHP消費 -3" },
+  { id:"cash",   nm:"💵 キャッシュ職人",   sh:"キャッシュ職人", desc:"ライブ・オンライン・VIP・配信・船上のキャッシュHP消費 -3" },
   { id:"mtt",    nm:"🏆 トナメの申し子",   sh:"トナメ申し子",   desc:"全トーナメントの入賞・FT・優勝＆予選突破率が約+6%UP" },
   { id:"stream", nm:"🎬 人気配信者",       sh:"人気配信者",     desc:"YouTube登録者の伸び +25% ＆ 人脈獲得量 +25%" }
 ];
 
-// スポンサー契約（選ぶだけのプラス要素・ノルマ/違約金なし）
 const SPONSORS = [
   { id:"sp_pay", nm:"🏦 グローバルポーカー社（固定給型）", desc:"毎週固定給 +¥20万（不労所得）", condTxt:"世界ランク#150以内 or YT5,000人+ or 技術50+",
     check: st => (getWorldRank() && getWorldRank() <= 150) || st.ytSubs >= 5000 || st.skill >= 50 },
@@ -526,29 +545,65 @@ const SPONSORS = [
     check: st => st.ytSubs >= 3000 || st.net >= 40 }
 ];
 
-// 戦略本・オンライン教材の出版（恒久インカム＋コーチング単価UP）
 const BOOKS = [
   { id:"bk1", nm:"📘『勝てる実戦ホールデム入門』",       reqSk:60, reqTitle:0, cost:200000,  wk:35000,  coachMult:0.20, desc:"要:技術60+ / 週印税+¥3.5万・コーチ報酬+20%" },
   { id:"bk2", nm:"📙『現代GTOエクスプロイト論』",         reqSk:80, reqTitle:0, cost:500000,  wk:90000,  coachMult:0.30, desc:"要:技術80+ / 週印税+¥9万・コーチ報酬+30%" },
   { id:"bk3", nm:"👑『世界王者の思考法・完全版』",         reqSk:95, reqTitle:1, cost:1200000, wk:200000, coachMult:0.50, desc:"要:技術95+ または メジャー優勝 / 週印税+¥20万・コーチ報酬+50%" }
 ];
 
+// 冠トーナメント主催（陸上・クルーズ船上の両対応）
+const HOSTED_MTTS = [
+  { id:"hm1", nm:"👑 オーナーズ・インビテーショナル", cost:100000000,  pool:160000000,  field:16, lvl:78, pts:450,  yt:2500, net:5,  desc:"開催費¥1億 / 16人招待戦・優勝目安¥6,500万" },
+  { id:"hm2", nm:"💎 ワールド・グランドスラム",       cost:300000000,  pool:480000000,  field:32, lvl:84, pts:900,  yt:6000, net:8,  desc:"開催費¥3億 / 32人精鋭戦・優勝目安¥1.5億" },
+  { id:"hm3", nm:"🏆 レジェンド・スーパーカップ",     cost:1000000000, pool:1600000000, field:48, lvl:90, pts:1600, yt:15000,net:12, desc:"開催費¥10億 / 48人頂上決戦・優勝目安¥4.4億" }
+];
+
+// 億単位ヘッズアップ指名
+const HU_STAKES = [
+  { id:"hu50m",  amt:50000000,  lb:"¥5,000万" },
+  { id:"hu200m", amt:200000000, lb:"¥2億" },
+  { id:"hu500m", amt:500000000, lb:"¥5億" }
+];
+
+// 自社ポーカールーム建設（所有都市では常時レーキ0%＆専用旗艦ルーム＋週次営業収益）
+const OWN_ROOMS = [
+  { id:"room_bahamas",   cid:"bahamas",   nm:"🇧🇸 ナッソー自社旗艦ルーム",     pr:1500000000, wk:1800000 },
+  { id:"room_singapore", cid:"singapore", nm:"🇸🇬 シンガポール自社旗艦ルーム", pr:1800000000, wk:2200000 },
+  { id:"room_macau",     cid:"macau",     nm:"🇲🇴 マカオ自社旗艦ルーム",       pr:2200000000, wk:2700000 },
+  { id:"room_vegas",     cid:"vegas",     nm:"🇺🇸 ベガス自社旗艦ルーム",       pr:2600000000, wk:3200000 },
+  { id:"room_dubai",     cid:"dubai",     nm:"🇦🇪 ドバイ自社旗艦ルーム",       pr:3500000000, wk:4400000 },
+  { id:"room_monaco",    cid:"monaco",    nm:"🇲🇨 モナコ自社旗艦ルーム",       pr:5000000000, wk:6500000 }
+];
+
+const CRUISE_PRICE = 1200000000;
+const ISLAND_PRICE = 1500000000;
+
+// 全24都市（東京＋海外19都市＋リゾート3＋プライベートアイランド1）
 const CITIES = {
-  tokyo:   { id:"tokyo",   nm:"東京",       ct:"日本",       fl:"🇯🇵", reg:"jp", hotel:9000,  work:10000, birth:200000,  taxTp:"jp",   taxLbl:"累進15〜45%",        homePr:0,         tb:[],                                       mttTier:0, noCasino:true, guestOk:true },
-  manila:  { id:"manila",  nm:"マニラ",     ct:"フィリピン", fl:"🇵🇭", reg:"as", hotel:5000,  work:5500,  birth:120000,  taxTp:"flat", taxR:.15, taxLbl:"一律15%",   homePr:8000000,   tb:["t1","t2","t5","t10"],                   mttTier:1, guestOk:true },
-  bangkok: { id:"bangkok", nm:"バンコク",   ct:"タイ",       fl:"🇹🇭", reg:"as", hotel:6000,  work:6500,  birth:150000,  taxTp:"flat", taxR:.15, taxLbl:"一律15%",   homePr:12000000,  tb:["t1","t2","t5"],                         mttTier:1, guestOk:true },
-  taipei:  { id:"taipei",  nm:"台北",       ct:"台湾",       fl:"🇹🇼", reg:"as", hotel:8000,  work:9000,  birth:180000,  taxTp:"flat", taxR:.18, taxLbl:"一律18%",   homePr:18000000,  tb:["t1","t2","t5","t10"],                   mttTier:2, guestOk:true },
-  seoul:   { id:"seoul",   nm:"ソウル",     ct:"韓国",       fl:"🇰🇷", reg:"as", hotel:9500,  work:11000, birth:200000,  taxTp:"flat", taxR:.22, taxLbl:"一律22%",   homePr:25000000,  tb:["t2","t5","t10","t25"],                  mttTier:2, guestOk:true },
-  prague:  { id:"prague",  nm:"プラハ",     ct:"チェコ",     fl:"🇨🇿", reg:"eu", hotel:11000, work:12000, birth:180000,  taxTp:"flat", taxR:.15, taxLbl:"一律15%",   homePr:22000000,  tb:["t2","t5","t10","t25"],                  mttTier:2 },
-  macau:   { id:"macau",   nm:"マカオ",     ct:"マカオ",     fl:"🇲🇴", reg:"as", hotel:16000, work:13000, birth:250000,  taxTp:"flat", taxR:.12, taxLbl:"一律12%",   homePr:40000000,  tb:["t5","t10","t25","t50","t100","t200"],   mttTier:3, guestOk:true },
-  malta:   { id:"malta",   nm:"マルタ",     ct:"マルタ",     fl:"🇲🇹", reg:"eu", hotel:13000, work:13000, birth:200000,  taxTp:"flat", taxR:.05, taxLbl:"一律5%",    homePr:45000000,  tb:["t2","t5","t10","t25"],                  mttTier:2 },
-  vegas:   { id:"vegas",   nm:"ラスベガス", ct:"アメリカ",   fl:"🇺🇸", reg:"us", hotel:15000, work:18000, birth:1200000, taxTp:"us",   taxLbl:"州0%・連邦20〜37%", homePr:35000000,  tb:["t1","t2","t5","t10","t25","t50","t100"],mttTier:3 },
-  london:  { id:"london",  nm:"ロンドン",   ct:"イギリス",   fl:"🇬🇧", reg:"eu", hotel:18000, work:19000, birth:150000,  taxTp:"uk",   taxLbl:"ポーカー0%・他25%", homePr:55000000,  tb:["t2","t5","t10","t25","t50"],            mttTier:3 },
-  dubai:   { id:"dubai",   nm:"ドバイ",     ct:"UAE",        fl:"🇦🇪", reg:"me", hotel:20000, work:20000, birth:450000,  taxTp:"zero", taxLbl:"完全無税0%",        homePr:80000000,  tb:["t10","t25","t50","t100","t200"],        mttTier:3 },
-  monaco:  { id:"monaco",  nm:"モンテカルロ",ct:"モナコ",    fl:"🇲🇨", reg:"eu", hotel:26000, work:22000, birth:350000,  taxTp:"zero", taxLbl:"完全無税0%+VIP",    homePr:120000000, tb:["t10","t25","t50","t100","t200"],        mttTier:3 },
-  hawaii:  { id:"hawaii",  nm:"ハワイ",     ct:"リゾート",   fl:"🌺", reg:"us", hotel:26000, work:0,     birth:500000,  taxTp:"zero", taxLbl:"滞在専用リゾート",   homePr:0,         tb:[], mttTier:0, noCasino:true, isResort:true, resDesc:"南国ビーチで心身全回復。帰国後バフ＆限定アイテム。" },
-  maldives:{ id:"maldives",nm:"モルディブ", ct:"リゾート",   fl:"🏝️", reg:"as", hotel:36000, work:0,     birth:500000,  taxTp:"zero", taxLbl:"滞在専用リゾート",   homePr:0,         tb:[], mttTier:0, noCasino:true, isResort:true, resDesc:"水上ヴィラの楽園。愛情・幸福大幅UP＆限定品。" },
-  stmoritz:{ id:"stmoritz",nm:"スイス",     ct:"リゾート",   fl:"🏔️", reg:"eu", hotel:42000, work:0,     birth:500000,  taxTp:"zero", taxLbl:"滞在専用リゾート",   homePr:0,         tb:[], mttTier:0, noCasino:true, isResort:true, resDesc:"アルプス高級保養地。最高級限定時計＆長期バフ。" }
+  tokyo:     { id:"tokyo",     nm:"東京",         ct:"日本",         fl:"🇯🇵", reg:"jp", hotel:9000,  work:10000, birth:200000,  taxTp:"jp",   taxLbl:"累進15〜45%",        homePr:0,         tb:[],                                       mttTier:0, noCasino:true, guestOk:true },
+  manila:    { id:"manila",    nm:"マニラ",       ct:"フィリピン",   fl:"🇵🇭", reg:"as", hotel:5000,  work:5500,  birth:120000,  taxTp:"flat", taxR:.15, taxLbl:"一律15%",   homePr:8000000,   tb:["t1","t2","t5","t10"],                   mttTier:1, guestOk:true },
+  bangkok:   { id:"bangkok",   nm:"バンコク",     ct:"タイ",         fl:"🇹🇭", reg:"as", hotel:6000,  work:6500,  birth:150000,  taxTp:"flat", taxR:.15, taxLbl:"一律15%",   homePr:12000000,  tb:["t1","t2","t5"],                         mttTier:1, guestOk:true },
+  taipei:    { id:"taipei",    nm:"台北",         ct:"台湾",         fl:"🇹🇼", reg:"as", hotel:8000,  work:9000,  birth:180000,  taxTp:"flat", taxR:.18, taxLbl:"一律18%",   homePr:18000000,  tb:["t1","t2","t5","t10"],                   mttTier:2, guestOk:true },
+  seoul:     { id:"seoul",     nm:"ソウル",       ct:"韓国",         fl:"🇰🇷", reg:"as", hotel:9500,  work:11000, birth:200000,  taxTp:"flat", taxR:.22, taxLbl:"一律22%",   homePr:25000000,  tb:["t2","t5","t10","t25"],                  mttTier:2, guestOk:true },
+  singapore: { id:"singapore", nm:"シンガポール", ct:"シンガポール", fl:"🇸🇬", reg:"as", hotel:17000, work:16000, birth:300000,  taxTp:"flat", taxR:.10, taxLbl:"一律10%",   homePr:50000000,  tb:["t5","t10","t25","t50","t100"],          mttTier:3, guestOk:true },
+  macau:     { id:"macau",     nm:"マカオ",       ct:"マカオ",       fl:"🇲🇴", reg:"as", hotel:16000, work:13000, birth:250000,  taxTp:"flat", taxR:.12, taxLbl:"一律12%",   homePr:40000000,  tb:["t5","t10","t25","t50","t100","t200"],   mttTier:3, guestOk:true },
+  melbourne: { id:"melbourne", nm:"メルボルン",   ct:"オーストラリア",fl:"🇦🇺", reg:"oc", hotel:14000, work:17000, birth:220000,  taxTp:"uk",   taxLbl:"ポーカー0%・他25%", homePr:42000000,  tb:["t2","t5","t10","t25","t50"],            mttTier:2 },
+  prague:    { id:"prague",    nm:"プラハ",       ct:"チェコ",       fl:"🇨🇿", reg:"eu", hotel:11000, work:12000, birth:180000,  taxTp:"flat", taxR:.15, taxLbl:"一律15%",   homePr:22000000,  tb:["t2","t5","t10","t25"],                  mttTier:2 },
+  malta:     { id:"malta",     nm:"マルタ",       ct:"マルタ",       fl:"🇲🇹", reg:"eu", hotel:13000, work:13000, birth:200000,  taxTp:"flat", taxR:.05, taxLbl:"一律5%",    homePr:45000000,  tb:["t2","t5","t10","t25"],                  mttTier:2 },
+  cyprus:    { id:"cyprus",    nm:"キプロス",     ct:"キプロス",     fl:"🇨🇾", reg:"eu", hotel:14000, work:13000, birth:200000,  taxTp:"flat", taxR:.08, taxLbl:"一律8%",    homePr:48000000,  tb:["t5","t10","t25","t50","t100"],          mttTier:3 },
+  barcelona: { id:"barcelona", nm:"バルセロナ",   ct:"スペイン",     fl:"🇪🇸", reg:"eu", hotel:15000, work:14000, birth:200000,  taxTp:"flat", taxR:.24, taxLbl:"一律24%",   homePr:38000000,  tb:["t2","t5","t10","t25","t50"],            mttTier:3 },
+  paris:     { id:"paris",     nm:"パリ",         ct:"フランス",     fl:"🇫🇷", reg:"eu", hotel:19000, work:18000, birth:220000,  taxTp:"flat", taxR:.28, taxLbl:"一律28%",   homePr:60000000,  tb:["t2","t5","t10","t25","t50","t100"],     mttTier:3 },
+  london:    { id:"london",    nm:"ロンドン",     ct:"イギリス",     fl:"🇬🇧", reg:"eu", hotel:18000, work:19000, birth:150000,  taxTp:"uk",   taxLbl:"ポーカー0%・他25%", homePr:55000000,  tb:["t2","t5","t10","t25","t50"],            mttTier:3 },
+  monaco:    { id:"monaco",    nm:"モンテカルロ", ct:"モナコ",       fl:"🇲🇨", reg:"eu", hotel:26000, work:22000, birth:350000,  taxTp:"zero", taxLbl:"完全無税0%+VIP",    homePr:120000000, tb:["t10","t25","t50","t100","t200"],        mttTier:3 },
+  dubai:     { id:"dubai",     nm:"ドバイ",       ct:"UAE",          fl:"🇦🇪", reg:"me", hotel:20000, work:20000, birth:450000,  taxTp:"zero", taxLbl:"完全無税0%",        homePr:80000000,  tb:["t10","t25","t50","t100","t200"],        mttTier:3 },
+  vegas:     { id:"vegas",     nm:"ラスベガス",   ct:"アメリカ",     fl:"🇺🇸", reg:"us", hotel:15000, work:18000, birth:1200000, taxTp:"us",   taxLbl:"州0%・連邦20〜37%", homePr:35000000,  tb:["t1","t2","t5","t10","t25","t50","t100"],mttTier:3 },
+  vancouver: { id:"vancouver", nm:"バンクーバー", ct:"カナダ",       fl:"🇨🇦", reg:"us", hotel:14000, work:17000, birth:200000,  taxTp:"uk",   taxLbl:"ポーカー0%・他25%", homePr:46000000,  tb:["t1","t2","t5","t10","t25"],             mttTier:2 },
+  bahamas:   { id:"bahamas",   nm:"ナッソー",     ct:"バハマ",       fl:"🇧🇸", reg:"us", hotel:21000, work:14000, birth:300000,  taxTp:"zero", taxLbl:"完全無税0%",        homePr:65000000,  tb:["t5","t10","t25","t50","t100","t200"],   mttTier:3 },
+  rio:       { id:"rio",       nm:"リオ",         ct:"ブラジル",     fl:"🇧🇷", reg:"sa", hotel:9500,  work:8500,  birth:160000,  taxTp:"flat", taxR:.15, taxLbl:"一律15%",   homePr:18000000,  tb:["t1","t2","t5","t10","t25"],             mttTier:2 },
+  hawaii:    { id:"hawaii",    nm:"ハワイ",       ct:"リゾート",     fl:"🌺", reg:"us", hotel:26000, work:0,     birth:500000,  taxTp:"zero", taxLbl:"滞在専用リゾート",   homePr:0,         tb:[], mttTier:0, noCasino:true, isResort:true, resDesc:"南国ビーチで心身全回復。帰国後バフ＆限定アイテム。" },
+  maldives:  { id:"maldives",  nm:"モルディブ",   ct:"リゾート",     fl:"🏝️", reg:"as", hotel:36000, work:0,     birth:500000,  taxTp:"zero", taxLbl:"滞在専用リゾート",   homePr:0,         tb:[], mttTier:0, noCasino:true, isResort:true, resDesc:"水上ヴィラの楽園。愛情・幸福大幅UP＆限定品。" },
+  stmoritz:  { id:"stmoritz",  nm:"スイス",       ct:"リゾート",     fl:"🏔️", reg:"eu", hotel:42000, work:0,     birth:500000,  taxTp:"zero", taxLbl:"滞在専用リゾート",   homePr:0,         tb:[], mttTier:0, noCasino:true, isResort:true, resDesc:"アルプス高級保養地。最高級限定時計＆長期バフ。" },
+  island:    { id:"island",    nm:"所有無人島",   ct:"プライベート島",fl:"👑", reg:"oc", hotel:0,     work:0,     birth:500000,  taxTp:"zero", taxLbl:"個人所有リゾート",   homePr:0,         tb:[], mttTier:0, noCasino:true, isResort:true, isIsland:true, resDesc:"宿泊費¥0の自分専用リゾート島。最強バフ（実効技術+3.0・最大45日）獲得！" }
 };
 const CITY_IDS = Object.keys(CITIES);
 
@@ -569,35 +624,67 @@ const CASINOS = {
     { id:"sl_para",   nm:"パラダイスシティ",   tag:"大型リゾート卓",     lvlMod:0,  relGain:8,  tb:["t2","t5","t10","t25"] },
     { id:"sl_walker", nm:"ウォーカーヒル",     tag:"老舗VIP常連多数",    lvlMod:1,  relGain:10, tb:["t2","t5","t10","t25"] }
   ],
-  prague: [
-    { id:"pr_kings",  nm:"キングス・プラハ",   tag:"欧州ツアー本拠地",   lvlMod:0,  relGain:8,  tb:["t2","t5","t10","t25"] },
-    { id:"pr_amb",    nm:"アンバサダー卓",     tag:"落ち着いた老舗卓",   lvlMod:-1, relGain:10, tb:["t2","t5","t10"] }
+  singapore: [
+    { id:"sg_mbs",    nm:"マリーナベイ・サンズ",tag:"アジア最高峰の富裕層",lvlMod:-1,relGain:8,  tb:["t5","t10","t25","t50","t100"] },
+    { id:"sg_sentosa",nm:"リゾート・セントーサ",tag:"常連ハイローラー集結",lvlMod:0, relGain:10, tb:["t5","t10","t25","t50"] }
   ],
   macau: [
     { id:"mc_wynn",   nm:"ウィン・パレス",     tag:"超高額レギュ中心",   lvlMod:1,  relGain:8,  tb:["t5","t10","t25","t50","t100","t200"] },
     { id:"mc_vene",   nm:"ベネチアン・マカオ", tag:"観光客・富豪多め",   lvlMod:-1, relGain:8,  tb:["t5","t10","t25","t50","t100"] },
     { id:"mc_lisboa", nm:"グランドリスボア",   tag:"老舗の常連人脈",     lvlMod:0,  relGain:11, tb:["t10","t25","t50","t100","t200"] }
   ],
+  melbourne: [
+    { id:"mb_crown",  nm:"クラウン・メルボルン",tag:"南半球最大の聖地",   lvlMod:0,  relGain:9,  tb:["t2","t5","t10","t25","t50"] },
+    { id:"mb_yarra",  nm:"ヤラ・リバーラウンジ",tag:"地元富裕層多め",     lvlMod:-1, relGain:9,  tb:["t2","t5","t10","t25"] }
+  ],
+  prague: [
+    { id:"pr_kings",  nm:"キングス・プラハ",   tag:"欧州ツアー本拠地",   lvlMod:0,  relGain:8,  tb:["t2","t5","t10","t25"] },
+    { id:"pr_amb",    nm:"アンバサダー卓",     tag:"落ち着いた老舗卓",   lvlMod:-1, relGain:10, tb:["t2","t5","t10"] }
+  ],
   malta: [
     { id:"mt_porto",  nm:"ポルトマソ",         tag:"欧州グラインダー多め",lvlMod:1, relGain:9,  tb:["t2","t5","t10","t25"] },
     { id:"mt_dragon", nm:"ドラゴナーラ宮殿",   tag:"観光客多めで柔らかめ",lvlMod:-1,relGain:8,  tb:["t2","t5","t10"] }
+  ],
+  cyprus: [
+    { id:"cy_merit",  nm:"メリット・ロイヤル", tag:"地中海HRのメッカ",   lvlMod:0,  relGain:9,  tb:["t5","t10","t25","t50","t100"] },
+    { id:"cy_cratos", nm:"クラトス・プレミアム",tag:"中東・欧州富豪多め",lvlMod:-1, relGain:9,  tb:["t5","t10","t25","t50"] }
+  ],
+  barcelona: [
+    { id:"bc_port",   nm:"カジノ・バルセロナ", tag:"欧州最大の活気ある卓",lvlMod:0, relGain:9,  tb:["t2","t5","t10","t25","t50"] },
+    { id:"bc_med",    nm:"メディテラネオ卓",   tag:"バカンス客が多く快適",lvlMod:-1,relGain:9,  tb:["t2","t5","t10","t25"] }
+  ],
+  paris: [
+    { id:"pa_mont",   nm:"クラブ・モンマルトル",tag:"芸術の都の老舗クラブ",lvlMod:0,relGain:9,  tb:["t2","t5","t10","t25","t50"] },
+    { id:"pa_elys",   nm:"シャンゼリゼ・サロン",tag:"仏財界VIPが集う空間",lvlMod:-1,relGain:10,tb:["t10","t25","t50","t100"] }
+  ],
+  london: [
+    { id:"ld_hippo",  nm:"ヒッポドローム",     tag:"活気ある大衆＆中額", lvlMod:-1, relGain:9,  tb:["t2","t5","t10","t25"] },
+    { id:"ld_les",    nm:"レ・ザンバサドゥール",tag:"英国貴族・富裕層",  lvlMod:0,  relGain:10, tb:["t5","t10","t25","t50"] }
+  ],
+  monaco: [
+    { id:"mo_monte",  nm:"カジノ・ド・モンテカルロ",tag:"王侯貴族の伝説殿堂",lvlMod:0,relGain:9, tb:["t10","t25","t50","t100","t200"] },
+    { id:"mo_bay",    nm:"ベイ・ハイローラー卓",tag:"富豪・スター集結",   lvlMod:-1, relGain:10, tb:["t25","t50","t100","t200"] }
+  ],
+  dubai: [
+    { id:"db_palm",   nm:"パーム・ロイヤル卓", tag:"中東富裕層ラウンジ", lvlMod:-1, relGain:9,  tb:["t10","t25","t50","t100","t200"] },
+    { id:"db_burj",   nm:"ブルジュ・スカイ卓", tag:"超VIPプライベート系",lvlMod:0,  relGain:11, tb:["t25","t50","t100","t200"] }
   ],
   vegas: [
     { id:"vg_bell",   nm:"ベラージオ",         tag:"聖地ボビーズルーム", lvlMod:1,  relGain:8,  tb:["t2","t5","t10","t25","t50","t100"] },
     { id:"vg_aria",   nm:"アリア",             tag:"現代ハイローラー聖地",lvlMod:0, relGain:9,  tb:["t1","t2","t5","t10","t25","t50","t100"] },
     { id:"vg_wynn",   nm:"ウィン・ラスベガス", tag:"快適＆観光客豊富",   lvlMod:-1, relGain:8,  tb:["t1","t2","t5","t10","t25"] }
   ],
-  london: [
-    { id:"ld_hippo",  nm:"ヒッポドローム",     tag:"活気ある大衆＆中額", lvlMod:-1, relGain:9,  tb:["t2","t5","t10","t25"] },
-    { id:"ld_les",    nm:"レ・ザンバサドゥール",tag:"英国貴族・富裕層",  lvlMod:0,  relGain:10, tb:["t5","t10","t25","t50"] }
+  vancouver: [
+    { id:"vc_parq",   nm:"パーク・バンクーバー",tag:"太平洋岸の洗練卓",  lvlMod:0,  relGain:9,  tb:["t1","t2","t5","t10","t25"] },
+    { id:"vc_river",  nm:"リバーロック卓",     tag:"地元常連で和やか",   lvlMod:-1, relGain:10, tb:["t1","t2","t5","t10"] }
   ],
-  dubai: [
-    { id:"db_palm",   nm:"パーム・ロイヤル卓", tag:"中東富裕層ラウンジ", lvlMod:-1, relGain:9,  tb:["t10","t25","t50","t100","t200"] },
-    { id:"db_burj",   nm:"ブルジュ・スカイ卓", tag:"超VIPプライベート系",lvlMod:0,  relGain:11, tb:["t25","t50","t100","t200"] }
+  bahamas: [
+    { id:"bh_atla",   nm:"アトランティス卓",   tag:"カリブ海の豪華富豪卓",lvlMod:-1,relGain:9,  tb:["t5","t10","t25","t50","t100","t200"] },
+    { id:"bh_baha",   nm:"バハマール・VIP",    tag:"新春スーパーHR拠点", lvlMod:0,  relGain:10, tb:["t10","t25","t50","t100","t200"] }
   ],
-  monaco: [
-    { id:"mo_monte",  nm:"カジノ・ド・モンテカルロ",tag:"王侯貴族の伝説殿堂",lvlMod:0,relGain:9, tb:["t10","t25","t50","t100","t200"] },
-    { id:"mo_bay",    nm:"ベイ・ハイローラー卓",tag:"富豪・スター集結",   lvlMod:-1, relGain:10, tb:["t25","t50","t100","t200"] }
+  rio: [
+    { id:"ri_copa",   nm:"コパカバーナ卓",     tag:"南米の超アグレッシブ",lvlMod:-1,relGain:10, tb:["t1","t2","t5","t10","t25"] },
+    { id:"ri_ipan",   nm:"イパネマ・クラブ",   tag:"情熱のローカル常連", lvlMod:0,  relGain:9,  tb:["t1","t2","t5","t10"] }
   ]
 };
 
@@ -639,12 +726,23 @@ const DAILY_MTTS = {
   ]
 };
 
+// 全10シリーズ（1月バハマ・3月メルボルン・8月バルセロナ・10月キプロスを新規追加）
 const WORLD_TOURS = [
-  { id:"apt_sp", months:[2], cities:["manila","taipei"], nm:"アジア春季シリーズ", events:[
+  { id:"pca_bh", months:[1], cities:["bahamas"], nm:"カリビアン・アドベンチャー", events:[
+    { id:"bh_s", nm:"バハマ・ターボ",         biUsd:1500,  days:2, field:360, lvl:50, pts:200, bty:false, br:false, maj:false },
+    { id:"bh_m", nm:"カリビアン・メイン",     biUsd:10300, days:4, field:750, lvl:72, pts:820, bty:false, br:false, maj:true  },
+    { id:"bh_h", nm:"$50K バハマ・スーパーHR",biUsd:50000, days:3, field:55,  lvl:88, pts:950, bty:false, br:false, maj:true  }
+  ]},
+  { id:"apt_sp", months:[2], cities:["manila","taipei","singapore"], nm:"アジア春季シリーズ", events:[
     { id:"asp_s", nm:"アジア・サイドイベント", biUsd:600,  days:2, field:320, lvl:40, pts:120, bty:false, br:false, maj:false },
     { id:"asp_b", nm:"アジア・バウンティ",     biUsd:1200, days:2, field:240, lvl:48, pts:180, bty:true,  br:false, maj:false },
     { id:"asp_m", nm:"アジア春季メイン",       biUsd:2000, days:3, field:600, lvl:55, pts:350, bty:false, br:false, maj:true  },
     { id:"asp_h", nm:"アジア・ハイローラー",   biUsd:5000, days:2, field:90,  lvl:68, pts:400, bty:false, br:false, maj:false }
+  ]},
+  { id:"aus_m", months:[3], cities:["melbourne"], nm:"オージー・ミリオンズ", events:[
+    { id:"au_s", nm:"メルボルン・オープニング",biUsd:1200,  days:2, field:420, lvl:46, pts:180, bty:false, br:false, maj:false },
+    { id:"au_m", nm:"オージー・メインイベント",biUsd:7500,  days:4, field:680, lvl:66, pts:720, bty:false, br:false, maj:true  },
+    { id:"au_h", nm:"$25K チャレンジHR",      biUsd:25000, days:3, field:60,  lvl:82, pts:680, bty:false, br:false, maj:false }
   ]},
   { id:"ept_mc", months:[4], cities:["monaco"], nm:"ヨーロピアン・クラシック", events:[
     { id:"emc_s", nm:"モナコ・サイド",           biUsd:1500,  days:2, field:280, lvl:52, pts:180, bty:false, br:false, maj:false },
@@ -659,39 +757,48 @@ const WORLD_TOURS = [
     { id:"ws_m",  nm:"世界選手権メインイベント",   biUsd:10000, days:4, field:2500, lvl:72, pts:1500, bty:false, br:true,  maj:true  },
     { id:"ws_h",  nm:"$50K プレイヤーズHR",        biUsd:50000, days:3, field:80,   lvl:88, pts:1100, bty:false, br:true,  maj:true  }
   ]},
-  { id:"apt_au", months:[9], cities:["seoul","taipei"], nm:"アジア選手権", events:[
-    { id:"aau_s", nm:"アジア選手権・サイド",   biUsd:800,   days:2, field:300, lvl:44, pts:140, bty:false, br:false, maj:false },
-    { id:"aau_b", nm:"アジア選手権・バウンティ", biUsd:1500, days:2, field:220, lvl:52, pts:210, bty:true,  br:false, maj:false },
-    { id:"aau_m", nm:"アジア選手権メイン",     biUsd:2500,  days:3, field:650, lvl:58, pts:420, bty:false, br:false, maj:true  },
-    { id:"aau_h", nm:"アジア選手権HR",         biUsd:10000, days:2, field:75,  lvl:75, pts:520, bty:false, br:false, maj:false }
+  { id:"ept_bc", months:[8], cities:["barcelona"], nm:"バルセロナ・フェスティバル", events:[
+    { id:"bc_s", nm:"バルセロナ・カップ",       biUsd:1100,  days:2, field:950,  lvl:48, pts:240, bty:false, br:false, maj:false },
+    { id:"bc_m", nm:"バルセロナ・メイン",       biUsd:5300,  days:4, field:1600, lvl:66, pts:900, bty:false, br:false, maj:true  },
+    { id:"bc_h", nm:"$50K バルセロナSHR",       biUsd:50000, days:3, field:58,   lvl:86, pts:880, bty:false, br:false, maj:true  }
+  ]},
+  { id:"apt_au", months:[9], cities:["seoul","taipei","rio"], nm:"アジア＆南米選手権", events:[
+    { id:"aau_s", nm:"選手権・サイド",           biUsd:800,   days:2, field:300, lvl:44, pts:140, bty:false, br:false, maj:false },
+    { id:"aau_b", nm:"選手権・バウンティ",       biUsd:1500,  days:2, field:220, lvl:52, pts:210, bty:true,  br:false, maj:false },
+    { id:"aau_m", nm:"選手権メインイベント",     biUsd:2500,  days:3, field:650, lvl:58, pts:420, bty:false, br:false, maj:true  },
+    { id:"aau_h", nm:"選手権ハイローラー",       biUsd:10000, days:2, field:75,  lvl:75, pts:520, bty:false, br:false, maj:false }
+  ]},
+  { id:"cy_hr", months:[10], cities:["cyprus"], nm:"キプロス・地中海シリーズ", events:[
+    { id:"cy_b", nm:"キプロス・ミステリー",     biUsd:3000,  days:2, field:320, lvl:58, pts:280, bty:true,  br:false, maj:false },
+    { id:"cy_m", nm:"地中海クラシックメイン",   biUsd:5300,  days:4, field:920, lvl:67, pts:700, bty:false, br:false, maj:true  },
+    { id:"cy_h", nm:"$25K 地中海ハイローラー",  biUsd:25000, days:3, field:70,  lvl:83, pts:720, bty:false, br:false, maj:false }
   ]},
   { id:"triton", months:[11], cities:["macau","dubai"], nm:"ウルトラ・ハイローラー", events:[
     { id:"tr_m", nm:"ウルトラHR メイン",     biUsd:25000,  days:3, field:95, lvl:84, pts:850,  bty:false, br:false, maj:true },
     { id:"tr_b", nm:"ウルトラHR バウンティ", biUsd:50000,  days:3, field:65, lvl:88, pts:1050, bty:true,  br:false, maj:true },
     { id:"tr_s", nm:"招待制スーパーHR",      biUsd:100000, days:3, field:45, lvl:93, pts:1400, bty:false, br:false, maj:true }
   ]},
-  { id:"ept_pr", months:[12], cities:["prague"], nm:"ウィンター・クラシック", events:[
-    { id:"epr_s", nm:"プラハ・サイド",           biUsd:1100,  days:2, field:350, lvl:48, pts:160, bty:false, br:false, maj:false },
-    { id:"epr_b", nm:"プラハ・ミステリー",       biUsd:2500,  days:2, field:260, lvl:56, pts:250, bty:true,  br:false, maj:false },
-    { id:"epr_m", nm:"プラハ・クラシックメイン", biUsd:5300,  days:4, field:900, lvl:66, pts:650, bty:false, br:false, maj:true  },
-    { id:"epr_h", nm:"プラハ・ハイローラー",     biUsd:15000, days:3, field:80,  lvl:78, pts:600, bty:false, br:false, maj:false }
+  { id:"ept_pr", months:[12], cities:["prague","paris"], nm:"ウィンター・クラシック", events:[
+    { id:"epr_s", nm:"ウィンター・サイド",       biUsd:1100,  days:2, field:350, lvl:48, pts:160, bty:false, br:false, maj:false },
+    { id:"epr_b", nm:"ウィンター・ミステリー",   biUsd:2500,  days:2, field:260, lvl:56, pts:250, bty:true,  br:false, maj:false },
+    { id:"epr_m", nm:"ウィンター・メイン",       biUsd:5300,  days:4, field:900, lvl:66, pts:650, bty:false, br:false, maj:true  },
+    { id:"epr_h", nm:"ウィンター・ハイローラー", biUsd:15000, days:3, field:80,  lvl:78, pts:600, bty:false, br:false, maj:false }
   ]}
 ];
 
-// 月別のNPCランキング変動係数（ツアー開催月に連動）
 const MONTH_RANK_MULT = {
-  1:  { mtt:0.30, live:0.65, label:"オフシーズン" },
-  2:  { mtt:1.10, live:1.00, label:"アジア春季シリーズ" },
-  3:  { mtt:0.30, live:0.65, label:"オフシーズン" },
+  1:  { mtt:1.65, live:1.20, label:"カリビアン・アドベンチャー" },
+  2:  { mtt:1.05, live:0.95, label:"アジア春季シリーズ" },
+  3:  { mtt:1.45, live:1.10, label:"オージー・ミリオンズ" },
   4:  { mtt:1.60, live:1.25, label:"モナコ・クラシック" },
-  5:  { mtt:0.35, live:0.70, label:"オフシーズン" },
+  5:  { mtt:0.35, live:0.65, label:"オフシーズン" },
   6:  { mtt:2.80, live:1.50, label:"WSOP" },
   7:  { mtt:2.80, live:1.50, label:"WSOP" },
-  8:  { mtt:0.30, live:0.65, label:"オフシーズン" },
-  9:  { mtt:1.10, live:1.00, label:"アジア選手権" },
-  10: { mtt:0.35, live:0.70, label:"オフシーズン" },
+  8:  { mtt:1.75, live:1.25, label:"バルセロナ・フェスティバル" },
+  9:  { mtt:1.10, live:1.00, label:"アジア＆南米選手権" },
+  10: { mtt:1.45, live:1.15, label:"キプロス地中海シリーズ" },
   11: { mtt:3.00, live:1.60, label:"ウルトラHR" },
-  12: { mtt:1.60, live:1.20, label:"プラハ・クラシック" }
+  12: { mtt:1.60, live:1.20, label:"ウィンター・クラシック" }
 };
 
 const RIVALS = [
@@ -755,7 +862,6 @@ const STOCKS_DEF = [
   { id:"cry", nm:"暗号資産ファンド",   p0:50000, vol:.16,  drift:.005 }
 ];
 
-// ステイブル（軍団）の弟子プロ候補（自分の技術が高いほど勝率＆配当UP・大型入賞で成長）
 const HORSES = [
   { id:"h1", nm:"ケンタ（堅実キャッシュ派）", amt:500000,  wkMin:12000,  wkMax:32000,  bigMin:450000,  bigMax:1200000, bust:.010 },
   { id:"h2", nm:"ハルカ（新星トナメ派）",     amt:1500000, wkMin:28000,  wkMax:95000,  bigMin:1200000, bigMax:3800000, bust:.015 },
@@ -796,6 +902,7 @@ const ALL_SHOP = [...SHOP, ...RESORT_SHOP];
 const BABY_NAMES_M = ["ハルト","ソラ","レン","ミナト","ユイト","アオイ","リク","カイ"];
 const BABY_NAMES_F = ["ヒナタ","サクラ","メイ","ツムギ","エマ","アカリ","リオ","ユナ"];
 
+// === [PART 1 END / 次は Part 2 を続けて貼り付け] ===
 // === MODULE: CORE ===
 let S = null;
 let tab = "grind", gSub = "cash", lSub = "daily", aSub = "stocks", cSub = "stats";
@@ -805,6 +912,8 @@ let cMode = "bank", cCol = false, pMode = "daily", gDays = 1, careerYr = null;
 let wPlan = Array(7).fill(null), lastWPlan = null;
 let soundOn = true, audioCtx = null, cfCb = null;
 let entryEvId = null, entrySellPct = 0;
+let huTargetId = "r1", huStakeId = "hu50m";
+let cruiseDraft = [], cruiseLegDays = 4;
 
 const safeNum = (v, fb = 0) => (Number.isFinite(Number(v)) ? Number(v) : fb);
 const clamp = (v, mn, mx) => Math.max(mn, Math.min(mx, safeNum(v, mn)));
@@ -852,6 +961,15 @@ function addNetStat(amount) {
   S.net = clamp(+(S.net + amount * mult).toFixed(1), 0, 100);
 }
 
+function isAtSea() {
+  return !!(S && S.cruise && S.cruise.atSea);
+}
+
+function hasOwnRoomIn(cid) {
+  if (!S || !Array.isArray(S.ownRooms)) return false;
+  return OWN_ROOMS.some(r => r.cid === cid && S.ownRooms.includes(r.id));
+}
+
 function getBookBonus() {
   let wk = 0, coachMult = 1.0;
   BOOKS.forEach(b => {
@@ -870,7 +988,7 @@ function getGuestPay() {
 
 function getStableMultiplier(hid) {
   const lvl = (S.stableLvl && S.stableLvl[hid]) || 1;
-  const skFactor = 0.72 + (S.skill / 100) * 0.78; // 技術25→0.92倍、技術80→1.34倍、技術100→1.50倍
+  const skFactor = 0.72 + (S.skill / 100) * 0.78;
   const lvlFactor = 1 + (lvl - 1) * 0.14;
   return { mult: skFactor * lvlFactor, lvl };
 }
@@ -884,7 +1002,6 @@ function generateInitialNpcs() {
   });
 }
 
-// 月別ツアー連動でNPCの年間＆通算ランキングを更新
 function tickNpcRankings(isNewYear) {
   if (!Array.isArray(S.npcPros) || S.npcPros.length < 50) S.npcPros = generateInitialNpcs();
   const mCfg = MONTH_RANK_MULT[S.month] || { mtt:0.4, live:0.8, label:"ツアー" };
@@ -901,7 +1018,6 @@ function tickNpcRankings(isNewYear) {
       return;
     }
     const t = n.tier || 1;
-    // トナメ賞金：大型ツアー開催月は入賞率・賞金幅ともに大きく跳ね上がる
     const baseHit = t === 3 ? 0.14 : t === 2 ? 0.11 : 0.08;
     const pHit = clamp(baseHit * (0.45 + mCfg.mtt * 0.55), 0.03, 0.42);
     if (Math.random() < pHit) {
@@ -917,7 +1033,6 @@ function tickNpcRankings(isNewYear) {
         headline = { nm:n.nm, fl:n.fl, g, label:mCfg.label };
       }
     }
-    // ライブ収支：大型シリーズ月は稼働量＆振れ幅が拡大
     const ev = (t === 3 ? 1.15e6 : t === 2 ? 4.2e5 : 1.3e5) * mCfg.live;
     const sd = (t === 3 ? 6.2e6 : t === 2 ? 2.4e6 : 8.5e5) * mCfg.live;
     const lDelta = Math.round(ev + randn() * sd);
@@ -930,7 +1045,6 @@ function tickNpcRankings(isNewYear) {
   }
 }
 
-// 月始めランダムイベントの生成（基本プラス or ノーリスクで断れる選択）
 function rollMonthlyEvent() {
   const pool = ["friendLoan", "studyGroup", "ytCollab", "richParty", "mediaInt", "freeComp"];
   if (S.bank >= 600000) pool.push("angelDeal");
@@ -1167,7 +1281,14 @@ function resolveMonthlyEvent(choiceId) {
   renderAll();
 }
 
-function getCityCasinos(cid = S.city) { return CASINOS[cid] || []; }
+function getCityCasinos(cid = S.city) {
+  const base = CASINOS[cid] || [];
+  if (S && hasOwnRoomIn(cid)) {
+    const own = { id:"own_" + cid, nm:`🏛️ ${S.name}・旗艦ルーム`, tag:"自社所有・常時レーキ0%＆VIP客多数", lvlMod:-2, relGain:0, isOwn:true, tb:["t5","t10","t25","t50","t100","t200"] };
+    return [own, ...base];
+  }
+  return base;
+}
 function getSelectedCasino(cid = S.city) {
   const list = getCityCasinos(cid);
   if (!list.length) return null;
@@ -1175,15 +1296,17 @@ function getSelectedCasino(cid = S.city) {
   return list.find(x => x.id === curId) || list[0];
 }
 function getCasinoRel(casId) {
-  if (!casId || !S || !S.casinoRel) return 0;
+  if (!casId) return 0;
+  if (casId.startsWith("own_")) return 100;
+  if (!S || !S.casinoRel) return 0;
   return clamp(S.casinoRel[casId] || 0, 0, 100);
 }
 function getLuxuryCount() { return S.items.filter(id => id !== "ring" && id !== "pc").length; }
 function canJoinVip(v) {
-  return v.cities.includes(S.city) && S.net >= v.reqNet && getLuxuryCount() >= v.reqItems;
+  return !isAtSea() && v.cities.includes(S.city) && S.net >= v.reqNet && getLuxuryCount() >= v.reqItems;
 }
 function canJoinStream(st) {
-  return st.cities.includes(S.city) && (S.net >= st.reqNet || S.ytSubs >= st.reqYt || (st.id === "st3" && S.titles.length >= 1));
+  return !isAtSea() && st.cities.includes(S.city) && (S.net >= st.reqNet || S.ytSubs >= st.reqYt || (st.id === "st3" && S.titles.length >= 1));
 }
 
 function recordPokerTrack(delta, kind, cityId) {
@@ -1211,7 +1334,7 @@ function recordPokerTrack(delta, kind, cityId) {
   if (v > st.bestDay) st.bestDay = v;
   if (v < st.worstDay) st.worstDay = v;
 
-  const cid = kind === "online" ? "_online" : (cityId || S.city);
+  const cid = kind === "online" ? "_online" : (cityId || (isAtSea() ? "_sea" : S.city));
   st.cityNet[cid] = Math.round(safeNum(st.cityNet[cid], 0) + v);
 }
 
@@ -1219,16 +1342,18 @@ function evalTableStats(tb, opts = {}) {
   const isOnline = !!opts.online;
   const isPriv = !!opts.priv;
   const isStream = !!opts.stream;
+  const isSea = !!opts.sea;
   const cas = opts.casino || null;
   const effBase = getEffSkill().val;
   const pcBonus = (isOnline && S.items.includes("pc")) ? 2.0 : 0;
-  const eff = clamp(effBase + pcBonus, 5, 118);
+  const eff = clamp(effBase + pcBonus, 5, 120);
   const lvl = tb.lvl + (cas ? (cas.lvlMod || 0) : 0);
   const diff = eff - lvl;
   const std = Math.round(tb.bi * (isStream ? 1.35 : 1.1));
-  const shifted = diff + (isPriv ? 8 : 4);
-  const capZ = isPriv ? Math.min(0.2533, tb.maxZ + 0.036) : tb.maxZ;
-  const capWin = isPriv ? Math.min(60.0, +(tb.maxWin + 1.4).toFixed(1)) : tb.maxWin;
+  const zeroRake = isPriv || isSea || (cas && cas.isOwn);
+  const shifted = diff + (zeroRake ? 8 : 4);
+  const capZ = zeroRake ? Math.min(0.2533, tb.maxZ + 0.036) : tb.maxZ;
+  const capWin = zeroRake ? Math.min(60.0, +(tb.maxWin + 1.4).toFixed(1)) : tb.maxWin;
   const z = shifted >= 0
     ? capZ * Math.tanh(shifted / 20)
     : 0.52 * Math.tanh(shifted / 22);
@@ -1371,13 +1496,17 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:620, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:630, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
     ytSubs:0, ytWkPosts:0, recentMttBuzz:0,
-    resortBuffDays:0,
+    resortBuffDays:0, resortBuffLv:1,
     playStyle:"cash", sponsor:null, books:[], stableLvl:{}, pendingEvent:null,
+    ownCruise:false, ownIsland:false, ownRooms:[],
+    cruise:{ atSea:false, route:[], idx:0, daysLeft:0, legDays:4, dest:null },
+    hostedCount:0, hostedHist:[],
+    huWins:[], huRecord:{ w:0, l:0, net:0 },
     casinoRel:{}, selCasino:{}, privMode:{},
     life:"normal", accType:"none", staking:false,
     stocks, re:{}, biz:{}, items:[], itemBonus:{}, horses:{}, tickets:{},
@@ -1390,7 +1519,7 @@ function createInitialState(name, diff) {
     baitoSum:0,
     yStats:{ 2026:{ poker:0, liveCash:0, onlineCash:0, mtt:0, mttGross:0, other:0, baito:0, invest:0, tax:0, filed:false } },
     hist:[{ d:1, b:cfg.b, nw:cfg.b, ev:cfg.b }],
-    logs:[{ t:"1/1 キャリア開始！東京ではオンライン＆座学で腕を磨き、海外カジノへ飛び出そう！", c:"event" }]
+    logs:[{ t:"1/1 キャリア開始！東京ではオンライン＆座学で腕を磨き、世界のカジノへ飛び出そう！", c:"event" }]
   };
 }
 
@@ -1407,11 +1536,21 @@ function normalizeState(raw) {
   st.debt = Math.max(0, safeNum(st.debt, 0));
   st.makeup = Math.max(0, safeNum(st.makeup, 0));
   st.resortBuffDays = Math.max(0, Math.floor(safeNum(st.resortBuffDays, 0)));
+  st.resortBuffLv = st.resortBuffDays > 0 ? clamp(Math.floor(safeNum(raw.resortBuffLv, 1)), 1, 2) : 1;
   st.playStyle = PLAYSTYLES.some(x => x.id === raw.playStyle) ? raw.playStyle : "cash";
   st.sponsor = SPONSORS.some(x => x.id === raw.sponsor) ? raw.sponsor : null;
   st.books = Array.isArray(raw.books) ? raw.books : [];
   st.stableLvl = (raw.stableLvl && typeof raw.stableLvl === "object") ? raw.stableLvl : {};
   st.pendingEvent = raw.pendingEvent || null;
+  st.ownCruise = !!raw.ownCruise;
+  st.ownIsland = !!raw.ownIsland;
+  st.ownRooms = Array.isArray(raw.ownRooms) ? raw.ownRooms : [];
+  st.cruise = { ...base.cruise, ...(raw.cruise || {}) };
+  if (!Array.isArray(st.cruise.route)) st.cruise.route = [];
+  st.hostedCount = Math.max(0, Math.floor(safeNum(raw.hostedCount, 0)));
+  st.hostedHist = Array.isArray(raw.hostedHist) ? raw.hostedHist : [];
+  st.huWins = Array.isArray(raw.huWins) ? raw.huWins : [];
+  st.huRecord = { ...base.huRecord, ...(raw.huRecord || {}) };
   st.casinoRel = (raw.casinoRel && typeof raw.casinoRel === "object") ? raw.casinoRel : {};
   st.selCasino = (raw.selCasino && typeof raw.selCasino === "object") ? raw.selCasino : {};
   st.privMode = (raw.privMode && typeof raw.privMode === "object") ? raw.privMode : {};
@@ -1445,9 +1584,10 @@ function normalizeState(raw) {
 
 function resetUiToDefault() {
   tab = "grind"; gSub = "cash"; lSub = "daily"; aSub = "stocks"; cSub = "stats";
-  cashMode = (S && CITIES[S.city].noCasino) ? "online" : "live";
+  cashMode = (S && !isAtSea() && CITIES[S.city].noCasino) ? "online" : "live";
   pMode = "daily"; gDays = 1; careerYr = null;
   wPlan = Array(7).fill(null); lastWPlan = null;
+  cruiseDraft = []; cruiseLegDays = 4;
   document.getElementById("p-daily").classList.add("active");
   document.getElementById("p-weekly").classList.remove("active", "wk");
   document.querySelectorAll(".nbtn").forEach(b => b.classList.toggle("active", b.dataset.val === "grind"));
@@ -1484,9 +1624,9 @@ const maxHpOf = age => age < 60 ? 100 : Math.max(55, 100 - (age - 59) * 2);
 
 function getActHpDelta(act, id) {
   let d = 0;
-  const isCashAct = (act === "cash" || act === "privCash" || act === "vip" || act === "stream" || act === "online");
+  const isCashAct = (act === "cash" || act === "privCash" || act === "vip" || act === "stream" || act === "online" || act === "seaCash");
   if (act === "cash" || act === "privCash" || act === "vip" || act === "stream") d = -18;
-  else if (act === "online") d = -16;
+  else if (act === "online" || act === "seaCash") d = -16;
   else if (act === "dailyMtt") d = -20;
   else if (act === "work") d = id === "coach" ? -15 : id === "guest" ? -14 : id === "night" ? -20 : -18;
   else if (act === "study") {
@@ -1497,7 +1637,8 @@ function getActHpDelta(act, id) {
   else if (act === "net") d = -12;
   else if (act === "rest") {
     const surfB = (S && S.items.includes("r_surf")) ? 8 : 0;
-    d = (id === "spa" ? 65 : 45) + surfB;
+    const seaB = isAtSea() ? 10 : 0;
+    d = (id === "spa" ? 65 : 45) + surfB + seaB;
   }
   else if (act === "resortRest") d = 100;
   else if (act === "date") d = id === "lux" ? -10 : -8;
@@ -1506,7 +1647,7 @@ function getActHpDelta(act, id) {
   if (d < 0 && S) {
     if (isCashAct && S.playStyle === "cash") d = Math.min(-5, d + 3);
     if (S.age >= 60) d -= Math.min(8, Math.floor((S.age - 55) / 5) * 2);
-    if (S.resortBuffDays > 0 && !CITIES[S.city].isResort) d = Math.min(-5, d + 3);
+    if (S.resortBuffDays > 0 && (!CITIES[S.city].isResort || isAtSea())) d = Math.min(-5, d + (S.resortBuffLv >= 2 ? 4 : 3));
   }
   return d;
 }
@@ -1522,19 +1663,23 @@ const getLifeRank = () => (LIFESTYLES.find(x => x.id === S.life) || LIFESTYLES[1
 
 function getFlightCost(fromId, toId) {
   if (fromId === toId) return 0;
+  if (S && S.items.includes("jet")) return 0;
+  if (toId === "island" || fromId === "island") return 120000;
   const r1 = CITIES[fromId].reg, r2 = CITIES[toId].reg;
   if (r1 === r2) return 45000;
   if ((r1 === "jp" && r2 === "as") || (r1 === "as" && r2 === "jp")) return 70000;
-  if (r1 === "eu" || r2 === "eu" || r1 === "us" || r2 === "us" || r1 === "me" || r2 === "me") return 160000;
+  if ((r1 === "as" && r2 === "oc") || (r1 === "oc" && r2 === "as")) return 100000;
+  if (r1 === "sa" || r2 === "sa") return 180000;
+  if (r1 === "eu" || r2 === "eu" || r1 === "us" || r2 === "us" || r1 === "me" || r2 === "me" || r1 === "oc" || r2 === "oc") return 160000;
   return 110000;
 }
 
 function getEffSkill() {
   const pen = S.hp < 25 ? -10 : S.hp < 45 ? -4 : 0;
   const hapB = S.hap >= 80 ? 3 : S.hap < 25 ? -4 : 0;
-  const resB = S.resortBuffDays > 0 ? 2.0 : 0;
+  const resB = S.resortBuffDays > 0 ? (S.resortBuffLv >= 2 ? 3.0 : 2.0) : 0;
   const itemB = S.items.includes("r_chrono") ? 1.0 : 0;
-  return { val: clamp(S.skill + pen + hapB + resB + itemB, 5, 118), pen, hapB, resB, itemB };
+  return { val: clamp(S.skill + pen + hapB + resB + itemB, 5, 120), pen, hapB, resB, itemB };
 }
 
 function getNetWorth() {
@@ -1544,6 +1689,9 @@ function getNetWorth() {
   BUSINESSES.forEach(b => { nw += safeNum(S.biz[b.id]) * b.pr * .8; });
   ALL_SHOP.forEach(it => { if (S.items.includes(it.id)) nw += it.pr * it.sr; });
   HORSES.forEach(h => { nw += safeNum(S.horses[h.id]); });
+  if (S.ownCruise) nw += CRUISE_PRICE * 0.8;
+  if (S.ownIsland) nw += ISLAND_PRICE * 0.9;
+  OWN_ROOMS.forEach(rm => { if (S.ownRooms && S.ownRooms.includes(rm.id)) nw += rm.pr * 0.85; });
   return Math.round(nw);
 }
 
@@ -1662,6 +1810,26 @@ function assignKidCareer(k) {
   }
 }
 
+// クルーズ船の出航・寄港管理
+function startCruiseLeg(destCid, days, fullRoute = null, idx = 0) {
+  if (!S.ownCruise) { toast("メガクルーズ客船を所有していません"); return; }
+  if (!CITIES[destCid]) return;
+  const d = clamp(parseInt(days, 10) || 4, 1, 14);
+  if (fullRoute) {
+    S.cruise.route = fullRoute.slice();
+    S.cruise.idx = idx;
+  }
+  S.cruise.atSea = true;
+  S.cruise.dest = destCid;
+  S.cruise.legDays = d;
+  S.cruise.daysLeft = d;
+  cashMode = "live";
+  addLog(`🛳️ 豪華クルーズ客船で ${CITIES[destCid].fl}${CITIES[destCid].nm} へ向け出航！（航海${d}日間・船内ポーカー可）`, "event");
+  sfx("fanfare");
+  saveKey(AUTOSAVE_KEY);
+  renderAll();
+}
+
 function advanceOneDay() {
   S.day++;
   S.dayNum++;
@@ -1673,19 +1841,43 @@ function advanceOneDay() {
     if (S.month > 12) { S.month = 1; S.year++; S.age++; newYear = true; }
   }
 
-  const curCity = CITIES[S.city];
-  if (S.city !== S.taxHome && !(S.re["home_" + S.city] > 0)) {
-    const hCost = (curCity.isResort && S.items.includes("r_vpass")) ? Math.round(curCity.hotel * 0.5) : curCity.hotel;
-    changeCash(-hCost);
+  // クルーズ航海の日数進行＆寄港処理
+  if (isAtSea()) {
+    S.cruise.daysLeft = Math.max(0, S.cruise.daysLeft - 1);
+    if (S.cruise.daysLeft === 0) {
+      const dest = S.cruise.dest;
+      S.cruise.atSea = false;
+      S.cruise.dest = null;
+      if (dest && CITIES[dest]) {
+        S.city = dest;
+        if (!S.visitedCities.includes(dest)) S.visitedCities.push(dest);
+        if (CITIES[dest].noCasino && cashMode !== "online") cashMode = "online";
+        const nextIdx = S.cruise.idx + 1;
+        S.cruise.idx = nextIdx;
+        const hasNext = nextIdx < S.cruise.route.length;
+        addLog(`⚓ 豪華クルーズ船が ${CITIES[dest].fl}${CITIES[dest].nm} へ寄港しました！${hasNext ? `（次の寄港予定：${CITIES[S.cruise.route[nextIdx]].nm}）` : "（クルーズ全行程完了！）"}`, "win");
+        sfx("fanfare");
+      }
+    }
   }
-  if (S.city !== S.taxHome && !curCity.isResort) S.abroadStreak++;
-  else if (S.city === S.taxHome) S.abroadStreak = 0;
 
-  if (S.resortBuffDays > 0 && !curCity.isResort) S.resortBuffDays--;
+  const curCity = CITIES[S.city];
+  const atSeaNow = isAtSea();
+  if (!atSeaNow && S.city !== S.taxHome && !(S.re["home_" + S.city] > 0) && !curCity.isIsland) {
+    const hCost = (curCity.isResort && S.items.includes("r_vpass")) ? Math.round(curCity.hotel * 0.5) : curCity.hotel;
+    if (hCost > 0) changeCash(-hCost);
+  }
+  if (!atSeaNow && S.city !== S.taxHome && !curCity.isResort) S.abroadStreak++;
+  else if (atSeaNow || S.city === S.taxHome) S.abroadStreak = 0;
+
+  if (S.resortBuffDays > 0 && (!curCity.isResort || atSeaNow)) {
+    S.resortBuffDays--;
+    if (S.resortBuffDays === 0) S.resortBuffLv = 1;
+  }
   if (S.rom.pid && !S.rom.married) S.rom.datingDays++;
   if (S.rom.proposeCooldown > 0) S.rom.proposeCooldown--;
 
-  if (S.city === "monaco" && S.day % 7 === 0) addNetStat(0.5);
+  if (!atSeaNow && S.city === "monaco" && S.day % 7 === 0) addNetStat(0.5);
   if (S.recentMttBuzz > 0) S.recentMttBuzz = Math.max(0, S.recentMttBuzz - .035);
 
   if (S.day % 7 === 0) {
@@ -1700,12 +1892,14 @@ function advanceOneDay() {
     });
     changeCash(-wkCost);
     const chaletHap = S.items.includes("r_chalet") ? 2 : 0;
-    S.hap = clamp(S.hap + lf.hap + chaletHap, 0, 100);
+    const seaHap = atSeaNow ? 2 : 0;
+    S.hap = clamp(S.hap + lf.hap + chaletHap + seaHap, 0, 100);
     if (S.debt > 0) S.debt = Math.round(S.debt * 1.006);
 
     let pass = 0;
     REAL_ESTATE.forEach(r => { if (r.wk) pass += (S.re[r.id] || 0) * r.wk; });
     BUSINESSES.forEach(b => { pass += (S.biz[b.id] || 0) * b.wk; });
+    OWN_ROOMS.forEach(rm => { if (S.ownRooms && S.ownRooms.includes(rm.id)) pass += rm.wk; });
     if (S.ytSubs >= 10000) pass += Math.min(350000, Math.round((S.ytSubs / 10000) * 18000));
     if (S.sponsor === "sp_pay") pass += 200000;
     if (S.sponsor === "sp_yt") addNetStat(0.5);
@@ -1717,7 +1911,6 @@ function advanceOneDay() {
       st.p = Math.max(1000, Math.round(st.p * (1 + d.drift + randn() * d.vol)));
     });
 
-    // ステイブル（軍団）の弟子プロ週次運用＆大型入賞ニュース
     HORSES.forEach(h => {
       if ((S.horses[h.id] || 0) > 0) {
         const { mult, lvl } = getStableMultiplier(h.id);
@@ -1744,10 +1937,10 @@ function advanceOneDay() {
       if (S.abroadStreak >= 14) {
         const drop = S.rom.pregDays > 0 ? 7 : 4;
         S.rom.aff = clamp(S.rom.aff - Math.round(drop / p.tol), 0, 100);
-      } else if (S.city === S.taxHome || curCity.isResort) {
-        S.rom.aff = clamp(S.rom.aff + (curCity.isResort ? 3 : 1), 0, 100);
+      } else if (atSeaNow || S.city === S.taxHome || curCity.isResort) {
+        S.rom.aff = clamp(S.rom.aff + (atSeaNow || curCity.isResort ? 3 : 1), 0, 100);
       }
-      if (S.rom.married && S.rom.familyPlan && S.rom.pregDays === 0 && S.rom.kids.length < 3 && S.city === S.taxHome && S.rom.aff >= 60) {
+      if (S.rom.married && S.rom.familyPlan && S.rom.pregDays === 0 && S.rom.kids.length < 3 && (S.city === S.taxHome || atSeaNow) && S.rom.aff >= 60) {
         if (Math.random() < .18) {
           S.rom.pregDays = 270;
           addLog(`🤰 ${p.nm}の妊娠が判明しました！出産予定まであと270日！`, "event");
@@ -1762,7 +1955,7 @@ function advanceOneDay() {
     S.rom.pregDays--;
     if (S.rom.pregDays === 0 && !S.rom.pendingBirth) {
       const hc = CITIES[S.taxHome];
-      const present = S.city === S.taxHome;
+      const present = S.city === S.taxHome || atSeaNow;
       const g = Math.random() < .5 ? "M" : "F";
       changeCash(-hc.birth);
       if (present) { S.rom.aff = clamp(S.rom.aff + 18, 0, 100); S.hap = clamp(S.hap + 20, 0, 100); }
@@ -1831,7 +2024,6 @@ function advanceOneDay() {
     if (S.age >= 60) addLog(`🎂 ${S.age}歳になりました（加齢により最大体力 ${maxHpOf(S.age)}）`, "info");
   }
 
-  // 月始めのランダムイベント抽選
   if (newMonth && !S.pendingEvent && !S.activeMtt && Math.random() < 0.72) {
     S.pendingEvent = rollMonthlyEvent();
   }
@@ -1861,9 +2053,10 @@ function runCashSession(tb, opts, hpDelta, silent) {
   const isVip = !!opts.vip;
   const isPriv = !!opts.priv;
   const isStream = !!opts.stream;
+  const isSea = !!opts.sea;
   const cas = opts.casino || null;
 
-  const useStake = S.staking && !isVip && !isStream;
+  const useStake = S.staking && !isVip && !isStream && !isSea;
   if (useStake) {
     if (st.eff < st.lvl - 5) return { ok:false, reason:`ステーキング契約は実効技術${st.lvl - 5}以上の卓のみ稼働できます` };
   } else if (S.bank < tb.bi) {
@@ -1903,7 +2096,7 @@ function runCashSession(tb, opts, hpDelta, silent) {
   } else {
     ys.liveCash += playerDelta;
     S.liveNetTotal = Math.round(safeNum(S.liveNetTotal, 0) + playerDelta);
-    recordPokerTrack(playerDelta, "live", S.city);
+    recordPokerTrack(playerDelta, "live", isSea ? "_sea" : S.city);
   }
 
   S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
@@ -1913,7 +2106,7 @@ function runCashSession(tb, opts, hpDelta, silent) {
   const skGain = +(S.skill - prevSk).toFixed(2);
 
   let extraNote = "";
-  if (cas && !isOnline && !isVip && !isStream) {
+  if (cas && !cas.isOwn && !isOnline && !isVip && !isStream && !isSea) {
     const prevRel = getCasinoRel(cas.id);
     const nextRel = clamp(prevRel + (cas.relGain || 8), 0, 100);
     S.casinoRel[cas.id] = nextRel;
@@ -1922,7 +2115,7 @@ function runCashSession(tb, opts, hpDelta, silent) {
       if (!silent) toast(`🔓 ${cas.nm}の交友値MAX！レーキ無料プライベート卓が開けます！`);
     }
   }
-  if (isVip) addNetStat(0.3);
+  if (isVip || isSea) addNetStat(0.3);
   if (isStream) {
     const ytMult = (S.playStyle === "stream" ? 1.25 : 1.0) * (S.sponsor === "sp_yt" ? 1.35 : 1.0);
     let ytAdd = Math.round((tb.ytG || 300) * (0.7 + Math.random() * 0.6) * ytMult);
@@ -1934,7 +2127,7 @@ function runCashSession(tb, opts, hpDelta, silent) {
   }
 
   if (!silent) {
-    const tag = isOnline ? "💻 オンライン" : isStream ? "📺 配信卓" : isVip ? "👑 VIP" : isPriv ? `🔓 プライベート(${cas ? cas.nm : ""})` : `💵 ライブ(${cas ? cas.nm : ""})`;
+    const tag = isSea ? "🛳️ 公海クルーズ" : isOnline ? "💻 オンライン" : isStream ? "📺 配信卓" : isVip ? "👑 VIP" : (cas && cas.isOwn) ? "🏛️ 自社旗艦卓" : isPriv ? `🔓 プライベート(${cas ? cas.nm : ""})` : `💵 ライブ(${cas ? cas.nm : ""})`;
     addLog(`${tag} ${tb.sh}(勝率${st.winProb.toFixed(1)}%): ${fmtY(playerDelta, true)}${stakeNote}${skGain > 0 ? ` / 技術+${skGain.toFixed(1)}` : ""}${extraNote}`, playerDelta >= 0 ? "win" : "loss");
     floatDelta(playerDelta); floatSkill(skGain); sfx(playerDelta >= 0 ? "win" : "loss");
   }
@@ -1949,15 +2142,25 @@ function runAction(act, id, silent = false) {
   if (S.activeMtt) return fail("大型トーナメント進行中です（上部バナーから再開）");
 
   const curCity = CITIES[S.city];
+  const sea = isAtSea();
   let delta = 0, skGain = 0, aborted = false;
   const hpDelta = getActHpDelta(act, id);
 
-  if (act === "cash" || act === "privCash") {
+  if (act === "seaCash") {
+    if (!sea) return fail("公海クルーズ航海中のみプレイできます");
+    const tb = SEA_TABLES[id];
+    if (!tb) return fail("船上テーブルが見つかりません");
+    const r = runCashSession(tb, { sea:true }, hpDelta, silent);
+    if (!r.ok) return fail(r.reason);
+    delta = r.delta; skGain = r.skGain;
+  }
+  else if (act === "cash" || act === "privCash") {
+    if (sea) return fail("航海中は船上公海ポーカー卓をご利用ください");
     if (curCity.noCasino) return fail(`${curCity.nm}ではライブカジノが禁止されています`);
     const cas = getSelectedCasino();
     if (!cas || !cas.tb.includes(id)) return fail("選択中のカジノにはそのレートの卓がありません");
-    const isPriv = act === "privCash";
-    if (isPriv && getCasinoRel(cas.id) < 100) return fail(`${cas.nm}の交友値が100に達していません`);
+    const isPriv = act === "privCash" || !!cas.isOwn;
+    if (act === "privCash" && !cas.isOwn && getCasinoRel(cas.id) < 100) return fail(`${cas.nm}の交友値が100に達していません`);
     const tb = TABLES[id];
     if (!tb) return fail("対象テーブルが見つかりません");
     const r = runCashSession(tb, { casino:cas, priv:isPriv }, hpDelta, silent);
@@ -1965,7 +2168,7 @@ function runAction(act, id, silent = false) {
     delta = r.delta; skGain = r.skGain;
   }
   else if (act === "online") {
-    if (curCity.isResort) return fail("リゾート地ではポーカー禁止です（バカンスを満喫してください）");
+    if (!sea && curCity.isResort) return fail("リゾート地ではポーカー禁止です（バカンスを満喫してください）");
     const tb = ONLINE_TABLES[id];
     if (!tb) return fail("オンライン卓が見つかりません");
     const r = runCashSession(tb, { online:true }, hpDelta, silent);
@@ -1973,7 +2176,7 @@ function runAction(act, id, silent = false) {
     delta = r.delta; skGain = r.skGain;
   }
   else if (act === "stream") {
-    if (curCity.noCasino) return fail(`${curCity.nm}ではライブ配信卓は開催されていません`);
+    if (sea || curCity.noCasino) return fail("現在の場所ではライブ配信卓は開催されていません");
     const stObj = STREAM_TABLES[id];
     if (!stObj) return fail("配信卓が見つかりません");
     if (!canJoinStream(stObj)) return fail(`出演条件未達（要：人脈${stObj.reqNet}+ または YT${stObj.reqYt.toLocaleString()}人+）`);
@@ -1982,7 +2185,7 @@ function runAction(act, id, silent = false) {
     delta = r.delta; skGain = r.skGain;
   }
   else if (act === "vip") {
-    if (curCity.noCasino) return fail(`${curCity.nm}ではVIP卓は開かれていません`);
+    if (sea || curCity.noCasino) return fail("現在の場所ではVIP卓は開かれていません");
     const vt = VIP_TABLES[id];
     if (!vt) return fail("VIP卓が見つかりません");
     if (!canJoinVip(vt)) return fail(`招待条件未達（要：人脈${vt.reqNet}+・高級品${vt.reqItems}点+）`);
@@ -1991,7 +2194,7 @@ function runAction(act, id, silent = false) {
     delta = r.delta; skGain = r.skGain;
   }
   else if (act === "dailyMtt") {
-    if (curCity.noCasino || !curCity.mttTier) return fail(`${curCity.nm}ではライブトーナメントは開催されていません`);
+    if (sea || curCity.noCasino || !curCity.mttTier) return fail("現在の場所ではライブトーナメントは開催されていません");
     const list = DAILY_MTTS[curCity.mttTier];
     const m = list.find(x => x.id === id);
     if (!m) return fail("対象トーナメントが見つかりません");
@@ -2048,18 +2251,23 @@ function runAction(act, id, silent = false) {
     }
   }
   else if (act === "resortRest") {
-    if (!curCity.isResort) return fail("リゾート地でのみ実行できます");
-    const cost = 35000;
-    if (S.bank < cost) return fail("バカンス費用（¥3.5万）が不足しています");
+    if (sea || !curCity.isResort) return fail("リゾート地でのみ実行できます");
+    const isIsl = !!curCity.isIsland;
+    const cost = isIsl ? 0 : 35000;
+    if (cost && S.bank < cost) return fail("バカンス費用（¥3.5万）が不足しています");
     changeCash(-cost); delta = -cost;
     S.hp = maxHpOf(S.age);
-    S.hap = clamp(S.hap + 14, 0, 100);
-    if (getPartner()) S.rom.aff = clamp(S.rom.aff + 10, 0, 100);
-    const addDays = (S.city === "stmoritz" ? 18 : 14) + (S.items.includes("r_aloha") ? 4 : 0);
-    S.resortBuffDays = clamp(S.resortBuffDays + addDays, 0, 35);
+    S.hap = clamp(S.hap + (isIsl ? 22 : 14), 0, 100);
+    if (getPartner()) S.rom.aff = clamp(S.rom.aff + (isIsl ? 16 : 10), 0, 100);
+    const addDays = (isIsl ? 22 : S.city === "stmoritz" ? 18 : 14) + (S.items.includes("r_aloha") ? 4 : 0);
+    const capDays = isIsl ? 45 : 35;
+    S.resortBuffDays = clamp(S.resortBuffDays + addDays, 0, capDays);
+    if (isIsl) S.resortBuffLv = 2;
+    else if (S.resortBuffLv < 2) S.resortBuffLv = 1;
     if (!silent) {
-      addLog(`${curCity.fl} ${curCity.nm}を満喫！体力全快・幸福+14・リゾートバフ ${S.resortBuffDays}日分獲得！`, "win");
-      floatDelta(delta); sfx("fanfare");
+      addLog(`${curCity.fl} ${curCity.nm}を満喫！体力全快・${isIsl ? "最強バフ(技術+3.0) " : "リゾートバフ "}${S.resortBuffDays}日分獲得！`, "win");
+      if (delta) floatDelta(delta);
+      sfx("fanfare");
     }
   }
   else if (act === "study") {
@@ -2083,7 +2291,7 @@ function runAction(act, id, silent = false) {
     }
   }
   else if (act === "work") {
-    if (curCity.isResort) return fail("リゾート地では就労できません");
+    if (sea || curCity.isResort) return fail("リゾート・航海中は就労できません");
     const base = curCity.work;
     if (id === "local") {
       changeCash(base); S.baitoSum += base; yStat().baito += base; delta = base;
@@ -2132,16 +2340,18 @@ function runAction(act, id, silent = false) {
     }
   }
   else if (act === "rest") {
-    const cost = id === "spa" ? 25000 : 0;
+    const cost = (id === "spa" && !sea && !curCity.isIsland) ? 25000 : 0;
     if (cost && S.bank < cost) return fail("スパ休養の資金（¥2.5万）が不足しています");
     changeCash(-cost); delta = -cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     S.hap = clamp(S.hap + (id === "spa" ? 6 : 2), 0, 100);
-    if (curCity.isResort) {
+    if (!sea && curCity.isResort) {
       const addB = id === "spa" ? 7 : 4;
-      S.resortBuffDays = clamp(S.resortBuffDays + addB, 0, 35);
+      const capD = curCity.isIsland ? 45 : 35;
+      S.resortBuffDays = clamp(S.resortBuffDays + addB, 0, capD);
+      if (curCity.isIsland) S.resortBuffLv = 2;
     }
-    if (!silent) { addLog(`🛌 ${id === "spa" ? "高級スパ休養" : "休養"}: 体力+${hpDelta}${curCity.isResort ? `・リゾートバフ計${S.resortBuffDays}日` : ""}`, "info"); if (delta) floatDelta(delta); }
+    if (!silent) { addLog(`🛌 ${sea ? "船上ラウンジ休養" : id === "spa" ? "高級スパ休養" : "休養"}: 体力+${hpDelta}${!sea && curCity.isResort ? `・バフ計${S.resortBuffDays}日` : ""}`, "info"); if (delta) floatDelta(delta); }
   }
   else if (act === "net") {
     const cost = 30000;
@@ -2169,18 +2379,20 @@ function runAction(act, id, silent = false) {
   else if (act === "date") {
     const p = getPartner(); if (!p) return fail("交際中のパートナーがいません");
     const isLux = id === "lux";
-    const cost = isLux ? p.luxCost : p.dateCost;
-    if (S.bank < cost) return fail(`デート代（${fmtS(cost)}）が不足しています`);
+    const cost = sea ? 0 : (isLux ? p.luxCost : p.dateCost);
+    if (cost && S.bank < cost) return fail(`デート代（${fmtS(cost)}）が不足しています`);
     changeCash(-cost); delta = -cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     const pearlB = S.items.includes("r_pearl") ? 4 : 0;
-    const affUp = (isLux ? 14 : 8) + pearlB, hapUp = isLux ? 10 : 6;
+    const affUp = (isLux ? 14 : 8) + pearlB + (sea ? 4 : 0), hapUp = isLux ? 10 : 6;
     S.rom.aff = clamp(S.rom.aff + affUp, 0, 100);
     S.hap = clamp(S.hap + hapUp, 0, 100);
-    if (!silent) { addLog(`💕 ${p.nm}と${isLux ? "豪華" : ""}デート！愛情+${affUp}・幸福+${hapUp}`, "win"); floatDelta(delta); sfx("win"); }
+    if (!silent) { addLog(`💕 ${p.nm}と${sea ? "船上ディナー" : isLux ? "豪華" : ""}デート！愛情+${affUp}・幸福+${hapUp}`, "win"); if (delta) floatDelta(delta); sfx("win"); }
   }
   else if (act === "fly") {
+    if (sea) return fail("クルーズ航海中です（寄港を待つか緊急寄港してください）");
     if (!CITIES[id]) return fail("渡航先が見つかりません");
+    if (id === "island" && !S.ownIsland) return fail("プライベートアイランドを所有していません");
     const cost = getFlightCost(S.city, id);
     if (S.bank < cost) return fail(`航空券代（${fmtS(cost)}）が不足しています`);
     changeCash(-cost); delta = -cost;
@@ -2188,7 +2400,7 @@ function runAction(act, id, silent = false) {
     if (!S.visitedCities.includes(id)) S.visitedCities.push(id);
     if (CITIES[id].noCasino && cashMode !== "online") cashMode = "online";
     if (!CITIES[id].noCasino && cashMode === "online" && !CITIES[id].isResort) cashMode = "live";
-    if (!silent) { addLog(`✈️ ${CITIES[id].fl}${CITIES[id].nm}へ移動しました（-${fmtS(cost)}）`, "event"); floatDelta(delta); }
+    if (!silent) { addLog(`✈️ ${CITIES[id].fl}${CITIES[id].nm}へ移動しました（${cost ? "-" + fmtS(cost) : "自家用ジェット無料"}）`, "event"); if (delta) floatDelta(delta); }
   }
   else {
     return fail("不明な行動です");
@@ -2221,7 +2433,7 @@ function execActionOrPlan(act, id, label) {
     renderPlanner();
     return;
   }
-  const isMulti = (act === "cash" || act === "privCash" || act === "online" || act === "stream" || act === "vip");
+  const isMulti = (act === "cash" || act === "privCash" || act === "online" || act === "stream" || act === "vip" || act === "seaCash");
   const times = (isMulti && pMode === "daily") ? gDays : 1;
   let tot = 0, totSk = 0, ran = 0, stopReason = "";
   for (let i = 0; i < times; i++) {
@@ -2247,9 +2459,7 @@ function execActionOrPlan(act, id, label) {
   }
 }
 
-// === [PART 1 END / 後半はここから続けて貼り付け] ===
-
-// === MODULE: TOURNAMENT ===
+// === MODULE: TOURNAMENT & OWNER EVENTS ===
 function findTourEvent(evId) {
   for (const t of WORLD_TOURS) {
     const ev = t.events.find(e => e.id === evId);
@@ -2283,7 +2493,7 @@ function recordMttResult(evNm, place, field, grossPrize, mySharePct, buyInPaid, 
   ys.poker += myPrize;
   ys.mtt += myPrize;
   ys.mttGross += myPrize;
-  recordPokerTrack(myPrize - safeNum(buyInPaid, 0), "mtt", S.city);
+  recordPokerTrack(myPrize - safeNum(buyInPaid, 0), "mtt", isAtSea() ? "_sea" : S.city);
   if (ptsEarned > 0) { S.careerPts += ptsEarned; S.yearPts += ptsEarned; }
   if (place === 1) {
     if (isBracelet) S.bracelets++;
@@ -2295,6 +2505,195 @@ function recordMttResult(evNm, place, field, grossPrize, mySharePct, buyInPaid, 
   S.mttHist.unshift({ d:`${S.year}/${S.month}/${S.dayNum}`, nm:evNm, pl:place, fld:field, pr:myPrize });
   if (S.mttHist.length > 25) S.mttHist.length = 25;
   return { myPrize };
+}
+
+// 自分の冠トーナメント主催（50人名簿から選抜してガチ開催→結果がランキングへ直結）
+function runHostedMtt(hmId) {
+  const hm = HOSTED_MTTS.find(x => x.id === hmId);
+  if (!hm) return;
+  if (S.activeMtt) { toast("大型トーナメント進行中です"); return; }
+  if (S.bank < hm.cost) { toast(`開催資金（${fmtS(hm.cost)}）が不足しています`); return; }
+
+  const sea = isAtSea();
+  const locNm = sea ? "🛳️洋上クルーズ" : `${CITIES[S.city].fl}${CITIES[S.city].nm}`;
+  const fullNm = `${S.name}杯 ${hm.nm}`;
+
+  changeCash(-hm.cost);
+  const ys = yStat();
+  ys.poker -= hm.cost;
+  ys.mtt -= hm.cost;
+  S.hp = clamp(S.hp - 16, 0, maxHpOf(S.age));
+
+  // 50人名簿から強豪優先で招待選手を選抜
+  const sortedNpcs = [...S.npcPros].sort((a, b) => (b.tier * 100 + Math.random() * 90) - (a.tier * 100 + Math.random() * 90));
+  const invited = sortedNpcs.slice(0, hm.field - 1);
+
+  const meEff = getEffSkill().val + (S.playStyle === "mtt" ? 4 : 0);
+  const entrants = [
+    { isMe:true, id:"_me", nm:S.name, fl:"🇯🇵", score: meEff + randn() * 14 },
+    ...invited.map(n => ({ isMe:false, npc:n, id:n.id, nm:n.nm, fl:n.fl, score: (n.tier === 3 ? 88 : n.tier === 2 ? 78 : 68) + randn() * 14 }))
+  ].sort((a, b) => b.score - a.score);
+
+  const itm = Math.max(4, Math.round(hm.field * 0.25));
+  let sumW = 0;
+  for (let k = 1; k <= itm; k++) sumW += Math.pow(k, -0.85);
+
+  const payouts = [];
+  let myPlace = hm.field, myPrize = 0;
+  entrants.forEach((en, idx) => {
+    const pl = idx + 1;
+    const pr = pl <= itm ? Math.round(hm.pool * (Math.pow(pl, -0.85) / sumW)) : 0;
+    if (en.isMe) {
+      myPlace = pl; myPrize = pr;
+    } else if (pr > 0 && en.npc) {
+      en.npc.yrMtt += pr;
+      en.npc.allMtt += pr;
+    }
+    if (pl <= 6 || en.isMe) payouts.push({ pl, nm:en.nm, fl:en.fl, pr, isMe:en.isMe });
+  });
+
+  const pts = myPlace <= itm ? Math.max(40, Math.round(hm.pts * Math.pow(myPlace, -0.55))) : 0;
+  if (myPrize > 0) {
+    S.bank += myPrize;
+    S.evBank += myPrize;
+    S.mttGross += myPrize;
+    if (myPrize > S.mttBest) S.mttBest = myPrize;
+    ys.poker += myPrize;
+    ys.mtt += myPrize;
+    ys.mttGross += myPrize;
+  }
+  recordPokerTrack(myPrize - hm.cost, "mtt", sea ? "_sea" : S.city);
+  if (pts > 0) { S.careerPts += pts; S.yearPts += pts; }
+  if (myPlace === 1) S.titles.unshift(`${S.year}年 ${fullNm}`);
+
+  const ytAdd = Math.round(hm.yt * (S.playStyle === "stream" ? 1.25 : 1.0) * (S.sponsor === "sp_yt" ? 1.35 : 1.0));
+  S.ytSubs += ytAdd;
+  addNetStat(hm.net);
+  S.hap = clamp(S.hap + 10, 0, 100);
+  S.hostedCount++;
+  const champ = entrants[0];
+  S.hostedHist.unshift({ d:`${S.year}/${S.month}/${S.dayNum}`, loc:locNm, nm:hm.nm, champ:`${champ.fl}${champ.nm}`, myPl:myPlace, myPr:myPrize });
+  if (S.hostedHist.length > 15) S.hostedHist.length = 15;
+  S.mttHist.unshift({ d:`${S.year}/${S.month}/${S.dayNum}`, nm:`👑${hm.nm}`, pl:myPlace, fld:hm.field, pr:myPrize });
+  if (S.mttHist.length > 25) S.mttHist.length = 25;
+
+  addLog(`👑 ${fullNm}(${locNm})主催！優勝:${champ.fl}${champ.nm} / 自分:${myPlace}位(${fmtS(myPrize)})・YT+${ytAdd.toLocaleString()}`, myPlace === 1 ? "win" : "event");
+  sfx("fanfare");
+
+  document.getElementById("host-box").innerHTML = `
+    <div class="m-hdr"><h3>👑 ${escHtml(fullNm)} 結果</h3></div>
+    <div class="m-body">
+      <div style="font-size:.74rem;color:var(--sub);margin-bottom:8px;">会場：${locNm} / 参加${hm.field}名 / 賞金総額 ${fmtS(hm.pool)}</div>
+      <div class="card" style="background:var(--bg2);border-color:var(--gd);margin-bottom:8px;text-align:center;">
+        <div style="font-size:.72rem;color:var(--sub);">大会優勝者</div>
+        <div style="font-size:1.05rem;font-weight:900;color:#fcd34d;">🥇 ${champ.fl} ${escHtml(champ.nm)}</div>
+        <div style="font-size:.76rem;margin-top:4px;">あなた：<strong>${myPlace}位 / ${hm.field}人</strong>（賞金 ${fmtY(myPrize)}）</div>
+        <div style="font-size:.68rem;color:#6ee7b7;margin-top:2px;">主催ボーナス：YT +${ytAdd.toLocaleString()}人 / 人脈+${hm.net} / 幸福+10</div>
+      </div>
+      <div style="font-size:.72rem;font-weight:700;margin-bottom:4px;">🏆 上位入賞者（50人ランキング反映済）</div>
+      <div class="list" style="gap:4px;">
+        ${payouts.map(p => `<div class="rk-row ${p.isMe ? "me" : ""}">
+          <div class="rk-num">#${p.pl}</div>
+          <div>${p.fl} <strong>${escHtml(p.nm)}</strong>${p.isMe ? ' <span class="badge b-gd">YOU</span>' : ""}</div>
+          <div style="font-weight:800;color:#fcd34d;">${fmtS(p.pr)}</div>
+        </div>`).join("")}
+      </div>
+    </div>
+    <div class="m-ftr"><button type="button" class="btn-main tac" data-act="closeHost">閉じる</button></div>`;
+  document.getElementById("host-modal").classList.add("open");
+
+  advanceOneDay();
+  handleExhaustion(false);
+  saveKey(AUTOSAVE_KEY);
+  renderAll();
+}
+
+// 億単位ヘッズアップ指名モーダル＆決着
+function openHuModal() {
+  const stake = HU_STAKES.find(x => x.id === huStakeId) || HU_STAKES[0];
+  const npc = S.npcPros.find(x => x.id === huTargetId) || S.npcPros[0];
+  if (!npc) return;
+  huTargetId = npc.id;
+  const npcLvl = npc.tier === 3 ? 90 : npc.tier === 2 ? 80 : 68;
+  const baseWin = clamp(0.50 + (getEffSkill().val - npcLvl) * 0.0045, 0.34, 0.66);
+  const defeated = S.huWins.includes(npc.id);
+
+  document.getElementById("hu-box").innerHTML = `
+    <div class="m-hdr"><h3>⚔️ 億単位ヘッズアップ・チャレンジ</h3></div>
+    <div class="m-body">
+      <div style="font-size:.73rem;color:var(--sub);margin-bottom:8px;">
+        50人ランキングのトッププロを指名し、巨額バイインのタイマン勝負を挑みます（収支は自分・相手双方のライブ収支ランクへ直結）。
+      </div>
+      <label style="font-size:.72rem;color:var(--sub);">対戦相手を指名（現在撃破：<strong>${S.huWins.length}人</strong>）</label>
+      <select id="sel-hu-npc" class="in-sel" style="margin:4px 0 8px;">
+        ${S.npcPros.map(n => `<option value="${n.id}" ${n.id===npc.id?"selected":""}>${n.fl} ${escHtml(n.nm)} [Tier${n.tier}]${S.huWins.includes(n.id)?" ✅撃破済":""}</option>`).join("")}
+      </select>
+      <div style="font-size:.72rem;color:var(--sub);margin-bottom:4px;">賭け金（バイイン）を選択</div>
+      <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
+        ${HU_STAKES.map(st => `<button type="button" class="chip ${st.id===stake.id?"c-gd":"c-dk"} tac" data-act="setHuStake" data-val="${st.id}">${st.lb}</button>`).join("")}
+      </div>
+      <div class="card" style="background:var(--bg2);font-size:.74rem;margin-bottom:8px;">
+        相手：<strong>${npc.fl} ${escHtml(npc.nm)}</strong>（推定実力 ${npcLvl}） ${defeated ? '<span class="badge b-em">撃破済</span>' : ""}<br>
+        基本勝率目安：<strong>${(baseWin * 100).toFixed(1)}%</strong>（戦術相性で±4%変動 / HP-18）
+      </div>
+      <div class="list">
+        <button type="button" class="act-card gold tac" data-act="playHighHu" data-val="aggro" ${S.bank < stake.amt ? "disabled" : ""}><div><div class="act-t">🔥 超アグレッシブ圧迫</div><div class="act-d">プレッシャー全開で相手を降ろす</div></div><div class="act-c">${stake.lb}</div></button>
+        <button type="button" class="act-card tac" data-act="playHighHu" data-val="trap" ${S.bank < stake.amt ? "disabled" : ""}><div><div class="act-t">🕸️ ディープトラップ</div><div class="act-d">相手のブラフを誘い込んで仕留める</div></div><div class="act-c">${stake.lb}</div></button>
+        <button type="button" class="act-card tac" data-act="playHighHu" data-val="gto" ${S.bank < stake.amt ? "disabled" : ""}><div><div class="act-t">⚖️ GTO完全均衡</div><div class="act-d">隙を見せない正攻法のハイローラー対決</div></div><div class="act-c">${stake.lb}</div></button>
+      </div>
+    </div>
+    <div class="m-ftr"><button type="button" class="chip c-dk tac" style="width:100%;" data-act="closeHu">閉じる</button></div>`;
+  const sel = document.getElementById("sel-hu-npc");
+  if (sel) sel.onchange = () => { huTargetId = sel.value; openHuModal(); };
+  document.getElementById("hu-modal").classList.add("open");
+}
+
+function runHighHu(tactic) {
+  const stake = HU_STAKES.find(x => x.id === huStakeId) || HU_STAKES[0];
+  const npc = S.npcPros.find(x => x.id === huTargetId) || S.npcPros[0];
+  if (!npc) return;
+  if (S.bank < stake.amt) { toast(`バイイン資金（${stake.lb}）が不足しています`); return; }
+
+  const npcLvl = npc.tier === 3 ? 90 : npc.tier === 2 ? 80 : 68;
+  const rv = RIVALS.find(r => r.id === npc.id);
+  const weak = rv ? rv.weak : ["aggro","trap","gto"][(npc.rankSeed || 0) % 3];
+  const tacMod = weak === tactic ? 0.04 : -0.02;
+  const winProb = clamp(0.50 + (getEffSkill().val - npcLvl) * 0.0045 + tacMod, 0.30, 0.70);
+  const win = Math.random() < winProb;
+  const delta = win ? stake.amt : -stake.amt;
+
+  S.bank = Math.round(S.bank + delta);
+  S.evBank = Math.round(S.evBank + stake.amt * (2 * winProb - 1));
+  const ys = yStat();
+  ys.poker += delta;
+  ys.liveCash += delta;
+  S.liveNetTotal = Math.round(safeNum(S.liveNetTotal, 0) + delta);
+  recordPokerTrack(delta, "live", isAtSea() ? "_sea" : S.city);
+
+  npc.yrLive -= delta;
+  npc.allLive -= delta;
+  S.hp = clamp(S.hp - 18, 0, maxHpOf(S.age));
+  S.huRecord.net += delta;
+  if (win) {
+    S.huRecord.w++;
+    if (!S.huWins.includes(npc.id)) S.huWins.push(npc.id);
+    addNetStat(2.5);
+    S.ytSubs += Math.round(600 * (S.playStyle === "stream" ? 1.25 : 1.0));
+  } else {
+    S.huRecord.l++;
+  }
+
+  addLog(`⚔️ 億単位HU vs ${npc.fl}${npc.nm} (${stake.lb}): ${win ? "勝利!!" : "敗北…"} ${fmtS(delta, true)}`, win ? "win" : "loss");
+  floatDelta(delta);
+  sfx(win ? "fanfare" : "loss");
+
+  document.getElementById("hu-modal").classList.remove("open");
+  advanceOneDay();
+  handleExhaustion(false);
+  saveKey(AUTOSAVE_KEY);
+  renderAll();
+  if (S.rom.pendingBirth) openBirthModal();
+  else if (S.pendingEvent) openEventModal();
 }
 
 function openTourEntryModal(evId) {
@@ -2610,6 +3009,7 @@ function resolveHu(tactic) {
   renderMttPlayModal();
 }
 
+// === [PART 2 END / 次は Part 3（完結）を続けて貼り付け] ===
 // === MODULE: UI ===
 function openEventModal() {
   const ev = S && S.pendingEvent;
@@ -2634,8 +3034,9 @@ function renderTitleSaves() {
   document.getElementById("title-saves").innerHTML = keys.map(o => {
     const d = loadKey(o.k);
     if (!d) return `<div class="card" style="background:var(--bg2);font-size:.74rem;color:var(--dim);">${o.lb}：空き</div>`;
+    const loc = (d.cruise && d.cruise.atSea) ? "🛳️公海航海中" : `${CITIES[d.city].fl}${CITIES[d.city].nm}`;
     return `<div class="card" style="background:var(--bg2);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-      <div style="font-size:.74rem;min-width:0;flex:1 1 160px;"><strong>${o.lb}</strong>：${escHtml(d.name)} (${d.age}歳)<br><span style="color:var(--sub);">${d.year}/${d.month}/${d.dayNum} / ${CITIES[d.city].fl}${CITIES[d.city].nm} / ${fmtS(d.bank)}</span></div>
+      <div style="font-size:.74rem;min-width:0;flex:1 1 160px;"><strong>${o.lb}</strong>：${escHtml(d.name)} (${d.age}歳)<br><span style="color:var(--sub);">${d.year}/${d.month}/${d.dayNum} / ${loc} / ${fmtS(d.bank)}</span></div>
       <div style="display:flex;gap:4px;flex-shrink:0;">
         <button type="button" class="chip c-em tac" style="padding:6px 10px;min-width:auto;" data-act="loadKey" data-val="${o.k}">再開</button>
         <button type="button" class="chip c-rd tac" style="padding:6px 8px;min-width:auto;" data-act="delKey" data-val="${o.k}">削除</button>
@@ -2646,9 +3047,10 @@ function renderTitleSaves() {
 
 function renderHeader() {
   const c = CITIES[S.city], tc = CITIES[S.taxHome], mhp = maxHpOf(S.age);
+  const sea = isAtSea();
   document.getElementById("h-date").textContent = `${S.year}/${S.month}/${S.dayNum}`;
   document.getElementById("h-age").textContent = `${S.age}歳`;
-  document.getElementById("h-city").textContent = `${c.fl} ${c.nm}`;
+  document.getElementById("h-city").textContent = sea ? "🛳️ 公海航海中" : `${c.fl} ${c.nm}`;
   document.getElementById("h-tax").textContent = `税:${tc.fl}`;
   document.getElementById("h-bank").textContent = fmtY(S.bank);
   document.getElementById("h-nw").textContent = `総資産 ${fmtS(getNetWorth())}${S.debt > 0 ? ` (負債${fmtS(S.debt)})` : ""}`;
@@ -2662,13 +3064,21 @@ function renderHeader() {
   document.getElementById("h-net").textContent = Math.round(S.net);
   document.getElementById("h-rk").textContent = getRankText();
 
+  const bsea = document.getElementById("b-sea");
+  if (sea && S.cruise.dest && CITIES[S.cruise.dest]) {
+    const dc = CITIES[S.cruise.dest];
+    bsea.classList.remove("hidden");
+    bsea.innerHTML = `<span>🛳️ ${dc.fl}${dc.nm}へ航海中（到着まで<strong>${S.cruise.daysLeft}日</strong>）</span><span>船内ポーカー＆冠トナメ可</span>`;
+  } else bsea.classList.add("hidden");
+
   const br = document.getElementById("b-res");
-  if (c.isResort) {
+  if (!sea && c.isResort) {
     br.classList.remove("hidden");
-    br.innerHTML = `<span>${c.fl} リゾート滞在（ポーカー禁止）</span><span>バフ蓄積：<strong>${S.resortBuffDays}日分</strong></span>`;
+    br.innerHTML = `<span>${c.fl} ${c.isIsland ? "所有無人島（宿泊¥0）" : "リゾート滞在（ポーカー禁止）"}</span><span>バフ蓄積：<strong>${S.resortBuffDays}日分</strong></span>`;
   } else if (S.resortBuffDays > 0) {
+    const isLv2 = S.resortBuffLv >= 2;
     br.classList.remove("hidden");
-    br.innerHTML = `<span>🌴 リゾートバフ発動中（残<strong>${S.resortBuffDays}日</strong>）</span><span>実効技術+2.0・HP消費軽減</span>`;
+    br.innerHTML = `<span>${isLv2 ? "👑 無人島最強バフ" : "🌴 リゾートバフ"}発動中（残<strong>${S.resortBuffDays}日</strong>）</span><span>実効技術+${isLv2 ? "3.0" : "2.0"}・HP軽減</span>`;
   } else br.classList.add("hidden");
 
   const bev = document.getElementById("b-ev");
@@ -2680,7 +3090,7 @@ function renderHeader() {
   const bp = document.getElementById("b-preg");
   if (S.rom.pregDays > 0) {
     bp.classList.remove("hidden");
-    bp.innerHTML = `<span>🤰 出産予定まであと <strong>${S.rom.pregDays}日</strong></span><span>${S.city === S.taxHome ? "✅ 居住国滞在" : "⚠️ 遠征中"}</span>`;
+    bp.innerHTML = `<span>🤰 出産予定まであと <strong>${S.rom.pregDays}日</strong></span><span>${(S.city === S.taxHome || sea) ? "✅ 立会い可能" : "⚠️ 遠征中"}</span>`;
   } else bp.classList.add("hidden");
 
   const bm = document.getElementById("b-mtt");
@@ -2738,10 +3148,11 @@ function renderQuickRest() {
   if (!bHotel || !bSpa) return;
   const lowHp = S.hp <= 35;
   const isWk = pMode === "weekly";
+  const freeSpa = isAtSea() || CITIES[S.city].isIsland;
   const hRec = getActHpDelta("rest", "hotel");
   const sRec = getActHpDelta("rest", "spa");
   bHotel.textContent = isWk ? `＋🛏️ 休養 (+${hRec})` : `${lowHp ? "⚠️ " : ""}🛏️ 休養 (+${hRec})`;
-  bSpa.textContent = isWk ? `＋♨️ 豪華休養 (+${sRec})` : `${lowHp ? "⚠️ " : ""}♨️ 豪華休養 (+${sRec}/¥2.5万)`;
+  bSpa.textContent = isWk ? `＋♨️ 豪華休養 (+${sRec})` : `${lowHp ? "⚠️ " : ""}♨️ 豪華休養 (+${sRec}${freeSpa ? "/無料" : "/¥2.5万"})`;
   bHotel.classList.toggle("urgent", lowHp);
   bSpa.classList.toggle("urgent", lowHp);
 }
@@ -2807,21 +3218,78 @@ function renderPlanner() {
 function renderGrind() {
   const el = document.getElementById("grind-body");
   const c = CITIES[S.city];
+  const sea = isAtSea();
   if (gSub === "cash") {
-    if (c.isResort) {
-      el.innerHTML = `<div class="card" style="border-color:var(--sk);background:rgba(56,189,248,.1);">
-        <div style="font-weight:800;font-size:.86rem;color:#7dd3fc;">${c.fl} ${c.nm}はポーカー禁止のリゾート地です</div>
-        <div style="font-size:.73rem;color:var(--sub);margin-top:4px;">オンライン・ライブともにポーカーは打てません。バカンスを満喫して帰国後のバフ（実効技術+2.0・HP消費軽減）を貯めたり、資産＞高級品タブで現地限定アイテムを購入できます。</div>
+    if (sea) {
+      const effInfo = getEffSkill();
+      const destC = CITIES[S.cruise.dest] || c;
+      let html = `<div class="card" style="border-color:var(--sk);background:linear-gradient(135deg,rgba(14,165,233,.15),var(--card));">
+        <div style="font-weight:800;font-size:.86rem;color:#bae6fd;">🛳️ 公海クルーズ・船上カジノデッキ</div>
+        <div style="font-size:.71rem;color:var(--sub);margin-top:3px;">${destC.fl}${destC.nm}へ向け航海中（残り <strong>${S.cruise.daysLeft}日</strong>）。公海上のため<strong>全卓レーキ0%</strong>！実効技術 <strong style="color:#7dd3fc;">${effInfo.val.toFixed(1)}</strong></div>
       </div>
-      <button type="button" class="act-card res tac" data-act="doAct" data-a="resortRest" data-id="vac" data-lb="バカンス満喫">
-        <div><div class="act-t">${c.fl} リゾートバカンスを満喫する <span class="hp-tag plus">HP全快</span></div>
-        <div class="act-d">幸福+14${getPartner() ? "・愛情+10" : ""} / 帰国後バフ +${(S.city === "stmoritz" ? 18 : 14) + (S.items.includes("r_aloha") ? 4 : 0)}日（最大35日）</div></div>
-        <div class="act-c" style="color:#7dd3fc;">¥3.5万</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="d-tab ${cashMode!=="online"?"active":""}" data-act="cashMode" data-val="live">🛳️ 船上公海卓</button>
+          <button type="button" class="d-tab ${cashMode==="online"?"active":""}" data-act="cashMode" data-val="online">💻 衛星オンライン</button>
+        </div>
+        ${pMode === "daily" ? `<div style="display:flex;gap:4px;">${[1,3,5].map(d => `<button type="button" class="d-tab ${gDays===d?"active":""}" data-act="grindDays" data-val="${d}">${d}日</button>`).join("")}</div>` : ""}
+      </div>`;
+
+      if (cashMode === "online") {
+        ONLINE_IDS.forEach(oid => {
+          const tb = ONLINE_TABLES[oid];
+          const st = evalTableStats(tb, { online:true });
+          const ok = S.staking ? st.eff >= st.lvl - 5 : S.bank >= tb.bi;
+          const wrCol = st.winProb >= 55 ? "#6ee7b7" : st.winProb >= 50 ? "#7dd3fc" : "#fca5a5";
+          html += `<button type="button" class="act-card cas tac" data-act="doAct" data-a="online" data-id="${oid}" data-lb="💻${tb.sh}">
+            <div><div class="act-t">💻 ${tb.sh} <span class="badge b-pu">推奨${st.lvl}</span>${hpTagHtml("online", oid)}</div>
+            <div class="wr-row"><span class="badge ${st.tierCls}">${st.tier}</span><span style="color:${wrCol};font-weight:700;">勝率 ${st.winProb.toFixed(1)}%</span><span style="color:var(--sub);">EV ${fmtS(st.ev, true)}/日</span></div></div>
+            <div class="act-c" style="color:${ok?"#6ee7b7":"#fca5a5"};">${ok ? "着席 ▶" : "不足"}</div>
+          </button>`;
+        });
+      } else {
+        SEA_IDS.forEach(sid => {
+          const tb = SEA_TABLES[sid];
+          const st = evalTableStats(tb, { sea:true });
+          const ok = S.bank >= tb.bi;
+          const wrCol = st.winProb >= 55 ? "#6ee7b7" : st.winProb >= 50 ? "#7dd3fc" : "#fca5a5";
+          html += `<button type="button" class="act-card res tac" data-act="doAct" data-a="seaCash" data-id="${sid}" data-lb="${tb.sh}">
+            <div>
+              <div class="act-t">🛳️ ${tb.sh} <span class="badge b-em">レーキ0%</span> <span class="badge">推奨${st.lvl}</span>${hpTagHtml("seaCash", sid)}</div>
+              <div class="wr-row">
+                <span class="badge ${st.tierCls}">${st.tier}</span>
+                <span style="color:${wrCol};font-weight:700;">勝率 ${st.winProb.toFixed(1)}%</span>
+                <span style="color:var(--sub);">EV ${fmtS(st.ev, true)}/日 (+${st.evBb}BB)</span>
+              </div>
+              <div class="act-d">100BB: ${fmtUsd(tb.biUsd)} (${fmtY(tb.bi)}) / ライブ収支ランク対象・人脈微増</div>
+            </div>
+            <div class="act-c" style="color:${ok?"#7dd3fc":"#fca5a5"};">${ok ? "着席 ▶" : "資金不足"}</div>
+          </button>`;
+        });
+      }
+      html += `<button type="button" class="act-card gold tac" data-act="openHu">
+        <div><div class="act-t">⚔️ 船上・億単位ヘッズアップ指名</div><div class="act-d">世界トッププロを船室へ招いて ¥5,000万〜¥5億 のタイマン勝負</div></div>
+        <div class="act-c" style="color:#fcd34d;">指名 ▶</div>
+      </button>`;
+      el.innerHTML = html;
+      return;
+    }
+
+    if (c.isResort) {
+      const isIsl = !!c.isIsland;
+      el.innerHTML = `<div class="card" style="border-color:${isIsl?"var(--gd)":"var(--sk)"};background:${isIsl?"rgba(245,158,11,.1)":"rgba(56,189,248,.1)"};">
+        <div style="font-weight:800;font-size:.86rem;color:${isIsl?"#fcd34d":"#7dd3fc"};">${c.fl} ${c.nm}は${isIsl ? "自分専用のプライベート無人島" : "ポーカー禁止のリゾート地"}です</div>
+        <div style="font-size:.73rem;color:var(--sub);margin-top:4px;">${isIsl ? "宿泊費・バカンス費すべて¥0！最強バフ（実効技術+3.0・最大45日）を獲得できます。" : "オンライン・ライブともにポーカーは打てません。バカンスを満喫して帰国後のバフ（実効技術+2.0・HP消費軽減）を貯めたり、現地限定アイテムを購入できます。"}</div>
+      </div>
+      <button type="button" class="act-card ${isIsl?"gold":"res"} tac" data-act="doAct" data-a="resortRest" data-id="vac" data-lb="${isIsl?"無人島満喫":"バカンス満喫"}">
+        <div><div class="act-t">${c.fl} ${isIsl ? "プライベート無人島を満喫する" : "リゾートバカンスを満喫する"} <span class="hp-tag plus">HP全快</span></div>
+        <div class="act-d">幸福+${isIsl?22:14}${getPartner() ? `・愛情+${isIsl?16:10}` : ""} / ${isIsl ? "最強バフ(技術+3.0) +22日（最大45日）" : `帰国後バフ +${(S.city === "stmoritz" ? 18 : 14) + (S.items.includes("r_aloha") ? 4 : 0)}日（最大35日）`}</div></div>
+        <div class="act-c" style="color:${isIsl?"#fcd34d":"#7dd3fc"};">${isIsl ? "無料" : "¥3.5万"}</div>
       </button>
-      <button type="button" class="act-card gold tac" data-act="goResortShop">
+      ${!isIsl ? `<button type="button" class="act-card gold tac" data-act="goResortShop">
         <div><div class="act-t">🛍️ ${c.nm}限定ショップを見る</div><div class="act-d">このリゾートでしか買えない限定アイテムをチェック</div></div>
         <div class="act-c" style="color:#fcd34d;">開く ▶</div>
-      </button>`;
+      </button>` : ""}`;
       return;
     }
 
@@ -2829,7 +3297,7 @@ function renderGrind() {
     const modParts = [];
     if (effInfo.pen) modParts.push(`体力${effInfo.pen}`);
     if (effInfo.hapB) modParts.push(`幸福${effInfo.hapB > 0 ? "+" + effInfo.hapB : effInfo.hapB}`);
-    if (effInfo.resB) modParts.push(`リゾート+${effInfo.resB}`);
+    if (effInfo.resB) modParts.push(`${S.resortBuffLv>=2?"無人島":"リゾート"}+${effInfo.resB}`);
     if (effInfo.itemB) modParts.push(`限定時計+${effInfo.itemB}`);
     const curStyle = PLAYSTYLES.find(x => x.id === S.playStyle) || PLAYSTYLES[0];
 
@@ -2854,29 +3322,29 @@ function renderGrind() {
       if (c.noCasino) {
         html += `<div class="card" style="border-color:var(--rd);background:rgba(239,68,68,.08);font-size:.75rem;">
           <strong>🇯🇵 東京ではライブカジノが禁止されています</strong>
-          <div style="color:var(--sub);margin-top:4px;">国内にいる間は上の「💻 オンライン」で腕を磨き、資金が貯まったら「✈️ 渡航」からマニラ・バンコクなどの海外カジノへ挑戦しましょう。</div>
+          <div style="color:var(--sub);margin-top:4px;">国内にいる間は上の「💻 オンライン」で腕を磨き、資金が貯まったら「✈️ 渡航」から海外カジノへ挑戦しましょう。</div>
           <div class="btn-row"><button type="button" class="chip c-pu tac" data-act="cashMode" data-val="online">💻 オンラインキャッシュを開く</button></div>
         </div>`;
       } else {
         const casList = getCityCasinos();
         const cas = getSelectedCasino();
         const rel = getCasinoRel(cas.id);
-        const canPriv = rel >= 100;
-        const isPriv = canPriv && !!(S.privMode && S.privMode[cas.id]);
+        const canPriv = rel >= 100 || !!cas.isOwn;
+        const isPriv = !!cas.isOwn || (canPriv && !!(S.privMode && S.privMode[cas.id]));
 
         html += `<div class="card" style="padding:9px 10px;">
           <div style="font-size:.72rem;font-weight:700;color:#fcd34d;">🏛️ 行くカジノを選択（交友値100でレーキ無料プライベート解放）</div>
           <div class="cas-bar">
-            ${casList.map(x => `<button type="button" class="cas-btn ${x.id===cas.id?"active":""} tac" data-act="selCasino" data-id="${x.id}">${escHtml(x.nm)}<br><span style="font-size:.6rem;color:var(--sub);">交友 ${getCasinoRel(x.id)}/100</span></button>`).join("")}
+            ${casList.map(x => `<button type="button" class="cas-btn ${x.id===cas.id?"active":""} ${x.isOwn?"own":""} tac" data-act="selCasino" data-id="${x.id}">${escHtml(x.nm)}<br><span style="font-size:.6rem;color:var(--sub);">${x.isOwn ? "自社所有・常時0%" : `交友 ${getCasinoRel(x.id)}/100`}</span></button>`).join("")}
           </div>
           <div style="margin-top:7px;font-size:.7rem;color:var(--sub);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
             <span>特徴：<strong>${cas.tag}</strong>${cas.lvlMod ? ` (卓レベル${cas.lvlMod>0?"+"+cas.lvlMod:cas.lvlMod})` : ""}</span>
-            <span>交友値 <strong style="color:${canPriv?"#6ee7b7":"#fcd34d"};">${rel}/100</strong></span>
+            <span>${cas.isOwn ? '<strong style="color:#fcd34d;">👑 自社旗艦ルーム</strong>' : `交友値 <strong style="color:${canPriv?"#6ee7b7":"#fcd34d"};">${rel}/100</strong>`}</span>
           </div>
-          <div class="rel-bar"><div class="rel-fill" style="width:${rel}%;"></div></div>
+          ${cas.isOwn ? "" : `<div class="rel-bar"><div class="rel-fill" style="width:${rel}%;"></div></div>
           ${canPriv ? `<div class="btn-row">
             <button type="button" class="chip ${isPriv?"c-em":"c-gd"} tac" data-act="togPriv" data-id="${cas.id}">${isPriv ? "🔓 プライベート卓開催中（レーキ0%・タップで通常卓へ）" : "🔓 プライベート卓を開く（レーキ0%で勝率UP）"}</button>
-          </div>` : `<div style="font-size:.64rem;color:var(--dim);margin-top:4px;">※このカジノで稼働するたびに交友値+${cas.relGain}。MAXでレーキ無料のプライベートゲームを開催可能。</div>`}
+          </div>` : `<div style="font-size:.64rem;color:var(--dim);margin-top:4px;">※このカジノで稼働するたびに交友値+${cas.relGain}。MAXでレーキ無料のプライベートゲームを開催可能。</div>`}`}
         </div>`;
 
         cas.tb.forEach(tid => {
@@ -2890,7 +3358,7 @@ function renderGrind() {
           const actType = isPriv ? "privCash" : "cash";
           html += `<button type="button" class="act-card ${isPriv ? "gold" : ""} tac" data-act="doAct" data-a="${actType}" data-id="${tid}" data-lb="${isPriv?"[私]":""}${tb.sh}">
             <div>
-              <div class="act-t">${isPriv ? "🔓 " : "💵 "}${tb.sh} <span class="badge">推奨${st.lvl}</span>${isPriv ? ' <span class="badge b-em">レーキ0%</span>' : ""}${hpTagHtml(actType, tid)}</div>
+              <div class="act-t">${cas.isOwn ? "🏛️ " : isPriv ? "🔓 " : "💵 "}${tb.sh} <span class="badge">推奨${st.lvl}</span>${isPriv ? ' <span class="badge b-em">レーキ0%</span>' : ""}${hpTagHtml(actType, tid)}</div>
               <div class="wr-row">
                 <span class="badge ${st.tierCls}">${st.tier}</span>
                 <span style="color:${wrCol};font-weight:700;">勝率 ${st.winProb.toFixed(1)}%</span>
@@ -2944,7 +3412,7 @@ function renderGrind() {
         const bankOk = S.bank >= stObj.bi;
         const ok = unlocked && bankOk;
         const wrCol = st.winProb >= 55 ? "#6ee7b7" : st.winProb >= 50 ? "#7dd3fc" : "#fca5a5";
-        const cityNames = stObj.cities.map(x => CITIES[x].fl + CITIES[x].nm).join("・");
+        const cityNames = stObj.cities.slice(0, 6).map(x => CITIES[x].fl + CITIES[x].nm).join("・") + (stObj.cities.length > 6 ? " 他" : "");
         html += `<button type="button" class="act-card ${unlocked ? "stv" : ""} tac" data-act="doAct" data-a="stream" data-id="${sid}" data-lb="${stObj.sh}" ${unlocked ? "" : "disabled"}>
           <div>
             <div class="act-t">${stObj.nm}（${stObj.sh}） <span class="badge ${unlocked ? "b-pk" : "b-rd"}">${unlocked ? "出演可" : "条件未達"}</span>${unlocked ? hpTagHtml("stream", sid) : ""}</div>
@@ -2972,7 +3440,7 @@ function renderGrind() {
         const bankOk = S.bank >= vt.bi;
         const ok = unlocked && bankOk;
         const wrCol = st.winProb >= 56 ? "#6ee7b7" : st.winProb >= 50 ? "#7dd3fc" : "#fca5a5";
-        const cityNames = vt.cities.map(x => CITIES[x].fl + CITIES[x].nm).join("・");
+        const cityNames = vt.cities.slice(0, 6).map(x => CITIES[x].fl + CITIES[x].nm).join("・") + (vt.cities.length > 6 ? " 他" : "");
         html += `<button type="button" class="act-card ${unlocked ? "gold" : ""} tac" data-act="doAct" data-a="vip" data-id="${vid}" data-lb="${vt.sh}" ${unlocked ? "" : "disabled"}>
           <div>
             <div class="act-t">${vt.nm}（${vt.sh}） <span class="badge ${unlocked ? "b-em" : "b-rd"}">${unlocked ? "招待済" : "未解放"}</span>${unlocked ? hpTagHtml("vip", vid) : ""}</div>
@@ -2989,20 +3457,42 @@ function renderGrind() {
     }
     el.innerHTML = html;
   } else if (gSub === "mtt") {
-    const active = getActiveTours(S.month, S.city);
+    const active = sea ? [] : getActiveTours(S.month, S.city);
     const allMonth = getActiveTours(S.month, null);
-    let html = `<div class="card" style="background:var(--bg2);padding:8px 10px;">
-      <div style="font-size:.72rem;font-weight:700;color:#fcd34d;">🌍 年間世界ツアー（参加人数ベースのリアル確率）</div>
-      <div style="font-size:.66rem;color:var(--sub);margin-top:3px;">
-        2月:マニラ/台北 | 4月:モナコ | 6-7月:ベガス(WSOP) | 9月:ソウル/台北 | 11月:マカオ/ドバイ | 12月:プラハ
+    let html = `<div class="cat-div" style="margin-top:0;">👑 オーナー主催・億単位タイマン（${sea ? "🛳️洋上クルーズ開催可" : `${c.fl}${c.nm}`}）</div>`;
+
+    if (!c.isResort || sea) {
+      HOSTED_MTTS.forEach(hm => {
+        const ok = S.bank >= hm.cost;
+        html += `<button type="button" class="act-card gold tac" data-act="hostMtt" data-id="${hm.id}" ${ok ? "" : "disabled"}>
+          <div>
+            <div class="act-t">${sea ? "🛳️ " : ""}${hm.nm} <span class="badge b-gd">主催</span></div>
+            <div class="act-d">${hm.desc} / 50人名簿プロ参戦・ランキング直結</div>
+          </div>
+          <div class="act-c" style="color:${ok?"#fcd34d":"#fca5a5"};">${fmtS(hm.cost)}</div>
+        </button>`;
+      });
+      html += `<button type="button" class="act-card stv tac" data-act="openHu">
+        <div>
+          <div class="act-t">⚔️ 億単位ヘッズアップ指名（¥5,000万〜¥5億）</div>
+          <div class="act-d">50人名簿からトッププロを指名してタイマン勝負（通算 ${S.huRecord.w}勝${S.huRecord.l}敗 / 撃破 ${S.huWins.length}人）</div>
+        </div>
+        <div class="act-c" style="color:#f9a8d4;">指名 ▶</div>
+      </button>`;
+    }
+
+    html += `<div class="cat-div">🌍 年間世界ツアー（全10シリーズ）</div>
+    <div class="card" style="background:var(--bg2);padding:8px 10px;">
+      <div style="font-size:.65rem;color:var(--sub);line-height:1.5;">
+        1月:バハマ | 2月:アジア | 3月:メルボルン | 4月:モナコ | 6-7月:ベガス(WSOP) | 8月:バルセロナ | 9月:ソウル/台北/リオ | 10月:キプロス | 11月:マカオ/ドバイ | 12月:プラハ/パリ
       </div>
       ${allMonth.length ? `<div style="font-size:.7rem;color:#6ee7b7;margin-top:4px;">🔥 今月開催中：${allMonth.map(t => `${t.nm}(${t.cities.map(x=>CITIES[x].fl+CITIES[x].nm).join("/")})`).join(" / ")}</div>` : ""}
     </div>`;
 
-    if (c.noCasino || !c.mttTier) {
+    if (sea || c.noCasino || !c.mttTier) {
       html += `<div class="card" style="font-size:.75rem;color:var(--sub);">
-        <strong>${c.fl} ${c.nm}ではライブトーナメントは開催されていません</strong><br>
-        海外のカジノ都市へ渡航すると、常設デイリートナメや開催月の大型世界ツアーに参加できます。
+        <strong>${sea ? "🛳️ 公海航海中（上の冠トーナメント主催・億単位HUが利用可能）" : `${c.fl} ${c.nm}ではライブトーナメントは開催されていません`}</strong><br>
+        海外のカジノ都市へ寄港・渡航すると、常設デイリートナメや開催月の大型世界ツアーに参加できます。
       </div>`;
       el.innerHTML = html;
       return;
@@ -3066,8 +3556,8 @@ function renderGrind() {
     });
     el.innerHTML = html;
   } else {
-    if (c.isResort) {
-      el.innerHTML = `<div class="card" style="font-size:.76rem;color:var(--sub);">${c.fl} ${c.nm}はリゾート地のため就労はできません。バカンスで英気を養いましょう。</div>`;
+    if (sea || c.isResort) {
+      el.innerHTML = `<div class="card" style="font-size:.76rem;color:var(--sub);">${sea ? "🛳️ 航海中は就労できません。船上ポーカーや冠トナメをお楽しみください。" : `${c.fl} ${c.nm}はリゾート地のため就労はできません。`}</div>`;
       return;
     }
     const base = c.work;
@@ -3116,18 +3606,66 @@ function renderTravel() {
   const curTours = getActiveTours(S.month, null);
   const nextM = S.month === 12 ? 1 : S.month + 1;
   const nextTours = getActiveTours(nextM, null);
+  const sea = isAtSea();
   let html = `<div class="card" style="background:var(--bg2);font-size:.72rem;">
     <div><strong>🗓️ 世界ツアー開催情報</strong></div>
     <div style="color:#6ee7b7;margin-top:2px;">今月(${S.month}月)：${curTours.length ? curTours.map(t=>`${t.nm}(${t.cities.map(x=>CITIES[x].fl+CITIES[x].nm).join("/")})`).join(" / ") : "なし"}</div>
     <div style="color:var(--sub);">来月(${nextM}月)：${nextTours.length ? nextTours.map(t=>`${t.nm}(${t.cities.map(x=>CITIES[x].fl+CITIES[x].nm).join("/")})`).join(" / ") : "なし"}</div>
   </div>`;
 
-  html += `<div class="cat-div">🌍 拠点＆海外カジノ都市（全12都市）</div>`;
+  // 🛳️ クルーズ船パネル
+  if (S.ownCruise) {
+    if (sea) {
+      const dc = CITIES[S.cruise.dest] || CITIES.tokyo;
+      html += `<div class="card" style="border-color:var(--sk);background:rgba(14,165,233,.12);">
+        <div style="font-weight:800;color:#bae6fd;">🛳️ メガクルーズ客船：公海航海中</div>
+        <div style="font-size:.73rem;color:var(--sub);margin-top:4px;">
+          目的地：<strong>${dc.fl} ${dc.nm}</strong>（あと <strong>${S.cruise.daysLeft}日</strong> で寄港）<br>
+          航海中は稼働タブで「船上公海ポーカー」「洋上冠トナメ」「億単位HU」をプレイできます。
+        </div>
+        <div class="btn-row">
+          <button type="button" class="chip c-rd tac" data-act="cruiseAbort">⚓ 緊急寄港する（${dc.nm}へ即到着）</button>
+        </div>
+      </div>`;
+    } else {
+      const hasNextLeg = S.cruise.route && S.cruise.idx < S.cruise.route.length;
+      const nextCid = hasNextLeg ? S.cruise.route[S.cruise.idx] : null;
+      const routeChips = cruiseDraft.length
+        ? cruiseDraft.map((cid, i) => `<span class="rt-chip">${i+1}.${CITIES[cid].fl}${CITIES[cid].nm}</span>`).join(" → ")
+        : `<span style="font-size:.69rem;color:var(--dim);">下の都市一覧から「🛳️ 航路追加」で寄港地を選んでください</span>`;
+      html += `<div class="card" style="border-color:var(--sk);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+          <strong style="color:#7dd3fc;">🛳️ メガクルーズ客船（航路プランナー）</strong>
+          <span class="badge b-em">移動費¥0・船内ポーカー可</span>
+        </div>
+        ${hasNextLeg && CITIES[nextCid] ? `<div class="card" style="background:var(--bg2);margin-top:6px;padding:7px 9px;">
+          <div style="font-size:.71rem;color:#6ee7b7;">進行中のクルーズ航路あり（次：<strong>${CITIES[nextCid].fl}${CITIES[nextCid].nm}</strong> / 航海${S.cruise.legDays}日）</div>
+          <div class="btn-row"><button type="button" class="chip c-sk tac" data-act="cruiseNext">🛳️ 次の寄港地へ出航する（${S.cruise.legDays}日間）</button></div>
+        </div>` : ""}
+        <div style="margin-top:7px;font-size:.7rem;color:var(--sub);">区間ごとの航海日数（海の上で過ごす日数）：</div>
+        <div class="btn-row" style="margin-top:4px;">
+          ${[2,4,7].map(d => `<button type="button" class="chip ${cruiseLegDays===d?"c-sk":"c-dk"} tac" data-act="cruiseDays" data-val="${d}">${d}日間</button>`).join("")}
+        </div>
+        <div style="margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;">${routeChips}</div>
+        <div class="btn-row">
+          <button type="button" class="chip c-em tac" data-act="cruiseGo" ${cruiseDraft.length ? "" : "disabled"}>⚓ クルーズ出航（${cruiseDraft.length}都市）</button>
+          <button type="button" class="chip c-dk tac" data-act="cruiseClear" ${cruiseDraft.length ? "" : "disabled"}>クリア</button>
+        </div>
+      </div>`;
+    }
+  } else {
+    html += `<div class="card" style="background:var(--bg2);font-size:.71rem;color:var(--sub);">
+      💡 <strong>資産 ＞ 👑 帝国</strong> で「🛳️ メガクルーズ客船（¥12億）」を購入すると、航海日数を決めて世界を巡りながら船内でポーカー＆冠トーナメントが開催できます。
+    </div>`;
+  }
+
+  html += `<div class="cat-div">🌍 拠点＆海外カジノ都市（全20都市）</div>`;
   CITY_IDS.filter(id => !CITIES[id].isResort).forEach(cid => {
     const c = CITIES[cid];
     const fly = getFlightCost(S.city, cid);
     const hosting = getActiveTours(S.month, cid).length > 0;
     const owned = canMigrate(cid);
+    const ownRm = hasOwnRoomIn(cid);
     const casCnt = getCityCasinos(cid).length;
     let infoLine = "";
     let suit = "";
@@ -3144,37 +3682,39 @@ function renderTravel() {
     html += `<div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
         <div style="font-weight:800;font-size:.86rem;">${c.fl} ${c.nm} <span style="font-size:.68rem;color:var(--sub);">(${c.ct})</span></div>
-        <div style="display:flex;gap:4px;flex-wrap:wrap;">${hosting ? '<span class="badge b-gd">🏆 ツアー開催中</span>' : ""}${suit}</div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">${ownRm ? '<span class="badge b-gd">🏛️ 自社ルーム</span>' : ""}${hosting ? '<span class="badge b-gd">🏆 ツアー開催中</span>' : ""}${suit}</div>
       </div>
       <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">
         ${infoLine}<br>
         🏨 宿 ${fmtS(c.hotel)}/日 / 🧾 税制：<strong>${c.taxLbl}</strong>
       </div>
       <div class="btn-row">
-        ${S.city === cid ? `<button type="button" class="chip c-dk" disabled>現在滞在中</button>` : `<button type="button" class="chip c-sk tac" data-act="doAct" data-a="fly" data-id="${cid}">✈️ 渡航 ${fmtS(fly)}</button>`}
-        ${S.taxHome === cid ? `<button type="button" class="chip c-gd" disabled>税務居住地</button>` : owned ? `<button type="button" class="chip c-em tac" data-act="setTax" data-val="${cid}">🛂 ここへ移住</button>` : `<button type="button" class="chip c-dk" disabled>拠点 ${fmtS(c.homePr)}</button>`}
+        ${(!sea && S.city === cid) ? `<button type="button" class="chip c-dk" disabled>現在滞在中</button>` : `<button type="button" class="chip c-sk tac" data-act="doAct" data-a="fly" data-id="${cid}" ${sea?"disabled":""}>✈️ 渡航 ${fly ? fmtS(fly) : "無料"}</button>`}
+        ${S.ownCruise && !sea ? `<button type="button" class="chip c-pu tac" data-act="cruiseAdd" data-id="${cid}">🛳️ 航路追加</button>` : ""}
+        ${S.taxHome === cid ? `<button type="button" class="chip c-gd" disabled>税務居住地</button>` : owned ? `<button type="button" class="chip c-em tac" data-act="setTax" data-val="${cid}">🛂 移住</button>` : `<button type="button" class="chip c-dk" disabled>拠点 ${fmtS(c.homePr)}</button>`}
       </div>
     </div>`;
   });
 
-  html += `<div class="cat-div">🏝️ リゾート地（ポーカー禁止・滞在バフ＆限定アイテム）</div>`;
-  CITY_IDS.filter(id => CITIES[id].isResort).forEach(cid => {
+  html += `<div class="cat-div">🏝️ リゾート地＆プライベート無人島</div>`;
+  CITY_IDS.filter(id => CITIES[id].isResort && (!CITIES[id].isIsland || S.ownIsland)).forEach(cid => {
     const c = CITIES[cid];
     const fly = getFlightCost(S.city, cid);
-    const hCost = S.items.includes("r_vpass") ? Math.round(c.hotel * 0.5) : c.hotel;
+    const hCost = c.isIsland ? 0 : (S.items.includes("r_vpass") ? Math.round(c.hotel * 0.5) : c.hotel);
     const limItems = RESORT_SHOP.filter(x => x.city === cid);
     const ownedLim = limItems.filter(x => S.items.includes(x.id)).length;
-    html += `<div class="card" style="border-color:rgba(56,189,248,.4);">
+    html += `<div class="card" style="border-color:${c.isIsland?"var(--gd)":"rgba(56,189,248,.4)"};">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
-        <div style="font-weight:800;font-size:.86rem;">${c.fl} ${c.nm} <span class="badge b-sk">リゾート</span></div>
-        <span class="badge b-gd">限定品 ${ownedLim}/${limItems.length}</span>
+        <div style="font-weight:800;font-size:.86rem;">${c.fl} ${c.nm} <span class="badge ${c.isIsland?"b-gd":"b-sk"}">${c.isIsland?"所有島":"リゾート"}</span></div>
+        ${limItems.length ? `<span class="badge b-gd">限定品 ${ownedLim}/${limItems.length}</span>` : '<span class="badge b-em">最強バフ+3.0</span>'}
       </div>
       <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">
         ${c.resDesc}<br>
-        🏨 宿 ${fmtS(hCost)}/日${S.items.includes("r_vpass") ? " (会員50%OFF)" : ""} / 🚫 ポーカー禁止・遠征ペナルティなし
+        🏨 宿 ${hCost ? fmtS(hCost) + "/日" : "無料（¥0）"}${!c.isIsland && S.items.includes("r_vpass") ? " (会員50%OFF)" : ""} / 🚫 ポーカー禁止・遠征ペナルティなし
       </div>
       <div class="btn-row">
-        ${S.city === cid ? `<button type="button" class="chip c-dk" disabled>現在バカンス中</button>` : `<button type="button" class="chip c-sk tac" data-act="doAct" data-a="fly" data-id="${cid}">✈️ バカンスへ渡航 ${fmtS(fly)}</button>`}
+        ${(!sea && S.city === cid) ? `<button type="button" class="chip c-dk" disabled>現在滞在中</button>` : `<button type="button" class="chip c-sk tac" data-act="doAct" data-a="fly" data-id="${cid}" ${sea?"disabled":""}>✈️ 渡航 ${fly ? fmtS(fly) : "無料"}</button>`}
+        ${S.ownCruise && !sea ? `<button type="button" class="chip c-pu tac" data-act="cruiseAdd" data-id="${cid}">🛳️ 航路追加</button>` : ""}
       </div>
     </div>`;
   });
@@ -3184,6 +3724,7 @@ function renderTravel() {
 function renderLife() {
   const el = document.getElementById("life-body");
   const curCity = CITIES[S.city];
+  const sea = isAtSea();
   if (lSub === "daily") {
     const booksHtml = BOOKS.map(b => {
       const pub = S.books.includes(b.id);
@@ -3198,17 +3739,17 @@ function renderLife() {
     }).join("");
 
     el.innerHTML = `
-      ${curCity.isResort ? `<div class="cat-div" style="margin-top:0;">${curCity.fl} リゾート限定バカンス</div>
-      <button type="button" class="act-card res tac" data-act="doAct" data-a="resortRest" data-id="vac" data-lb="バカンス満喫">
+      ${(!sea && curCity.isResort) ? `<div class="cat-div" style="margin-top:0;">${curCity.fl} ${curCity.isIsland ? "無人島プライベートバカンス" : "リゾート限定バカンス"}</div>
+      <button type="button" class="act-card ${curCity.isIsland?"gold":"res"} tac" data-act="doAct" data-a="resortRest" data-id="vac" data-lb="バカンス満喫">
         <div><div class="act-t">${curCity.fl} ${curCity.nm}を満喫する <span class="hp-tag plus">HP全快</span></div>
-        <div class="act-d">幸福+14${getPartner() ? "・愛情+10" : ""} / 帰国後バフ獲得（実効技術+2.0・HP消費軽減）</div></div><div class="act-c">¥3.5万</div>
+        <div class="act-d">${curCity.isIsland ? "幸福+22 / 最強バフ(実効技術+3.0)獲得" : `幸福+14${getPartner() ? "・愛情+10" : ""} / 帰国後バフ獲得（実効技術+2.0）`}</div></div><div class="act-c">${curCity.isIsland ? "無料" : "¥3.5万"}</div>
       </button>` : ""}
-      <div class="cat-div" style="${curCity.isResort ? "" : "margin-top:0;"}">🛌 休養・リフレッシュ</div>
+      <div class="cat-div" style="${(!sea && curCity.isResort) ? "" : "margin-top:0;"}">🛌 休養・リフレッシュ</div>
       <button type="button" class="act-card tac" data-act="doAct" data-a="rest" data-id="hotel" data-lb="休養">
-        <div><div class="act-t">🛌 休養する${hpTagHtml("rest", "hotel")}</div><div class="act-d">幸福+2 / しっかり体力を回復${curCity.isResort ? "＋バフ+4日" : ""}</div></div><div class="act-c">¥0</div>
+        <div><div class="act-t">🛌 ${sea ? "船室で休養する" : "休養する"}${hpTagHtml("rest", "hotel")}</div><div class="act-d">幸福+2 / しっかり体力を回復${(!sea && curCity.isResort) ? "＋バフ+4日" : ""}</div></div><div class="act-c">¥0</div>
       </button>
       <button type="button" class="act-card tac" data-act="doAct" data-a="rest" data-id="spa" data-lb="スパ休養">
-        <div><div class="act-t">♨️ 高級スパ＆マッサージ${hpTagHtml("rest", "spa")}</div><div class="act-d">幸福+6 / 大幅に体力を回復${curCity.isResort ? "＋バフ+7日" : ""}</div></div><div class="act-c">¥25,000</div>
+        <div><div class="act-t">♨️ ${sea ? "船上高級スパ＆プール" : "高級スパ＆マッサージ"}${hpTagHtml("rest", "spa")}</div><div class="act-d">幸福+6 / 大幅に体力を回復${(!sea && curCity.isResort) ? "＋バフ+7日" : ""}</div></div><div class="act-c">${(sea || curCity.isIsland) ? "無料" : "¥25,000"}</div>
       </button>
 
       <div class="cat-div">🥂 人脈・YouTube発信</div>
@@ -3275,20 +3816,20 @@ function renderLife() {
           <span class="badge b-pu">愛情 ${S.rom.aff}/100</span>
         </div>
         <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">
-          居住国：${CITIES[S.taxHome].fl}${CITIES[S.taxHome].nm} / 交際 ${S.rom.datingDays}日（長期遠征で愛情低下・0で破局）
+          居住国：${CITIES[S.taxHome].fl}${CITIES[S.taxHome].nm} / 交際 ${S.rom.datingDays}日${sea ? "（🛳️クルーズ同伴中・デート無料）" : ""}
         </div>
         <div class="btn-row">
-          <button type="button" class="chip c-em tac" data-act="doAct" data-a="date" data-id="normal" data-lb="デート">💕 デート (${fmtS(p.dateCost)})</button>
-          <button type="button" class="chip c-gd tac" data-act="doAct" data-a="date" data-id="lux" data-lb="豪華デート">🥂 豪華デート (${fmtS(p.luxCost)})</button>
+          <button type="button" class="chip c-em tac" data-act="doAct" data-a="date" data-id="normal" data-lb="デート">💕 デート (${sea ? "無料" : fmtS(p.dateCost)})</button>
+          <button type="button" class="chip c-gd tac" data-act="doAct" data-a="date" data-id="lux" data-lb="豪華デート">🥂 豪華デート (${sea ? "無料" : fmtS(p.luxCost)})</button>
           ${!S.rom.married ? `<button type="button" class="chip c-rd tac" data-act="breakup">別れる</button>` : ""}
         </div>
       </div>${extraHtml}`;
     }
   } else {
-    if (curCity.noCasino) {
+    if (!sea && curCity.noCasino) {
       el.innerHTML = `<div class="card" style="font-size:.76rem;color:var(--sub);">
         <strong>${curCity.fl} ${curCity.nm}ではカジノラウンジを利用できません</strong><br>
-        海外のカジノ都市へ渡航すると、息抜きゲームや現地プロとのプロップ勝負が楽しめます。
+        海外のカジノ都市へ渡航（またはクルーズ航海中）に、息抜きゲームやプロップ勝負が楽しめます。
       </div>`;
       return;
     }
@@ -3376,10 +3917,10 @@ function renderAssets() {
         </div></div>`;
     });
     el.innerHTML = html;
-  } else {
+  } else if (aSub === "shop") {
     const curCity = CITIES[S.city];
     let html = "";
-    if (curCity.isResort) {
+    if (!isAtSea() && curCity.isResort && !curCity.isIsland) {
       const localItems = RESORT_SHOP.filter(x => x.city === S.city);
       html += `<div class="cat-div" style="margin-top:0;">${curCity.fl} ${curCity.nm}限定ショップ（現地でしか買えない特別品）</div>` +
         localItems.map(it => {
@@ -3410,6 +3951,52 @@ function renderAssets() {
         </div>`;
       }).join("");
     el.innerHTML = html;
+  } else {
+    // 👑 帝国タブ（クルーズ船・プライベートアイランド・自社ポーカールーム）
+    let html = `<div class="cat-div" style="margin-top:0;">🛳️ 億万長者コレクション（超大型資産）</div>
+      <div class="card" style="border-color:rgba(56,189,248,.5);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong>🛳️ メガクルーズ客船</strong>
+          ${S.ownCruise ? '<span class="badge b-em">所有済</span>' : `<span class="badge b-sk">${fmtS(CRUISE_PRICE)}</span>`}
+        </div>
+        <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">
+          寄港ルートと航海日数を自由に組んで世界一周！航海中は<strong>公海レーキ0%ポーカー＆洋上冠トナメ主催</strong>が可能。宿泊費¥0・家族同伴ボーナス付き。
+        </div>
+        <div class="btn-row">
+          ${S.ownCruise ? `<button type="button" class="chip c-sk tac" data-act="tab" data-val="travel">⚓ 渡航タブで航路を組む</button>` : `<button type="button" class="chip c-gd tac" data-act="buyCruise" ${S.bank < CRUISE_PRICE ? "disabled" : ""}>🛳️ 購入する（${fmtS(CRUISE_PRICE)}）</button>`}
+        </div>
+      </div>
+
+      <div class="card" style="border-color:rgba(245,158,11,.5);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong>🏝️ プライベートアイランド（所有無人島）</strong>
+          ${S.ownIsland ? '<span class="badge b-em">所有済</span>' : `<span class="badge b-gd">${fmtS(ISLAND_PRICE)}</span>`}
+        </div>
+        <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">
+          渡航先に自分専用の無人島が解放されます。宿泊・バカンス費すべて¥0で、<strong>最強バフ（実効技術+3.0・最大45日）</strong>をいつでも獲得可能。
+        </div>
+        <div class="btn-row">
+          ${S.ownIsland ? `<button type="button" class="chip c-em tac" data-act="tab" data-val="travel">🏝️ 渡航タブから無人島へ</button>` : `<button type="button" class="chip c-gd tac" data-act="buyIsland" ${S.bank < ISLAND_PRICE ? "disabled" : ""}>🏝️ 購入する（${fmtS(ISLAND_PRICE)}）</button>`}
+        </div>
+      </div>
+
+      <div class="cat-div">🏛️ 自社ポーカールーム建設（常時レーキ0%＆週収益）</div>`;
+
+    OWN_ROOMS.forEach(rm => {
+      const own = S.ownRooms.includes(rm.id);
+      const yrPct = ((rm.wk * 52 / rm.pr) * 100).toFixed(1);
+      html += `<div class="card" style="${own ? "border-color:var(--gd);" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <strong style="font-size:.82rem;">${rm.nm}</strong>
+          ${own ? '<span class="badge b-em">営業中</span>' : `<span class="badge b-gd">${fmtS(rm.pr)}</span>`}
+        </div>
+        <div style="font-size:.69rem;color:var(--sub);margin-top:3px;">
+          週営業収益 +${fmtS(rm.wk)}（年利 ${yrPct}%） / 現地で<strong>常時レーキ0%・相手レベル-2</strong>の自社旗艦ルーム稼働可
+        </div>
+        ${own ? "" : `<div class="btn-row"><button type="button" class="chip c-gd tac" data-act="buyOwnRoom" data-id="${rm.id}" ${S.bank < rm.pr ? "disabled" : ""}>🏛️ 建設する（${fmtS(rm.pr)}）</button></div>`}
+      </div>`;
+    });
+    el.innerHTML = html;
   }
 }
 
@@ -3438,7 +4025,7 @@ function renderCareer() {
     const cityEntries = Object.entries(st.cityNet || {}).sort((a, b) => b[1] - a[1]);
     const cityRowsHtml = cityEntries.length
       ? cityEntries.map(([cid, net]) => {
-          const lb = cid === "_online" ? "💻 オンライン" : (CITIES[cid] ? `${CITIES[cid].fl} ${CITIES[cid].nm}` : cid);
+          const lb = cid === "_online" ? "💻 オンライン" : cid === "_sea" ? "🛳️ 公海クルーズ" : (CITIES[cid] ? `${CITIES[cid].fl} ${CITIES[cid].nm}` : cid);
           return `<div style="display:flex;justify-content:space-between;font-size:.72rem;padding:4px 0;border-bottom:1px solid rgba(40,53,72,.5);">
             <span>${lb}</span><strong style="color:${valCol(net)};">${fmtY(net, true)}</strong>
           </div>`;
@@ -3464,7 +4051,7 @@ function renderCareer() {
             <div style="font-size:.62rem;margin-top:2px;">獲得賞金総額 ${fmtS(sel.mttGross)}</div>
           </div>
           <div class="inc-box">💼 労働・ゲスト・指導<b style="color:${valCol(sel.baito)};">${fmtY(sel.baito, true)}</b></div>
-          <div class="inc-box">📊 投資・事業・印税・YT<b style="color:${valCol(sel.invest + sel.other)};">${fmtY(sel.invest + sel.other, true)}</b></div>
+          <div class="inc-box">📊 投資・事業・自社卓・印税<b style="color:${valCol(sel.invest + sel.other)};">${fmtY(sel.invest + sel.other, true)}</b></div>
         </div>
         <div style="font-size:.7rem;color:var(--sub);margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
           <span>🧾 ${sel.filed ? "納税済" : "予想税額"}：<strong style="color:#fca5a5;">${fmtS(-sel.taxPaid)}</strong></span>
@@ -3488,15 +4075,16 @@ function renderCareer() {
           <div class="stat-cell">🔥 最高の一撃<b style="color:#6ee7b7;">${fmtY(st.bestDay, true)}</b></div>
           <div class="stat-cell">💀 最悪の一日<b style="color:#fca5a5;">${fmtY(st.worstDay, true)}</b></div>
         </div>
-        <div style="font-size:.7rem;font-weight:700;color:var(--gd);margin-top:9px;margin-bottom:3px;">🌍 都市別・オンライン別 通算ポーカー収支</div>
+        <div style="font-size:.7rem;font-weight:700;color:var(--gd);margin-top:9px;margin-bottom:3px;">🌍 都市別・公海・オンライン別 通算ポーカー収支</div>
         <div>${cityRowsHtml}</div>
       </div>
 
-      <div class="cat-div">🏆 トロフィー＆大会戦績</div>
+      <div class="cat-div">🏆 トロフィー・主催・億単位HU実績</div>
       <div class="card" style="font-size:.76rem;line-height:1.6;">
         ポイント世界ランク：<strong>${getRankText()}</strong>（通算 ${S.careerPts}pt / 今年 ${S.yearPts}pt / POY ${S.poyWins}回）<br>
-        ゴールドブレスレット：<strong>${S.bracelets}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong> / 出版：<strong>${S.books.length}冊</strong><br>
-        生涯トナメ獲得賞金：<strong>${fmtS(S.mttGross)}</strong>（最高 ${fmtS(S.mttBest)}） / ライブ通算収支：<strong style="color:${valCol(S.liveNetTotal)};">${fmtS(S.liveNetTotal, true)}</strong>
+        ブレスレット：<strong>${S.bracelets}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong> / 出版：<strong>${S.books.length}冊</strong><br>
+        冠トナメ主催：<strong>${S.hostedCount}回</strong> / 億単位HU：<strong>${S.huRecord.w}勝${S.huRecord.l}敗</strong>（撃破 ${S.huWins.length}人 / ${fmtS(S.huRecord.net, true)}）<br>
+        生涯トナメ賞金：<strong>${fmtS(S.mttGross)}</strong> / ライブ通算収支：<strong style="color:${valCol(S.liveNetTotal)};">${fmtS(S.liveNetTotal, true)}</strong>
         ${S.titles.length ? `<div style="margin-top:6px;color:#fcd34d;font-size:.72rem;">👑 ${S.titles.slice(0,5).join(" / ")}</div>` : ""}
       </div>
       ${S.mttHist.length ? `<div class="card" style="font-size:.7rem;">
@@ -3547,7 +4135,7 @@ function renderCareer() {
           <div style="font-size:.95rem;font-weight:900;color:${isLive ? valCol(tbl.meVal) : "#fcd34d"};">${isLive ? fmtY(tbl.meVal, true) : fmtY(tbl.meVal)}</div>
         </div>
         <div style="font-size:.64rem;color:var(--dim);margin-top:5px;">
-          ${isLive ? "※海外ライブ通常卓・プライベート卓・配信卓・VIP卓の純収支（オンラインは対象外）" : "※デイリー＆世界ツアーの獲得賞金総額（WSOPやウルトラHR月は大幅変動）"}
+          ${isLive ? "※海外ライブ・自社旗艦・船上公海・配信・VIP・億単位HUの純収支（オンライン対象外）" : "※デイリー・世界ツアー・冠主催大会の獲得賞金総額"}
         </div>
         <div class="rk-list">${rowsHtml}</div>
         ${outOfTop50}
@@ -3629,7 +4217,7 @@ function openBirthModal() {
     <div class="m-hdr"><h3>👶 赤ちゃんが誕生しました！</h3></div>
     <div class="m-body">
       <p style="font-size:.8rem;color:var(--sub);margin-top:0;">
-        ${pb.present ? "✅ 居住国で無事に立ち会えました！（愛情+18・幸福+20）" : "⚠️ 海外遠征中で立ち会えませんでした…配偶者の愛情が激減（-45）"}<br>
+        ${pb.present ? "✅ 無事に立ち会えました！（愛情+18・幸福+20）" : "⚠️ 海外遠征中で立ち会えませんでした…配偶者の愛情が激減（-45）"}<br>
         出産費用：<strong>${fmtY(pb.cost)}</strong> / 性別：<strong>${pb.gender === "M" ? "男の子" : "女の子"}</strong>
       </p>
       <label style="font-size:.74rem;color:var(--sub);">子どもの名前</label>
@@ -3731,6 +4319,81 @@ function handleClick(e) {
       document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "pane-assets"));
       document.querySelectorAll("#pane-assets .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === "shop"));
       renderAll();
+    } else if (act === "buyCruise") {
+      if (S.ownCruise) return;
+      if (S.bank < CRUISE_PRICE) { toast(`資金（${fmtS(CRUISE_PRICE)}）が不足しています`); return; }
+      changeCash(-CRUISE_PRICE);
+      S.ownCruise = true;
+      S.hap = clamp(S.hap + 15, 0, 100);
+      addNetStat(10);
+      addLog(`🛳️ メガクルーズ客船（${fmtS(CRUISE_PRICE)}）を進水・購入しました！渡航タブから世界一周航路を組めます！`, "win");
+      sfx("fanfare"); saveKey(AUTOSAVE_KEY); renderAll();
+    } else if (act === "buyIsland") {
+      if (S.ownIsland) return;
+      if (S.bank < ISLAND_PRICE) { toast(`資金（${fmtS(ISLAND_PRICE)}）が不足しています`); return; }
+      changeCash(-ISLAND_PRICE);
+      S.ownIsland = true;
+      S.hap = clamp(S.hap + 18, 0, 100);
+      addNetStat(10);
+      addLog(`🏝️ プライベートアイランド（${fmtS(ISLAND_PRICE)}）を購入しました！渡航先に追加されました！`, "win");
+      sfx("fanfare"); saveKey(AUTOSAVE_KEY); renderAll();
+    } else if (act === "buyOwnRoom") {
+      const rm = OWN_ROOMS.find(x => x.id === id);
+      if (!rm || S.ownRooms.includes(id)) return;
+      if (S.bank < rm.pr) { toast(`建設資金（${fmtS(rm.pr)}）が不足しています`); return; }
+      changeCash(-rm.pr);
+      S.ownRooms.push(id);
+      addNetStat(8);
+      S.hap = clamp(S.hap + 10, 0, 100);
+      addLog(`🏛️ ${rm.nm}を建設！現地で常時レーキ0%＆週収益+${fmtS(rm.wk)}！`, "win");
+      sfx("fanfare"); saveKey(AUTOSAVE_KEY); renderAll();
+    } else if (act === "cruiseAdd") {
+      if (!S.ownCruise || isAtSea()) return;
+      if (cruiseDraft.length >= 6) { toast("航路は最大6都市まで設定できます"); return; }
+      if (cruiseDraft.length === 0 && id === S.city) { toast("現在滞在中以外の港を最初に選んでください"); return; }
+      if (cruiseDraft[cruiseDraft.length - 1] === id) { toast("同じ港は連続で選べません"); return; }
+      cruiseDraft.push(id);
+      renderTravel();
+    } else if (act === "cruiseClear") {
+      cruiseDraft = [];
+      renderTravel();
+    } else if (act === "cruiseDays") {
+      cruiseLegDays = parseInt(val, 10) || 4;
+      renderTravel();
+    } else if (act === "cruiseGo") {
+      if (!cruiseDraft.length) return;
+      const route = cruiseDraft.slice();
+      cruiseDraft = [];
+      startCruiseLeg(route[0], cruiseLegDays, route, 0);
+    } else if (act === "cruiseNext") {
+      if (!S.cruise.route || S.cruise.idx >= S.cruise.route.length) return;
+      startCruiseLeg(S.cruise.route[S.cruise.idx], S.cruise.legDays || 4);
+    } else if (act === "cruiseAbort") {
+      if (!isAtSea()) return;
+      const dest = S.cruise.dest || S.city;
+      S.cruise.atSea = false;
+      S.cruise.dest = null;
+      S.cruise.daysLeft = 0;
+      S.city = dest;
+      if (!S.visitedCities.includes(dest)) S.visitedCities.push(dest);
+      S.cruise.idx++;
+      addLog(`⚓ クルーズ船を ${CITIES[dest].fl}${CITIES[dest].nm} へ緊急寄港させました`, "event");
+      saveKey(AUTOSAVE_KEY); renderAll();
+    } else if (act === "hostMtt") {
+      runHostedMtt(id);
+    } else if (act === "closeHost") {
+      document.getElementById("host-modal").classList.remove("open");
+      if (S.rom.pendingBirth) openBirthModal();
+      else if (S.pendingEvent) openEventModal();
+    } else if (act === "openHu") {
+      openHuModal();
+    } else if (act === "setHuStake") {
+      huStakeId = val;
+      openHuModal();
+    } else if (act === "playHighHu") {
+      runHighHu(val);
+    } else if (act === "closeHu") {
+      document.getElementById("hu-modal").classList.remove("open");
     } else if (act === "openPendingEv") {
       openEventModal();
     } else if (act === "evChoice") {
@@ -3824,6 +4487,7 @@ function handleClick(e) {
       if (idx >= 0 && idx < 7) { wPlan[idx] = null; renderPlanner(); }
     } else if (act === "preset") {
       const curCity = CITIES[S.city];
+      const sea = isAtSea();
       if (val === "clear") {
         wPlan = Array(7).fill(null);
       } else if (val === "addRest") {
@@ -3837,7 +4501,7 @@ function handleClick(e) {
       } else if (val === "rest") {
         wPlan = Array(7).fill(null).map(() => ({ act:"rest", id:"hotel", label:"休養" }));
       } else if (val === "baito") {
-        if (curCity.isResort) { toast("リゾート地ではバイトできません"); return; }
+        if (sea || curCity.isResort) { toast("航海中・リゾート地ではバイトできません"); return; }
         wPlan = [0,1,2,3,4,5,6].map(i => i < 5 ? { act:"work", id:"local", label:"現地バイト" } : { act:"rest", id:"hotel", label:"休養" });
       } else if (val === "last") {
         if (!lastWPlan) { toast("前回の週間プランがありません"); return; }
@@ -3845,33 +4509,33 @@ function handleClick(e) {
         let replaced = false;
         wPlan = lastWPlan.map(x => {
           if (!x) return null;
-          if (curCity.isResort && (x.act === "cash" || x.act === "privCash" || x.act === "online" || x.act === "stream" || x.act === "vip" || x.act === "work")) {
+          if (sea && x.act !== "seaCash" && x.act !== "online" && x.act !== "rest" && x.act !== "study" && x.act !== "yt" && x.act !== "date") {
+            replaced = true;
+            return { act:"seaCash", id:"s10", label:"船上$10/$20" };
+          }
+          if (!sea && x.act === "seaCash") {
             replaced = true;
             return { act:"rest", id:"hotel", label:"休養" };
           }
-          if ((x.act === "cash" || x.act === "privCash") && (curCity.noCasino || !cas || !cas.tb.includes(x.id))) {
+          if (!sea && curCity.isResort && (x.act === "cash" || x.act === "privCash" || x.act === "online" || x.act === "stream" || x.act === "vip" || x.act === "work")) {
+            replaced = true;
+            return { act:"rest", id:"hotel", label:"休養" };
+          }
+          if (!sea && (x.act === "cash" || x.act === "privCash") && (curCity.noCasino || !cas || !cas.tb.includes(x.id))) {
             replaced = true;
             if (curCity.noCasino) return { act:"online", id:"o025", label:"💻NL50" };
             const fb = cas.tb[0];
             return { act:"cash", id:fb, label:TABLES[fb].sh };
           }
-          if (x.act === "work" && x.id === "guest" && !curCity.guestOk) {
-            replaced = true;
-            return { act:"work", id:"local", label:"現地バイト" };
-          }
-          if (x.act === "stream" && (curCity.noCasino || !STREAM_TABLES[x.id] || !canJoinStream(STREAM_TABLES[x.id]))) {
-            replaced = true;
-            return { act:"rest", id:"hotel", label:"休養" };
-          }
-          if (x.act === "vip" && (curCity.noCasino || !VIP_TABLES[x.id] || !canJoinVip(VIP_TABLES[x.id]))) {
-            replaced = true;
-            return { act:"rest", id:"hotel", label:"休養" };
-          }
           return { ...x };
         });
-        if (replaced) toast("現在都市に合わせ一部予定を置換しました");
+        if (replaced) toast("現在地に合わせ一部予定を置換しました");
       } else if (val === "std") {
-        if (curCity.isResort) {
+        if (sea) {
+          let pick = SEA_IDS[0];
+          SEA_IDS.forEach(sid => { if (S.bank >= SEA_TABLES[sid].bi * 15) pick = sid; });
+          wPlan = [0,1,2,3,4,5,6].map(i => i < 5 ? { act:"seaCash", id:pick, label:SEA_TABLES[pick].sh } : { act:"rest", id:"hotel", label:"休養" });
+        } else if (curCity.isResort) {
           wPlan = [0,1,2,3,4,5,6].map(i => i < 2 ? { act:"resortRest", id:"vac", label:"バカンス" } : { act:"rest", id:"hotel", label:"休養" });
         } else if (curCity.noCasino) {
           let pick = ONLINE_IDS[0];
@@ -3879,7 +4543,7 @@ function handleClick(e) {
           wPlan = [0,1,2,3,4,5,6].map(i => i < 5 ? { act:"online", id:pick, label:"💻" + ONLINE_TABLES[pick].sh } : { act:"rest", id:"hotel", label:"休養" });
         } else {
           const cas = getSelectedCasino();
-          const isPriv = getCasinoRel(cas.id) >= 100 && !!(S.privMode && S.privMode[cas.id]);
+          const isPriv = !!cas.isOwn || (getCasinoRel(cas.id) >= 100 && !!(S.privMode && S.privMode[cas.id]));
           let pick = cas.tb[0];
           cas.tb.forEach(tid => { if (S.bank >= TABLES[tid].bi * 15) pick = tid; });
           wPlan = [0,1,2,3,4,5,6].map(i => i < 5 ? { act:isPriv ? "privCash" : "cash", id:pick, label:(isPriv ? "[私]" : "") + TABLES[pick].sh } : { act:"rest", id:"hotel", label:"休養" });
@@ -4121,7 +4785,7 @@ function handleClick(e) {
     } else if (act === "buyShop") {
       const it = ALL_SHOP.find(x => x.id === id);
       if (!it || S.items.includes(id) || S.bank < it.pr) { toast("資金不足または所有済です"); return; }
-      if (it.city && it.city !== S.city) { toast(`${CITIES[it.city].nm}滞在時のみ購入できます`); return; }
+      if (it.city && (isAtSea() || it.city !== S.city)) { toast(`${CITIES[it.city].nm}滞在時のみ購入できます`); return; }
       changeCash(-it.pr); S.items.push(id);
       const prevHap = S.hap, prevNet = S.net;
       if (it.hap) S.hap = clamp(S.hap + it.hap, 0, 100);
@@ -4186,9 +4850,9 @@ function handleClick(e) {
       const bestYr = allYrs.reduce((b, c) => (c.total > b.total ? c : b), allYrs[0]);
       const allMttRk = getRankingTable("all", "mtt").myRank;
       const allLiveRk = getRankingTable("all", "live").myRank;
-      const hallOfFame = (S.bracelets >= 1 || (rk && rk <= 10) || S.poyWins >= 1 || allMttRk <= 10 || allLiveRk <= 10) && nw >= 1e8;
+      const hallOfFame = (S.bracelets >= 1 || (rk && rk <= 10) || S.poyWins >= 1 || allMttRk <= 10 || allLiveRk <= 10 || S.hostedCount >= 3) && nw >= 1e8;
       let rank = "D", ttl = "波乱万丈のグラインダー";
-      if (hallOfFame || nw >= 5e8) { rank = "S"; ttl = hallOfFame ? "👑 ポーカー殿堂入り・伝説の王者" : "👑 世界を制した伝説の億万長者プロ"; }
+      if (hallOfFame || nw >= 5e8) { rank = "S"; ttl = hallOfFame ? "👑 ポーカー殿堂入り・伝説の覇者" : "👑 世界を制した伝説の億万長者プロ"; }
       else if (nw >= 1e8 || S.titles.length >= 2) { rank = "A"; ttl = "🏆 歴史に名を刻んだ一流トッププロ"; }
       else if (nw >= 2e7) { rank = "B"; ttl = "✈️ 世界を渡り歩いた堅実な専業プロ"; }
       else if (nw >= 3e6) { rank = "C"; ttl = "🃏 夢を追いかけた熱き旅人"; }
@@ -4196,6 +4860,7 @@ function handleClick(e) {
       const kidsTxt = S.rom.kids.length
         ? S.rom.kids.map(k => `${escHtml(k.name)}(${k.career ? k.career.replace(/^[^\s]+\s/, "") : `${k.age}歳`})`).join("・")
         : "なし";
+      const empTxt = [S.ownCruise ? "🛳️クルーズ客船" : "", S.ownIsland ? "🏝️所有無人島" : "", S.ownRooms.length ? `🏛️自社ルーム${S.ownRooms.length}軒` : ""].filter(Boolean).join(" / ") || "なし";
       document.getElementById("ret-rank").textContent = rank;
       document.getElementById("ret-title").textContent = ttl;
       document.getElementById("ret-body").innerHTML = `
@@ -4205,8 +4870,9 @@ function handleClick(e) {
         ・最高年収：<strong>${bestYr.yr}年 ${fmtY(bestYr.total, true)}</strong><br>
         ・通算トナメ賞金ランク：<strong>#${allMttRk}</strong>（${fmtS(S.mttGross||0)}）<br>
         ・通算ライブ収支ランク：<strong>#${allLiveRk}</strong>（${fmtS(S.liveNetTotal||0, true)}）<br>
+        ・冠トナメ主催：<strong>${S.hostedCount}回</strong> / 億単位HU撃破：<strong>${S.huWins.length}人</strong><br>
+        ・帝国資産：${empTxt}<br>
         ・獲得ブレスレット：<strong>${S.bracelets||0}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong><br>
-        ・最大連勝 / 最大DD：<strong>${S.stats.maxWinStreak}連勝</strong> / <strong>${fmtS(-S.stats.maxDD)}</strong><br>
         ・家族構成：${S.rom.married ? `💍 ${getPartner().nm}` : S.rom.engaged ? `💍 婚約中(${getPartner().nm})` : "独身"}（離婚歴 ${S.rom.div}回）<br>
         ・子どもたち：${kidsTxt}<br>
         ・最終居住地：${CITIES[S.taxHome].fl} ${CITIES[S.taxHome].ct}`;
@@ -4242,3 +4908,5 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+
+
