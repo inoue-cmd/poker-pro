@@ -2,22 +2,28 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WORLD POKER GRINDER v5.3.1</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>WORLD POKER GRINDER v5.3.2</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
   --tx:#f1f5f9;--sub:#94a3b8;--dim:#64748b;
   --gd:#f59e0b;--em:#10b981;--rd:#ef4444;--sk:#38bdf8;--pu:#a855f7;--pk:#ec4899;
 }
-*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+*,*::before,*::after{
+  box-sizing:border-box;
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
 html,body{
   width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0;
   background:var(--bg);color:var(--tx);
   font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
   font-size:14px;line-height:1.45;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
 }
 button,input,select{font:inherit;color:inherit;max-width:100%;}
+input,textarea{-webkit-user-select:text;user-select:text;}
 button{cursor:pointer;border:none;background:none;padding:0;}
 .hidden{display:none!important;}
 .tac{transition:transform .08s,opacity .12s;}
@@ -69,7 +75,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   box-shadow:0 4px 12px rgba(245,158,11,.25);
 }
 .btn-main:disabled{opacity:.42;pointer-events:none;}
-.in-txt{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:.88rem;}
+.in-txt{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:16px;}
 .badge{
   display:inline-block;padding:2px 6px;border-radius:6px;font-size:.64rem;font-weight:700;
   background:var(--card2);color:var(--sub);border:1px solid var(--bd);vertical-align:middle;
@@ -264,8 +270,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v5.3.1 ♠</h1>
-      <p>全12か国移住・世界ツアー・年別年収レポート・リアル勝率モデル</p>
+      <h1>♠ WORLD POKER GRINDER v5.3.2 ♠</h1>
+      <p>全12か国移住・世界ツアー・年別年収レポート・レート別リアル勝率</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -431,15 +437,16 @@ const AUTOSAVE_KEY = "wpg_v521_auto";
 const SLOT_KEYS = ["wpg_v521_s1", "wpg_v521_s2", "wpg_v521_s3"];
 const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
 
+// 高レートほど強豪が多く、達成できる理論勝率上限(maxWin / maxZ)が下がる
 const TABLES = {
-  t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20 },
-  t2:  { id:"t2",  sh:"$2/$5",     biUsd:500,   bi:75000,   lvl:32 },
-  t5:  { id:"t5",  sh:"$5/$10",    biUsd:1000,  bi:150000,  lvl:46 },
-  t10: { id:"t10", sh:"$10/$20",   biUsd:2000,  bi:300000,  lvl:58 },
-  t25: { id:"t25", sh:"$25/$50",   biUsd:5000,  bi:750000,  lvl:70 },
-  t50: { id:"t50", sh:"$50/$100",  biUsd:10000, bi:1500000, lvl:80 },
-  t100:{ id:"t100",sh:"$100/$200", biUsd:20000, bi:3000000, lvl:88 },
-  t200:{ id:"t200",sh:"$200/$400", biUsd:40000, bi:6000000, lvl:94 }
+  t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20, maxZ:0.2533, maxWin:60.0 },
+  t2:  { id:"t2",  sh:"$2/$5",     biUsd:500,   bi:75000,   lvl:32, maxZ:0.2404, maxWin:59.5 },
+  t5:  { id:"t5",  sh:"$5/$10",    biUsd:1000,  bi:150000,  lvl:46, maxZ:0.2147, maxWin:58.5 },
+  t10: { id:"t10", sh:"$10/$20",   biUsd:2000,  bi:300000,  lvl:58, maxZ:0.1891, maxWin:57.5 },
+  t25: { id:"t25", sh:"$25/$50",   biUsd:5000,  bi:750000,  lvl:70, maxZ:0.1637, maxWin:56.5 },
+  t50: { id:"t50", sh:"$50/$100",  biUsd:10000, bi:1500000, lvl:80, maxZ:0.1383, maxWin:55.5 },
+  t100:{ id:"t100",sh:"$100/$200", biUsd:20000, bi:3000000, lvl:88, maxZ:0.1055, maxWin:54.2 },
+  t200:{ id:"t200",sh:"$200/$400", biUsd:40000, bi:6000000, lvl:94, maxZ:0.0880, maxWin:53.5 }
 };
 
 const CITIES = {
@@ -647,22 +654,24 @@ function changeCash(amount) {
   S.evBank = Math.round(S.evBank + v);
 }
 
+// レート別の勝率上限・期待値モデル（1日=約250ハンド、標準偏差110BB）
 function evalCashStats(tb) {
   const eff = getEffSkill().val;
   const diff = eff - tb.lvl;
   const std = Math.round(tb.bi * 1.1);
-  const shifted = diff + 6;
+  // 推奨技術-4で勝率50.0%（ブレークイーブン）、プラス側は各卓のmaxZ（高レートほど低い）へ漸近
+  const shifted = diff + 4;
   const z = shifted >= 0
-    ? 0.2533 * Math.tanh(shifted / 18)
+    ? tb.maxZ * Math.tanh(shifted / 20)
     : 0.52 * Math.tanh(shifted / 22);
-  const winProb = clamp(normalCdf(z) * 100, 28, 60.0);
+  const winProb = clamp(normalCdf(z) * 100, 28, tb.maxWin);
   const ev = Math.round(z * std);
   const evBb = +(z * 110).toFixed(1);
   let tier = "互角", tierCls = "b-gd";
-  if (winProb >= 57.5) { tier = "大有利"; tierCls = "b-em"; }
-  else if (winProb >= 53.0) { tier = "有利"; tierCls = "b-sk"; }
-  else if (winProb < 49.0) { tier = "不利"; tierCls = "b-rd"; }
-  return { eff, diff, std, z, winProb, ev, evBb, tier, tierCls };
+  if (winProb >= 56.5) { tier = "大有利"; tierCls = "b-em"; }
+  else if (winProb >= 51.5) { tier = "有利"; tierCls = "b-sk"; }
+  else if (winProb < 49.5) { tier = "不利"; tierCls = "b-rd"; }
+  return { eff, diff, std, z, winProb, ev, evBb, tier, tierCls, maxWin: tb.maxWin };
 }
 
 function getYearSummary(yr) {
@@ -740,7 +749,7 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:531, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:532, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
@@ -1863,10 +1872,11 @@ function renderGrind() {
           <div class="act-t">💵 ${tb.sh} <span class="badge">推奨${tb.lvl}</span>${hpTagHtml("cash", tid)}</div>
           <div class="wr-row">
             <span class="badge ${st.tierCls}">${st.tier}</span>
-            <span style="color:${wrCol};font-weight:700;">日次勝率 ${st.winProb.toFixed(1)}%</span>
-            <span style="color:var(--sub);">EV ${fmtS(evDisplay, true)}/日 (${st.evBb >= 0 ? "+" : ""}${st.evBb}BB)</span>
+            <span style="color:${wrCol};font-weight:700;">勝率 ${st.winProb.toFixed(1)}%</span>
+            <span style="color:var(--dim);">(上限${st.maxWin.toFixed(1)}%)</span>
+            <span style="color:var(--sub);">EV ${fmtS(evDisplay, true)}/日</span>
           </div>
-          <div class="act-d">100BB: ${fmtUsd(tb.biUsd)} (${fmtY(tb.bi)}) / 最大損失3BI</div>
+          <div class="act-d">100BB: ${fmtUsd(tb.biUsd)} (${fmtY(tb.bi)}) / ${st.evBb >= 0 ? "+" : ""}${st.evBb}BB/日・最大損失3BI</div>
         </div>
         <div class="act-c" style="color:${ok?"#6ee7b7":"#fca5a5"};">${ok ? "着席 ▶" : !stakeOk ? "技術不足" : "資金不足"}</div>
       </button>`;
@@ -2738,6 +2748,8 @@ function handleClick(e) {
 
 document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener("click", handleClick);
+  document.addEventListener("dblclick", e => { e.preventDefault(); }, { passive: false });
+  document.addEventListener("gesturestart", e => { e.preventDefault(); }, { passive: false });
   window.addEventListener("resize", () => { if (S && !cCol) renderChart(); });
   renderTitleSaves();
 });
