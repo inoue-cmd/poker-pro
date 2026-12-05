@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WORLD POKER GRINDER v5.3.0</title>
+<title>WORLD POKER GRINDER v5.3.1</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -24,7 +24,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .tac:active{transform:scale(.97);opacity:.85;}
 
 /* Overflow protection */
-.card,.act-card,.mbox,.m-hdr,.m-body,.m-ftr,.list,.hdr-top,.hdr-money,.st-box,.p-slot,.banner{
+.card,.act-card,.mbox,.m-hdr,.m-body,.m-ftr,.list,.hdr-top,.hdr-money,.st-box,.p-slot,.banner,.inc-box,.yr-row{
   min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;
 }
 
@@ -194,6 +194,20 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .sk-fill{height:100%;background:linear-gradient(90deg,var(--sk),var(--em));transition:width .25s;}
 .wr-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;font-size:.66rem;}
 
+/* Annual Income Report */
+.inc-hero{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;margin-top:6px;padding:8px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--bd);}
+.inc-total{font-size:1.15rem;font-weight:900;}
+.inc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px;}
+.inc-box{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:.68rem;color:var(--sub);}
+.inc-box b{display:block;font-size:.8rem;margin-top:2px;color:var(--tx);}
+.yr-list{max-height:175px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-top:8px;}
+.yr-row{
+  width:100%;display:flex;justify-content:space-between;align-items:center;gap:6px;
+  padding:7px 9px;border-radius:8px;background:var(--bg2);border:1px solid var(--bd);
+  font-size:.72rem;text-align:left;
+}
+.yr-row.active{border-color:var(--gd);background:rgba(245,158,11,.13);}
+
 /* Checklist for Romance */
 .chk-list{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;background:var(--bg2);border-radius:8px;font-size:.72rem;}
 .chk-item{display:flex;justify-content:space-between;align-items:center;gap:6px;}
@@ -250,8 +264,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v5.3.0 ♠</h1>
-      <p>全12か国移住・世界ツアー・リアル勝率モデル・婚約結婚・資産形成</p>
+      <h1>♠ WORLD POKER GRINDER v5.3.1 ♠</h1>
+      <p>全12か国移住・世界ツアー・年別年収レポート・リアル勝率モデル</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -417,7 +431,6 @@ const AUTOSAVE_KEY = "wpg_v521_auto";
 const SLOT_KEYS = ["wpg_v521_s1", "wpg_v521_s2", "wpg_v521_s3"];
 const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
 
-// 1日=約250ハンド想定（標準偏差=1.1バイイン=110BB）
 const TABLES = {
   t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20 },
   t2:  { id:"t2",  sh:"$2/$5",     biUsd:500,   bi:75000,   lvl:32 },
@@ -592,7 +605,7 @@ const BABY_NAMES_F = ["ヒナタ","サクラ","メイ","ツムギ","エマ","ア
 // === MODULE: CORE ===
 let S = null;
 let tab = "grind", gSub = "cash", lSub = "daily", aSub = "stocks";
-let cMode = "bank", cCol = false, pMode = "daily", gDays = 1;
+let cMode = "bank", cCol = false, pMode = "daily", gDays = 1, careerYr = null;
 let wPlan = Array(7).fill(null), lastWPlan = null;
 let soundOn = true, audioCtx = null, cfCb = null;
 let entryEvId = null, entrySellPct = 0;
@@ -620,7 +633,6 @@ const randn = () => {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 
-// 標準正規分布の累積分布関数 Phi(z) 高精度近似
 function normalCdf(z) {
   const sign = z < 0 ? -1 : 1;
   const x = Math.abs(z) / Math.SQRT2;
@@ -629,19 +641,16 @@ function normalCdf(z) {
   return 0.5 * (1 + sign * y);
 }
 
-// 非ギャンブル収支（bank と evBank を同時に動かす）
 function changeCash(amount) {
   const v = Math.round(safeNum(amount, 0));
   S.bank = Math.round(S.bank + v);
   S.evBank = Math.round(S.evBank + v);
 }
 
-// キャッシュ卓のリアル勝率・期待値計算（UI表示と実戦ロジックで完全共有）
 function evalCashStats(tb) {
   const eff = getEffSkill().val;
   const diff = eff - tb.lvl;
-  const std = Math.round(tb.bi * 1.1); // 1日=約250ハンドの標準偏差(110BB)
-  // 推奨技術ぴったり(diff=0)で勝率53.2%、diff=-6で50.0%、どれだけ格下でも上限60.0%(z<=0.2533)
+  const std = Math.round(tb.bi * 1.1);
   const shifted = diff + 6;
   const z = shifted >= 0
     ? 0.2533 * Math.tanh(shifted / 18)
@@ -654,6 +663,30 @@ function evalCashStats(tb) {
   else if (winProb >= 53.0) { tier = "有利"; tierCls = "b-sk"; }
   else if (winProb < 49.0) { tier = "不利"; tierCls = "b-rd"; }
   return { eff, diff, std, z, winProb, ev, evBb, tier, tierCls };
+}
+
+function getYearSummary(yr) {
+  const d = (S.yStats && S.yStats[yr]) || { poker:0, other:0, baito:0, invest:0, tax:0, filed:false };
+  const poker = Math.round(safeNum(d.poker));
+  const baito = Math.round(safeNum(d.baito));
+  const invest = Math.round(safeNum(d.invest));
+  const other = Math.round(safeNum(d.other));
+  const total = poker + baito + invest + other;
+  const filed = !!d.filed;
+  const est = calcTax(poker, other + baito + invest, S.taxHome, S.accType);
+  const taxPaid = filed ? Math.round(safeNum(d.tax)) : (est.tax + est.fee);
+  const netAfterTax = total - taxPaid;
+  const ageAtYr = Math.max(18, S.age - (S.year - Number(yr)));
+  return { yr:Number(yr), ageAtYr, poker, baito, invest, other, total, filed, taxPaid, netAfterTax };
+}
+
+function getAllYearSummaries() {
+  yStat(S.year);
+  const yrs = Object.keys(S.yStats)
+    .map(k => parseInt(k, 10))
+    .filter(n => Number.isFinite(n))
+    .sort((a, b) => b - a);
+  return yrs.map(yr => getYearSummary(yr));
 }
 
 function sfx(tp) {
@@ -707,7 +740,7 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:530, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:531, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
@@ -718,7 +751,7 @@ function createInitialState(name, diff) {
     bracelets:0, titles:[], mttGross:0, mttBest:0, mttHist:[],
     careerPts:0, yearPts:0, poyWins:0, activeMtt:null,
     baitoSum:0,
-    yStats:{ 2026:{ poker:0, other:0, baito:0, invest:0 } },
+    yStats:{ 2026:{ poker:0, other:0, baito:0, invest:0, tax:0, filed:false } },
     hist:[{ d:1, b:cfg.b, nw:cfg.b, ev:cfg.b }],
     logs:[{ t:"1/1 キャリア開始！キャッシュ・トナメ・座学で世界を目指せ！", c:"event" }]
   };
@@ -754,6 +787,7 @@ function normalizeState(raw) {
   STOCKS_DEF.forEach(d => { if (!st.stocks[d.id]) st.stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   st.re = st.re || {}; st.biz = st.biz || {}; st.horses = st.horses || {}; st.tickets = st.tickets || {};
   st.yStats = st.yStats || {};
+  if (!st.yStats[st.year]) st.yStats[st.year] = { poker:0, other:0, baito:0, invest:0, tax:0, filed:false };
   if (!CITIES[st.city]) st.city = "tokyo";
   if (!CITIES[st.taxHome]) st.taxHome = "tokyo";
   return st;
@@ -761,7 +795,7 @@ function normalizeState(raw) {
 
 function resetUiToDefault() {
   tab = "grind"; gSub = "cash"; lSub = "daily"; aSub = "stocks";
-  pMode = "daily"; gDays = 1;
+  pMode = "daily"; gDays = 1; careerYr = null;
   wPlan = Array(7).fill(null); lastWPlan = null;
   document.getElementById("p-daily").classList.add("active");
   document.getElementById("p-weekly").classList.remove("active", "wk");
@@ -786,7 +820,7 @@ function loadKey(k) {
 }
 
 const yStat = (yr = S.year) => {
-  if (!S.yStats[yr]) S.yStats[yr] = { poker:0, other:0, baito:0, invest:0 };
+  if (!S.yStats[yr]) S.yStats[yr] = { poker:0, other:0, baito:0, invest:0, tax:0, filed:false };
   return S.yStats[yr];
 };
 const maxHpOf = age => age < 60 ? 100 : Math.max(55, 100 - (age - 59) * 2);
@@ -979,6 +1013,7 @@ function advanceOneDay() {
     HORSES.forEach(h => {
       if ((S.horses[h.id] || 0) > 0) {
         if (Math.random() < h.bust) {
+          yStat().invest -= S.horses[h.id];
           S.horses[h.id] = 0;
           addLog(`📉 若手出資: ${h.nm}が破産撤退しました…`, "loss");
         } else {
@@ -1021,40 +1056,48 @@ function advanceOneDay() {
   }
 
   if (S.month === 3 && S.dayNum === 31) {
-    const prev = yStat(S.year - 1);
-    const pokerInc = prev.poker || 0;
-    const otherInc = (prev.other || 0) + (prev.baito || 0) + (prev.invest || 0);
-    const { tax, fee } = calcTax(pokerInc, otherInc, S.taxHome, S.accType);
-    const totPay = tax + fee;
-    if (totPay > 0) {
-      changeCash(-totPay);
-      addLog(`🧾 確定申告(${CITIES[S.taxHome].fl}${CITIES[S.taxHome].ct}): 納税 ${fmtS(tax)}${fee ? `＋決算料${fmtS(fee)}` : ""}`, "event");
-    }
-    if (S.accType === "shady" && tax > 0 && Math.random() < .18) {
-      const pen = Math.round(tax * .4);
-      const ytLost = Math.round(S.ytSubs * .25);
-      changeCash(-pen);
-      S.net = clamp(S.net - 15, 0, 100);
-      S.ytSubs = Math.max(0, S.ytSubs - ytLost);
-      S.accType = "none";
-      addLog(`🚨 税務調査が入りました！追徴課税 ${fmtS(pen)}・人脈-15・YT-${ytLost.toLocaleString()}`, "loss");
-      sfx("alarm");
-      document.getElementById("audit-box").innerHTML = `
-        <div class="m-hdr"><h3>🚨 税務調査＆追徴課税</h3></div>
-        <div class="m-body">
-          <p style="font-size:.82rem;color:var(--sub);margin-top:0;">強引な節税コンサルの申告内容に税務調査が入り、重加算税が課されました。</p>
-          <div class="card" style="background:var(--bg2);font-size:.8rem;">
-            ・追徴課税：<strong>${fmtY(pen)}</strong><br>
-            ・人脈ダウン：<strong>-15</strong><br>
-            ・YouTube炎上：<strong>-${ytLost.toLocaleString()}人</strong>
+    const prevYr = S.year - 1;
+    const prev = S.yStats[prevYr];
+    if (prev) {
+      const pokerInc = prev.poker || 0;
+      const otherInc = (prev.other || 0) + (prev.baito || 0) + (prev.invest || 0);
+      const { tax, fee } = calcTax(pokerInc, otherInc, S.taxHome, S.accType);
+      const totPay = tax + fee;
+      prev.tax = totPay;
+      prev.filed = true;
+      if (totPay > 0) {
+        changeCash(-totPay);
+        addLog(`🧾 確定申告(${CITIES[S.taxHome].fl}${CITIES[S.taxHome].ct}): 納税 ${fmtS(tax)}${fee ? `＋決算料${fmtS(fee)}` : ""}`, "event");
+      }
+      if (S.accType === "shady" && tax > 0 && Math.random() < .18) {
+        const pen = Math.round(tax * .4);
+        const ytLost = Math.round(S.ytSubs * .25);
+        changeCash(-pen);
+        prev.tax += pen;
+        S.net = clamp(S.net - 15, 0, 100);
+        S.ytSubs = Math.max(0, S.ytSubs - ytLost);
+        S.accType = "none";
+        addLog(`🚨 税務調査が入りました！追徴課税 ${fmtS(pen)}・人脈-15・YT-${ytLost.toLocaleString()}`, "loss");
+        sfx("alarm");
+        document.getElementById("audit-box").innerHTML = `
+          <div class="m-hdr"><h3>🚨 税務調査＆追徴課税</h3></div>
+          <div class="m-body">
+            <p style="font-size:.82rem;color:var(--sub);margin-top:0;">強引な節税コンサルの申告内容に税務調査が入り、重加算税が課されました。</p>
+            <div class="card" style="background:var(--bg2);font-size:.8rem;">
+              ・追徴課税：<strong>${fmtY(pen)}</strong><br>
+              ・人脈ダウン：<strong>-15</strong><br>
+              ・YouTube炎上：<strong>-${ytLost.toLocaleString()}人</strong>
+            </div>
           </div>
-        </div>
-        <div class="m-ftr"><button type="button" class="btn-main tac" data-act="auditClose">受け入れる</button></div>`;
-      document.getElementById("audit-modal").classList.add("open");
+          <div class="m-ftr"><button type="button" class="btn-main tac" data-act="auditClose">受け入れる</button></div>`;
+        document.getElementById("audit-modal").classList.add("open");
+      }
     }
   }
 
   if (newYear) {
+    yStat(S.year);
+    if (careerYr === S.year - 1) careerYr = S.year;
     S.rom.kids.forEach(k => {
       k.age++;
       if (k.age >= 22 && !k.indep) {
@@ -1247,7 +1290,7 @@ function runAction(act, id, silent = false) {
       if (Math.random() < .12) {
         const fine = Math.round(pay * (3 + Math.random()));
         const actualLoss = Math.min(S.bank, fine);
-        changeCash(-actualLoss); S.net = clamp(S.net - 10, 0, 100); delta = -actualLoss;
+        changeCash(-actualLoss); yStat().baito -= actualLoss; S.net = clamp(S.net - 10, 0, 100); delta = -actualLoss;
         let deportTxt = "";
         if (S.city !== S.taxHome) { S.city = S.taxHome; S.abroadStreak = 0; deportTxt = `・${CITIES[S.taxHome].nm}へ強制送還`; aborted = true; }
         addLog(`🚨 深夜警備トラブル発生！報酬没収＆罰金${fmtS(-actualLoss)}・人脈-10${deportTxt}`, "loss");
@@ -1389,7 +1432,6 @@ function recordMttResult(evNm, place, field, grossPrize, mySharePct, ptsEarned, 
     if (myPrize > S.mttBest) S.mttBest = myPrize;
     S.recentMttBuzz = clamp(S.recentMttBuzz + (place === 1 ? 2.2 : place <= 9 ? 1.2 : .5), 0, 3);
   }
-  // バイインはエントリー時に計上済みなので、終了時は獲得賞金のみ年間ポーカー収支に加算
   yStat().poker += myPrize;
   if (ptsEarned > 0) { S.careerPts += ptsEarned; S.yearPts += ptsEarned; }
   if (place === 1) {
@@ -2127,10 +2169,52 @@ function renderAssets() {
 
 function renderCareer() {
   const el = document.getElementById("career-body");
-  const ys = yStat();
   const tc = CITIES[S.taxHome];
+  const allYrs = getAllYearSummaries();
+  if (!careerYr || !S.yStats[careerYr]) careerYr = S.year;
+  const sel = allYrs.find(y => y.yr === careerYr) || allYrs[0];
+  const bestYr = allYrs.reduce((best, cur) => (cur.total > best.total ? cur : best), allYrs[0]);
+  const careerSum = allYrs.reduce((s, y) => s + y.total, 0);
+  const valCol = v => v > 0 ? "#6ee7b7" : v < 0 ? "#fca5a5" : "var(--tx)";
+
+  const yrRowsHtml = allYrs.map(y => `
+    <button type="button" class="yr-row ${y.yr === sel.yr ? "active" : ""} tac" data-act="selCareerYr" data-val="${y.yr}">
+      <div><strong>${y.yr}年</strong> <span style="color:var(--sub);">(${y.ageAtYr}歳)</span>${y.yr === S.year ? ' <span class="badge b-sk">今年</span>' : ""}</div>
+      <div style="text-align:right;">
+        <strong style="color:${valCol(y.total)};">${fmtY(y.total, true)}</strong>
+        <div style="font-size:.62rem;color:var(--sub);">🃏 ${fmtS(y.poker, true)} / 他 ${fmtS(y.baito + y.invest + y.other, true)}</div>
+      </div>
+    </button>`).join("");
+
   el.innerHTML = `
-    <div class="cat-div" style="margin-top:0;">🏆 トロフィー＆世界ランキング</div>
+    <div class="cat-div" style="margin-top:0;">💰 年収・年別収支レポート</div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+        <strong>${sel.yr}年の年収（${sel.ageAtYr}歳）</strong>
+        <span class="badge ${sel.yr === S.year ? "b-sk" : sel.filed ? "b-em" : "b-gd"}">${sel.yr === S.year ? "進行中" : sel.filed ? "確定申告済" : "未申告"}</span>
+      </div>
+      <div class="inc-hero">
+        <span style="font-size:.74rem;color:var(--sub);">年間合計収支（税引前）</span>
+        <span class="inc-total" style="color:${valCol(sel.total)};">${fmtY(sel.total, true)}</span>
+      </div>
+      <div class="inc-grid">
+        <div class="inc-box">🃏 ポーカー収支<b style="color:${valCol(sel.poker)};">${fmtY(sel.poker, true)}</b></div>
+        <div class="inc-box">💼 労働・バイト<b style="color:${valCol(sel.baito)};">${fmtY(sel.baito, true)}</b></div>
+        <div class="inc-box">📊 投資・若手配当<b style="color:${valCol(sel.invest)};">${fmtY(sel.invest, true)}</b></div>
+        <div class="inc-box">🏢 事業・不動産・YT<b style="color:${valCol(sel.other)};">${fmtY(sel.other, true)}</b></div>
+      </div>
+      <div style="font-size:.7rem;color:var(--sub);margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+        <span>🧾 ${sel.filed ? "納税済" : "予想税額"}：<strong style="color:#fca5a5;">${fmtS(-sel.taxPaid)}</strong></span>
+        <span>💴 ${sel.filed ? "税引後手取り" : "税引後見込"}：<strong style="color:${valCol(sel.netAfterTax)};">${fmtY(sel.netAfterTax, true)}</strong></span>
+      </div>
+      <div style="font-size:.69rem;color:var(--sub);margin-top:6px;padding-top:6px;border-top:1px solid var(--bd);display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
+        <span>🏆 最高年収：<strong>${bestYr.yr}年 ${fmtS(bestYr.total, true)}</strong></span>
+        <span>📈 生涯累計：<strong>${fmtS(careerSum, true)}</strong></span>
+      </div>
+      ${allYrs.length > 1 ? `<div style="font-size:.68rem;color:var(--dim);margin-top:8px;">📅 年度をタップして年収詳細を切替</div><div class="yr-list">${yrRowsHtml}</div>` : ""}
+    </div>
+
+    <div class="cat-div">🏆 トロフィー＆世界ランキング</div>
     <div class="card" style="font-size:.78rem;line-height:1.6;">
       世界ランク：<strong>${getRankText()}</strong>（通算 ${S.careerPts}pt / 今年 ${S.yearPts}pt / POY ${S.poyWins}回）<br>
       ゴールドブレスレット：<strong>${S.bracelets}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong><br>
@@ -2144,8 +2228,7 @@ function renderCareer() {
 
     <div class="cat-div">🌍 税金・移住・生活管理</div>
     <div class="card" style="font-size:.76rem;">
-      現在の税務居住地：<strong>${tc.fl} ${tc.ct}（${tc.taxLbl}）</strong><br>
-      今年の課税対象：ポーカー ${fmtS(ys.poker, true)} / その他 ${fmtS(ys.other + ys.baito + ys.invest, true)}
+      現在の税務居住地：<strong>${tc.fl} ${tc.ct}（${tc.taxLbl}）</strong>
       <div class="btn-row">
         <button type="button" class="chip ${S.accType==="none"?"c-sk":"c-dk"} tac" data-act="setAcc" data-val="none">契約なし<br><span style="font-size:.6rem;">¥0</span></button>
         <button type="button" class="chip ${S.accType==="honest"?"c-gd":"c-dk"} tac" data-act="setAcc" data-val="honest">👔 堅実税理士<br><span style="font-size:.6rem;">週2.5万・税-12%</span></button>
@@ -2271,6 +2354,9 @@ function handleClick(e) {
     } else if (act === "grindDays") {
       gDays = parseInt(val, 10) || 1;
       renderGrind();
+    } else if (act === "selCareerYr") {
+      careerYr = parseInt(val, 10) || S.year;
+      renderCareer();
     } else if (act === "tab") {
       tab = val;
       document.querySelectorAll(".nbtn").forEach(b => b.classList.toggle("active", b.dataset.val === val));
@@ -2610,6 +2696,8 @@ function handleClick(e) {
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "retire") {
       const nw = getNetWorth(), rk = getWorldRank();
+      const allYrs = getAllYearSummaries();
+      const bestYr = allYrs.reduce((b, c) => (c.total > b.total ? c : b), allYrs[0]);
       const hallOfFame = (S.bracelets >= 1 || (rk && rk <= 10) || S.poyWins >= 1) && nw >= 1e8;
       let rank = "D", ttl = "波乱万丈のグラインダー";
       if (hallOfFame || nw >= 5e8) { rank = "S"; ttl = hallOfFame ? "👑 ポーカー殿堂入り・伝説の王者" : "👑 世界を制した伝説の億万長者プロ"; }
@@ -2621,6 +2709,7 @@ function handleClick(e) {
       document.getElementById("ret-body").innerHTML = `
         <strong>${escHtml(S.name)}（引退時 ${S.age}歳 / 稼働 ${S.day}日）</strong><br><br>
         ・最終総資産：<strong>${fmtY(nw)}</strong><br>
+        ・最高年収：<strong>${bestYr.yr}年 ${fmtY(bestYr.total, true)}</strong><br>
         ・世界ランキング：<strong>${getRankText()}</strong>（通算 ${S.careerPts||0}pt / POY ${S.poyWins||0}回）<br>
         ・獲得ブレスレット：<strong>${S.bracelets||0}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong><br>
         ・生涯トナメ獲得賞金：<strong>${fmtS(S.mttGross||0)}</strong><br>
