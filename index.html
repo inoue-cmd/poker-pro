@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WORLD POKER GRINDER v5.2.3</title>
+<title>WORLD POKER GRINDER v5.3.0</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -23,7 +23,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .tac{transition:transform .08s,opacity .12s;}
 .tac:active{transform:scale(.97);opacity:.85;}
 
-/* Overflow protection for all flex/grid containers */
+/* Overflow protection */
 .card,.act-card,.mbox,.m-hdr,.m-body,.m-ftr,.list,.hdr-top,.hdr-money,.st-box,.p-slot,.banner{
   min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;
 }
@@ -113,8 +113,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .top-tools{padding:8px 10px 0;display:flex;flex-direction:column;gap:8px;width:100%;}
 .chart-hdr{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;}
 .c-tabs{display:flex;gap:4px;flex-wrap:wrap;}
-.c-tab{padding:3px 8px;border-radius:6px;font-size:.68rem;background:var(--bg2);color:var(--sub);border:1px solid var(--bd);}
-.c-tab.active{background:var(--gd);color:#0b1120;border-color:var(--gd);font-weight:700;}
+.c-tab,.d-tab{padding:3px 8px;border-radius:6px;font-size:.68rem;background:var(--bg2);color:var(--sub);border:1px solid var(--bd);}
+.c-tab.active,.d-tab.active{background:var(--gd);color:#0b1120;border-color:var(--gd);font-weight:700;}
 #c-body.collapsed{display:none;}
 #chart-cv{width:100%;height:105px;display:block;background:var(--bg2);border-radius:8px;}
 .log-box{
@@ -141,7 +141,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 }
 .qrest-btn.urgent.spa{background:rgba(245,158,11,.22);border-color:var(--gd);color:#fde68a;}
 
-/* Weekly Planner 4-col wrap grid */
+/* Weekly Planner */
 .plan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px;width:100%;}
 .p-slot{
   background:var(--bg2);border:1px dashed var(--bd);border-radius:7px;padding:6px 4px;
@@ -192,6 +192,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .act-c{font-weight:800;font-size:.76rem;text-align:right;flex-shrink:0;}
 .sk-bar{width:100%;height:5px;background:#1e293b;border-radius:3px;overflow:hidden;margin-top:5px;}
 .sk-fill{height:100%;background:linear-gradient(90deg,var(--sk),var(--em));transition:width .25s;}
+.wr-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;font-size:.66rem;}
 
 /* Checklist for Romance */
 .chk-list{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;background:var(--bg2);border-radius:8px;font-size:.72rem;}
@@ -215,6 +216,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   display:none;align-items:center;justify-content:center;padding:12px;
 }
 .modal.open{display:flex;}
+#audit-modal,#birth-modal{z-index:1050;}
+#cf-modal{z-index:1080;}
 .mbox{
   width:100%;max-width:460px;max-height:88dvh;
   display:flex;flex-direction:column;overflow:hidden;
@@ -247,8 +250,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v5.2.3 ♠</h1>
-      <p>全12か国移住・世界ツアー・座学上限・婚約結婚・資産形成</p>
+      <h1>♠ WORLD POKER GRINDER v5.3.0 ♠</h1>
+      <p>全12か国移住・世界ツアー・リアル勝率モデル・婚約結婚・資産形成</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -414,15 +417,16 @@ const AUTOSAVE_KEY = "wpg_v521_auto";
 const SLOT_KEYS = ["wpg_v521_s1", "wpg_v521_s2", "wpg_v521_s3"];
 const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
 
+// 1日=約250ハンド想定（標準偏差=1.1バイイン=110BB）
 const TABLES = {
-  t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20, std:18000 },
-  t2:  { id:"t2",  sh:"$2/$5",     biUsd:500,   bi:75000,   lvl:32, std:45000 },
-  t5:  { id:"t5",  sh:"$5/$10",    biUsd:1000,  bi:150000,  lvl:46, std:95000 },
-  t10: { id:"t10", sh:"$10/$20",   biUsd:2000,  bi:300000,  lvl:58, std:190000 },
-  t25: { id:"t25", sh:"$25/$50",   biUsd:5000,  bi:750000,  lvl:70, std:480000 },
-  t50: { id:"t50", sh:"$50/$100",  biUsd:10000, bi:1500000, lvl:80, std:950000 },
-  t100:{ id:"t100",sh:"$100/$200", biUsd:20000, bi:3000000, lvl:88, std:1900000 },
-  t200:{ id:"t200",sh:"$200/$400", biUsd:40000, bi:6000000, lvl:94, std:3800000 }
+  t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20 },
+  t2:  { id:"t2",  sh:"$2/$5",     biUsd:500,   bi:75000,   lvl:32 },
+  t5:  { id:"t5",  sh:"$5/$10",    biUsd:1000,  bi:150000,  lvl:46 },
+  t10: { id:"t10", sh:"$10/$20",   biUsd:2000,  bi:300000,  lvl:58 },
+  t25: { id:"t25", sh:"$25/$50",   biUsd:5000,  bi:750000,  lvl:70 },
+  t50: { id:"t50", sh:"$50/$100",  biUsd:10000, bi:1500000, lvl:80 },
+  t100:{ id:"t100",sh:"$100/$200", biUsd:20000, bi:3000000, lvl:88 },
+  t200:{ id:"t200",sh:"$200/$400", biUsd:40000, bi:6000000, lvl:94 }
 };
 
 const CITIES = {
@@ -616,6 +620,42 @@ const randn = () => {
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
 };
 
+// 標準正規分布の累積分布関数 Phi(z) 高精度近似
+function normalCdf(z) {
+  const sign = z < 0 ? -1 : 1;
+  const x = Math.abs(z) / Math.SQRT2;
+  const t = 1 / (1 + 0.3275911 * x);
+  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+  return 0.5 * (1 + sign * y);
+}
+
+// 非ギャンブル収支（bank と evBank を同時に動かす）
+function changeCash(amount) {
+  const v = Math.round(safeNum(amount, 0));
+  S.bank = Math.round(S.bank + v);
+  S.evBank = Math.round(S.evBank + v);
+}
+
+// キャッシュ卓のリアル勝率・期待値計算（UI表示と実戦ロジックで完全共有）
+function evalCashStats(tb) {
+  const eff = getEffSkill().val;
+  const diff = eff - tb.lvl;
+  const std = Math.round(tb.bi * 1.1); // 1日=約250ハンドの標準偏差(110BB)
+  // 推奨技術ぴったり(diff=0)で勝率53.2%、diff=-6で50.0%、どれだけ格下でも上限60.0%(z<=0.2533)
+  const shifted = diff + 6;
+  const z = shifted >= 0
+    ? 0.2533 * Math.tanh(shifted / 18)
+    : 0.52 * Math.tanh(shifted / 22);
+  const winProb = clamp(normalCdf(z) * 100, 28, 60.0);
+  const ev = Math.round(z * std);
+  const evBb = +(z * 110).toFixed(1);
+  let tier = "互角", tierCls = "b-gd";
+  if (winProb >= 57.5) { tier = "大有利"; tierCls = "b-em"; }
+  else if (winProb >= 53.0) { tier = "有利"; tierCls = "b-sk"; }
+  else if (winProb < 49.0) { tier = "不利"; tierCls = "b-rd"; }
+  return { eff, diff, std, z, winProb, ev, evBb, tier, tierCls };
+}
+
 function sfx(tp) {
   if (!soundOn) return;
   try {
@@ -667,13 +707,13 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:523, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:530, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
-    bank:cfg.b, evBank:cfg.b, debt:0,
+    bank:cfg.b, evBank:cfg.b, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
     ytSubs:0, ytWkPosts:0, recentMttBuzz:0,
     life:"normal", accType:"none", staking:false,
-    stocks, re:{}, biz:{}, items:[], horses:{}, tickets:{},
+    stocks, re:{}, biz:{}, items:[], itemBonus:{}, horses:{}, tickets:{},
     rom:{ pid:null, aff:0, datingDays:0, proposeCooldown:0, engaged:false, married:false, div:0, familyPlan:false, pregDays:0, kids:[], pendingBirth:null },
     bracelets:0, titles:[], mttGross:0, mttBest:0, mttHist:[],
     careerPts:0, yearPts:0, poyWins:0, activeMtt:null,
@@ -695,6 +735,7 @@ function normalizeState(raw) {
   st.bank = safeNum(st.bank, base.bank);
   st.evBank = safeNum(st.evBank, st.bank);
   st.debt = Math.max(0, safeNum(st.debt, 0));
+  st.makeup = Math.max(0, safeNum(st.makeup, 0));
   st.age = Math.max(18, Math.floor(safeNum(st.age, 22)));
   st.hp = clamp(st.hp, 0, maxHpOf(st.age));
   st.hap = clamp(st.hap, 0, 100);
@@ -704,6 +745,7 @@ function normalizeState(raw) {
   if (!Array.isArray(st.rom.kids)) st.rom.kids = [];
   if (!Array.isArray(st.visitedCities) || !st.visitedCities.length) st.visitedCities = [st.city || "tokyo"];
   if (!Array.isArray(st.items)) st.items = [];
+  st.itemBonus = (raw.itemBonus && typeof raw.itemBonus === "object") ? raw.itemBonus : {};
   if (!Array.isArray(st.titles)) st.titles = [];
   if (!Array.isArray(st.mttHist)) st.mttHist = [];
   if (!Array.isArray(st.hist) || !st.hist.length) st.hist = [{ d:st.day, b:st.bank, nw:st.bank, ev:st.evBank }];
@@ -715,6 +757,19 @@ function normalizeState(raw) {
   if (!CITIES[st.city]) st.city = "tokyo";
   if (!CITIES[st.taxHome]) st.taxHome = "tokyo";
   return st;
+}
+
+function resetUiToDefault() {
+  tab = "grind"; gSub = "cash"; lSub = "daily"; aSub = "stocks";
+  pMode = "daily"; gDays = 1;
+  wPlan = Array(7).fill(null); lastWPlan = null;
+  document.getElementById("p-daily").classList.add("active");
+  document.getElementById("p-weekly").classList.remove("active", "wk");
+  document.querySelectorAll(".nbtn").forEach(b => b.classList.toggle("active", b.dataset.val === "grind"));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("active", p.id === "pane-grind"));
+  document.querySelectorAll("#pane-grind .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === "cash"));
+  document.querySelectorAll("#pane-life .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === "daily"));
+  document.querySelectorAll("#pane-assets .sub-tab").forEach(b => b.classList.toggle("active", b.dataset.val === "stocks"));
 }
 
 function saveKey(k, silent = true) {
@@ -857,15 +912,24 @@ function calcTax(pokerInc, otherInc, homeId, accType) {
   return { tax: Math.round(tax), fee: Math.round(fee) };
 }
 
-function checkDivorce() {
-  if (!S.rom.married || S.rom.aff > 0) return;
+function checkRelationshipEnd() {
+  if (!S.rom.pid || S.rom.aff > 0) return;
   const p = getPartner();
-  const split = Math.max(0, Math.round(S.bank * .4));
-  S.bank -= split; S.evBank -= split;
-  S.rom.married = false; S.rom.engaged = false; S.rom.pid = null; S.rom.aff = 0; S.rom.datingDays = 0; S.rom.div++; S.rom.pregDays = 0;
-  S.hap = clamp(S.hap - 25, 0, 100);
-  addLog(`💔 ${p ? p.nm : "配偶者"}と離婚成立…財産分与 ${fmtS(-split)}`, "loss");
-  sfx("alarm");
+  if (S.rom.married) {
+    const split = Math.max(0, Math.round(S.bank * .4));
+    changeCash(-split);
+    S.rom.married = false; S.rom.engaged = false; S.rom.pid = null; S.rom.aff = 0;
+    S.rom.datingDays = 0; S.rom.proposeCooldown = 0; S.rom.div++; S.rom.pregDays = 0;
+    S.hap = clamp(S.hap - 25, 0, 100);
+    addLog(`💔 ${p ? p.nm : "配偶者"}と離婚成立…財産分与 ${fmtS(-split)}`, "loss");
+    sfx("alarm");
+  } else {
+    S.rom.engaged = false; S.rom.pid = null; S.rom.aff = 0;
+    S.rom.datingDays = 0; S.rom.proposeCooldown = 0;
+    S.hap = clamp(S.hap - 15, 0, 100);
+    addLog(`💔 愛情が冷めきり、${p ? p.nm : "パートナー"}と破局しました…`, "loss");
+    sfx("loss");
+  }
 }
 
 function advanceOneDay() {
@@ -879,7 +943,7 @@ function advanceOneDay() {
   }
 
   if (S.city !== S.taxHome && !(S.re["home_" + S.city] > 0)) {
-    S.bank -= CITIES[S.city].hotel;
+    changeCash(-CITIES[S.city].hotel);
   }
   if (S.city !== S.taxHome) S.abroadStreak++; else S.abroadStreak = 0;
   if (S.rom.pid && !S.rom.married) S.rom.datingDays++;
@@ -897,7 +961,7 @@ function advanceOneDay() {
     S.rom.kids.forEach(k => {
       if (!k.indep) wkCost += k.age < 6 ? 12000 : k.age < 12 ? 18000 : k.age < 18 ? 28000 : 42000;
     });
-    S.bank -= wkCost;
+    changeCash(-wkCost);
     S.hap = clamp(S.hap + lf.hap, 0, 100);
     if (S.debt > 0) S.debt = Math.round(S.debt * 1.006);
 
@@ -905,7 +969,7 @@ function advanceOneDay() {
     REAL_ESTATE.forEach(r => { if (r.wk) pass += (S.re[r.id] || 0) * r.wk; });
     BUSINESSES.forEach(b => { pass += (S.biz[b.id] || 0) * b.wk; });
     if (S.ytSubs >= 10000) pass += Math.min(350000, Math.round((S.ytSubs / 10000) * 18000));
-    if (pass > 0) { S.bank += pass; S.evBank += pass; yStat().other += pass; }
+    if (pass > 0) { changeCash(pass); yStat().other += pass; }
 
     STOCKS_DEF.forEach(d => {
       const st = S.stocks[d.id];
@@ -919,7 +983,7 @@ function advanceOneDay() {
           addLog(`📉 若手出資: ${h.nm}が破産撤退しました…`, "loss");
         } else {
           const ret = Math.round(h.wkMin + Math.random() * (h.wkMax - h.wkMin));
-          S.bank += ret; S.evBank += ret; yStat().invest += ret;
+          changeCash(ret); yStat().invest += ret;
         }
       }
     });
@@ -939,7 +1003,7 @@ function advanceOneDay() {
           sfx("fanfare");
         }
       }
-      checkDivorce();
+      checkRelationshipEnd();
     }
   }
 
@@ -949,7 +1013,7 @@ function advanceOneDay() {
       const hc = CITIES[S.taxHome];
       const present = S.city === S.taxHome;
       const g = Math.random() < .5 ? "M" : "F";
-      S.bank -= hc.birth;
+      changeCash(-hc.birth);
       if (present) { S.rom.aff = clamp(S.rom.aff + 18, 0, 100); S.hap = clamp(S.hap + 20, 0, 100); }
       else { S.rom.aff = clamp(S.rom.aff - 45, 0, 100); S.hap = clamp(S.hap - 10, 0, 100); }
       S.rom.pendingBirth = { gender:g, present, cost:hc.birth, bornYear:S.year, bornMonth:S.month, bornDay:S.dayNum };
@@ -963,13 +1027,13 @@ function advanceOneDay() {
     const { tax, fee } = calcTax(pokerInc, otherInc, S.taxHome, S.accType);
     const totPay = tax + fee;
     if (totPay > 0) {
-      S.bank -= totPay; S.evBank -= totPay;
+      changeCash(-totPay);
       addLog(`🧾 確定申告(${CITIES[S.taxHome].fl}${CITIES[S.taxHome].ct}): 納税 ${fmtS(tax)}${fee ? `＋決算料${fmtS(fee)}` : ""}`, "event");
     }
     if (S.accType === "shady" && tax > 0 && Math.random() < .18) {
       const pen = Math.round(tax * .4);
       const ytLost = Math.round(S.ytSubs * .25);
-      S.bank -= pen; S.evBank -= pen;
+      changeCash(-pen);
       S.net = clamp(S.net - 15, 0, 100);
       S.ytSubs = Math.max(0, S.ytSubs - ytLost);
       S.accType = "none";
@@ -1011,6 +1075,21 @@ function advanceOneDay() {
   if (S.hist.length > 90) S.hist.shift();
 }
 
+function handleExhaustion(silent) {
+  if (S.hp > 0) return false;
+  const medCost = 10000;
+  changeCash(-medCost);
+  S.hp = clamp(40, 0, maxHpOf(S.age));
+  S.hap = clamp(S.hap - 5, 0, 100);
+  addLog(`🚑 過労ダウン！1日強制休養しました（医療費 -¥1万 / HP回復40 / 幸福-5）`, "loss");
+  if (!silent) {
+    toast("🚑 体力0で過労ダウン！1日強制休養しました");
+    sfx("alarm");
+  }
+  advanceOneDay();
+  return true;
+}
+
 function runAction(act, id, silent = false) {
   const fail = reason => {
     if (!silent) toast(reason);
@@ -1023,28 +1102,49 @@ function runAction(act, id, silent = false) {
 
   if (act === "cash") {
     const tb = TABLES[id];
-    if (!tb) return fail("対象テーブルが見つかりません");
-    if (!S.staking && S.bank < tb.bi) return fail(`${tb.sh}の100BB（${fmtS(tb.bi)}）分の資金が不足しています`);
-    const eff = getEffSkill().val;
-    const edge = (eff - tb.lvl) * .009;
-    const ev = Math.round(tb.bi * edge);
-    let res = Math.round(ev + randn() * tb.std);
+    if (!tb || !CITIES[S.city].tb.includes(id)) return fail("現在の都市にはそのレートの卓がありません");
+    const st = evalCashStats(tb);
     if (S.staking) {
-      res = res < 0 ? 0 : Math.round(res * .5);
-    } else if (res < -S.bank) {
-      res = -S.bank;
+      if (st.eff < tb.lvl - 5) return fail(`ステーキング契約は実効技術${tb.lvl - 5}以上の卓のみ稼働できます`);
+    } else if (S.bank < tb.bi) {
+      return fail(`${tb.sh}の100BB（${fmtS(tb.bi)}）分の資金が不足しています`);
     }
-    S.bank = Math.round(S.bank + res);
-    S.evBank = Math.round(S.evBank + (S.staking ? Math.max(0, Math.round(ev * .5)) : ev));
-    yStat().poker += res; delta = res;
+
+    let rawRes = Math.round(st.ev + randn() * st.std);
+    const maxLoss = Math.min(S.staking ? tb.bi * 3 : S.bank, tb.bi * 3);
+    if (rawRes < -maxLoss) rawRes = -maxLoss;
+
+    let playerDelta = rawRes;
+    let evDelta = st.ev;
+    let stakeNote = "";
+
+    if (S.staking) {
+      if (rawRes < 0) {
+        S.makeup += Math.abs(rawRes);
+        playerDelta = 0;
+        stakeNote = ` [負債持越 ${fmtS(S.makeup)}]`;
+      } else {
+        const payMk = Math.min(S.makeup, rawRes);
+        S.makeup -= payMk;
+        const netProfit = rawRes - payMk;
+        playerDelta = Math.round(netProfit * 0.5);
+        stakeNote = payMk > 0 ? ` [持越返済${fmtS(payMk)}]` : " [50%配分]";
+      }
+      evDelta = Math.round(st.ev * 0.5);
+    }
+
+    S.bank = Math.round(S.bank + playerDelta);
+    S.evBank = Math.round(S.evBank + evDelta);
+    yStat().poker += playerDelta;
+    delta = playerDelta;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     const rawSk = 0.1 + Math.random() * 0.2;
     const prevSk = S.skill;
     S.skill = clamp(+(S.skill + rawSk).toFixed(2), 1, 100);
     skGain = +(S.skill - prevSk).toFixed(2);
     if (!silent) {
-      addLog(`💵 キャッシュ ${tb.sh}: ${fmtY(res, true)}${skGain > 0 ? ` / 技術+${skGain.toFixed(1)}` : ""}`, res >= 0 ? "win" : "loss");
-      floatDelta(res); floatSkill(skGain); sfx(res >= 0 ? "win" : "loss");
+      addLog(`💵 キャッシュ ${tb.sh}(勝率${st.winProb.toFixed(1)}%): ${fmtY(playerDelta, true)}${stakeNote}${skGain > 0 ? ` / 技術+${skGain.toFixed(1)}` : ""}`, playerDelta >= 0 ? "win" : "loss");
+      floatDelta(playerDelta); floatSkill(skGain); sfx(playerDelta >= 0 ? "win" : "loss");
     }
   }
   else if (act === "dailyMtt") {
@@ -1054,24 +1154,39 @@ function runAction(act, id, silent = false) {
     const disc = S.ytSubs >= 100000 ? .8 : 1;
     const biYen = Math.round(m.biUsd * FX * disc);
     if (S.bank < biYen) return fail(`バイイン資金（${fmtS(biYen)}）が不足しています`);
-    S.bank = Math.round(S.bank - biYen); S.evBank = Math.round(S.evBank - biYen);
+
+    S.bank = Math.round(S.bank - biYen);
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     const eff = getEffSkill().val;
-    const skillEdge = (eff - m.lvl) * (m.tp === "deep" ? .012 : m.tp === "turbo" ? .005 : .008);
-    const itmProb = clamp(.15 + skillEdge, .06, .35);
+    const skillEdge = (eff - m.lvl) * (m.tp === "deep" ? .011 : m.tp === "turbo" ? .005 : .008);
+    const itmProb = clamp(.15 + skillEdge, .06, .34);
+    const roiEv = clamp(-0.10 + (eff - m.lvl) * 0.014, -0.45, 0.35);
+    S.evBank = Math.round(S.evBank + Math.round(biYen * roiEv));
+
+    const pool = Math.round(biYen * m.field * 0.9);
+    const firstPrize = Math.round(pool * 0.26);
+    const ftPrize = Math.min(Math.round(firstPrize * 0.45), Math.max(Math.round(biYen * 4.5), Math.round(pool * 0.09)));
+    const minItmMax = Math.max(Math.round(biYen * 2.2), Math.round(ftPrize * 0.7));
     let prize = 0, place = Math.round(m.field * (.35 + Math.random() * .6)), bty = 0;
+
     if (m.tp === "mystery" && Math.random() < .28) {
-      const mult = Math.random() < .08 ? 8 : Math.random() < .3 ? 2.5 : .7;
+      const mult = Math.random() < .08 ? 6 : Math.random() < .3 ? 2.2 : .7;
       bty = Math.round(biYen * mult);
     }
     if (Math.random() < itmProb) {
       const r = Math.random();
-      if (r < .06 + Math.max(0, skillEdge * .2)) { place = 1; prize = Math.round(biYen * m.field * .24); }
-      else if (r < .22) { place = 2 + Math.floor(Math.random() * 4); prize = Math.round(biYen * m.field * .08); }
-      else { place = Math.max(6, Math.round(m.field * (.05 + Math.random() * .1))); prize = Math.round(biYen * (1.8 + Math.random() * 2.2)); }
+      if (r < .06 + Math.max(0, skillEdge * .18)) {
+        place = 1; prize = firstPrize;
+      } else if (r < .24) {
+        place = 2 + Math.floor(Math.random() * 4); prize = ftPrize;
+      } else {
+        place = Math.max(6, Math.round(m.field * (.06 + Math.random() * .1)));
+        const lo = Math.round(biYen * 1.6);
+        prize = Math.round(lo + Math.random() * Math.max(0, minItmMax - lo));
+      }
     }
     const gross = prize + bty;
-    S.bank = Math.round(S.bank + gross); S.evBank = Math.round(S.evBank + gross);
+    S.bank = Math.round(S.bank + gross);
     yStat().poker += (gross - biYen); delta = gross - biYen;
     const rawSk = 0.15 + Math.random() * 0.25;
     const prevSk = S.skill;
@@ -1094,8 +1209,7 @@ function runAction(act, id, silent = false) {
     if (S.skill >= tier.cap) return fail(`${tier.sh}の上限（技術${tier.cap.toFixed(1)}）に達しています`);
     if (S.skill < tier.reqSk) return fail(`${tier.sh}には技術${tier.reqSk}以上が必要です`);
     if (S.bank < tier.cost) return fail(`座学費用（${fmtS(tier.cost)}）が不足しています`);
-    S.bank = Math.round(S.bank - tier.cost);
-    S.evBank = Math.round(S.evBank - tier.cost);
+    changeCash(-tier.cost);
     delta = -tier.cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     const rawG = tier.minG + Math.random() * (tier.maxG - tier.minG);
@@ -1112,19 +1226,19 @@ function runAction(act, id, silent = false) {
   else if (act === "work") {
     const base = CITIES[S.city].work;
     if (id === "local") {
-      S.bank += base; S.evBank += base; S.baitoSum += base; yStat().baito += base; delta = base;
+      changeCash(base); S.baitoSum += base; yStat().baito += base; delta = base;
       S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
       if (!silent) { addLog(`💼 現地アルバイト: ${fmtY(base, true)}`, "win"); floatDelta(delta); sfx("win"); }
     } else if (id === "dealer") {
       if (S.skill < 35) return fail("現地ディーラーには技術35以上が必要です");
       const pay = Math.round(base * 1.6);
-      S.bank += pay; S.evBank += pay; S.baitoSum += pay; yStat().baito += pay; delta = pay;
+      changeCash(pay); S.baitoSum += pay; yStat().baito += pay; delta = pay;
       S.net = clamp(S.net + .8, 0, 100); S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
       if (!silent) { addLog(`🃏 現地ディーラー: ${fmtY(pay, true)}・人脈+0.8`, "win"); floatDelta(delta); sfx("win"); }
     } else if (id === "coach") {
       if (S.skill < 50 && S.ytSubs < 1000) return fail("オンライン指導には技術50またはYT登録1,000人以上が必要です");
       const pay = clamp(Math.round(15000 + S.skill * 450 + Math.min(30000, S.ytSubs * .4)), 15000, 85000);
-      S.bank += pay; S.evBank += pay; S.baitoSum += pay; yStat().baito += pay; delta = pay;
+      changeCash(pay); S.baitoSum += pay; yStat().baito += pay; delta = pay;
       S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
       if (!silent) { addLog(`💻 オンラインコーチング: ${fmtY(pay, true)}`, "win"); floatDelta(delta); sfx("win"); }
     } else if (id === "night") {
@@ -1132,13 +1246,14 @@ function runAction(act, id, silent = false) {
       S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
       if (Math.random() < .12) {
         const fine = Math.round(pay * (3 + Math.random()));
-        S.bank = Math.max(0, S.bank - fine); S.evBank -= fine; S.net = clamp(S.net - 10, 0, 100); delta = -fine;
+        const actualLoss = Math.min(S.bank, fine);
+        changeCash(-actualLoss); S.net = clamp(S.net - 10, 0, 100); delta = -actualLoss;
         let deportTxt = "";
         if (S.city !== S.taxHome) { S.city = S.taxHome; S.abroadStreak = 0; deportTxt = `・${CITIES[S.taxHome].nm}へ強制送還`; aborted = true; }
-        addLog(`🚨 深夜警備トラブル発生！報酬没収＆罰金${fmtS(-fine)}・人脈-10${deportTxt}`, "loss");
+        addLog(`🚨 深夜警備トラブル発生！報酬没収＆罰金${fmtS(-actualLoss)}・人脈-10${deportTxt}`, "loss");
         if (!silent) { floatDelta(delta); sfx("alarm"); }
       } else {
-        S.bank += pay; S.evBank += pay; S.baitoSum += pay; yStat().baito += pay; delta = pay;
+        changeCash(pay); S.baitoSum += pay; yStat().baito += pay; delta = pay;
         if (!silent) { addLog(`🌙 高リスク深夜警備: ${fmtY(pay, true)}`, "win"); floatDelta(delta); sfx("win"); }
       }
     } else {
@@ -1148,7 +1263,7 @@ function runAction(act, id, silent = false) {
   else if (act === "rest") {
     const cost = id === "spa" ? 25000 : 0;
     if (cost && S.bank < cost) return fail("スパ休養の資金（¥2.5万）が不足しています");
-    S.bank -= cost; S.evBank -= cost; delta = -cost;
+    changeCash(-cost); delta = -cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     S.hap = clamp(S.hap + (id === "spa" ? 6 : 2), 0, 100);
     if (!silent) { addLog(`🛌 ${id === "spa" ? "高級スパ休養" : "休養"}: 体力+${hpDelta}`, "info"); if (delta) floatDelta(delta); }
@@ -1156,7 +1271,7 @@ function runAction(act, id, silent = false) {
   else if (act === "net") {
     const cost = 30000;
     if (S.bank < cost) return fail("交流会の資金（¥3万）が不足しています");
-    S.bank -= cost; S.evBank -= cost; delta = -cost;
+    changeCash(-cost); delta = -cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     S.net = clamp(S.net + 2.5, 0, 100);
     if (!silent) { addLog(`🥂 ポーカー界交流会: 人脈+2.5 (${fmtS(-cost)})`, "info"); floatDelta(delta); }
@@ -1180,7 +1295,7 @@ function runAction(act, id, silent = false) {
     const isLux = id === "lux";
     const cost = isLux ? p.luxCost : p.dateCost;
     if (S.bank < cost) return fail(`デート代（${fmtS(cost)}）が不足しています`);
-    S.bank -= cost; S.evBank -= cost; delta = -cost;
+    changeCash(-cost); delta = -cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     const affUp = isLux ? 14 : 8, hapUp = isLux ? 10 : 6;
     S.rom.aff = clamp(S.rom.aff + affUp, 0, 100);
@@ -1191,7 +1306,7 @@ function runAction(act, id, silent = false) {
     if (!CITIES[id]) return fail("渡航先が見つかりません");
     const cost = getFlightCost(S.city, id);
     if (S.bank < cost) return fail(`航空券代（${fmtS(cost)}）が不足しています`);
-    S.bank -= cost; S.evBank -= cost; delta = -cost;
+    changeCash(-cost); delta = -cost;
     S.city = id; S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     if (!S.visitedCities.includes(id)) S.visitedCities.push(id);
     if (!silent) { addLog(`✈️ ${CITIES[id].fl}${CITIES[id].nm}へ移動しました（-${fmtS(cost)}）`, "event"); floatDelta(delta); }
@@ -1201,6 +1316,10 @@ function runAction(act, id, silent = false) {
   }
 
   advanceOneDay();
+  if (handleExhaustion(silent)) {
+    aborted = true;
+    delta -= 10000;
+  }
   if (!silent && S.rom.pendingBirth) openBirthModal();
   return { ok:true, delta, skGain, aborted };
 }
@@ -1228,12 +1347,13 @@ function execActionOrPlan(act, id, label) {
     const r = runAction(act, id, times > 1);
     if (!r.ok) { stopReason = r.reason || "実行条件を満たしていません"; break; }
     tot += safeNum(r.delta); totSk += safeNum(r.skGain); ran++;
-    if (r.aborted || S.rom.pendingBirth) break;
+    if (r.aborted) { stopReason = "過労ダウンまたはアクシデントで中断"; break; }
+    if (S.rom.pendingBirth) break;
   }
   if (ran === 0 && stopReason) {
     toast(stopReason);
   } else if (times > 1 && ran > 0) {
-    addLog(`💵 ${TABLES[id].sh} ${ran}日連続稼働: ${fmtY(tot, true)} / 技術+${totSk.toFixed(1)}${stopReason ? `（中断:${stopReason}）` : ""}`, tot >= 0 ? "win" : "loss");
+    addLog(`💵 ${TABLES[id].sh} ${ran}日連続稼働: ${fmtY(tot, true)} / 技術+${totSk.toFixed(1)}${stopReason ? `（${stopReason}）` : ""}`, tot >= 0 ? "win" : "loss");
     if (stopReason) toast(`${ran}日で中断：${stopReason}`);
     floatDelta(tot); floatSkill(totSk); sfx(tot >= 0 ? "win" : "loss");
   }
@@ -1261,15 +1381,16 @@ function getMarkup() {
   if (rk && rk <= 20) mu += .06;
   return Math.min(1.20, Math.round(mu * 100) / 100);
 }
-function recordMttResult(evNm, place, field, grossPrize, mySharePct, buyInPaid, ptsEarned, isBracelet, isMajor) {
+function recordMttResult(evNm, place, field, grossPrize, mySharePct, ptsEarned, isBracelet, isMajor) {
   const myPrize = Math.round(grossPrize * (mySharePct / 100));
   if (myPrize > 0) {
-    S.bank += myPrize; S.evBank += myPrize;
+    S.bank += myPrize;
     S.mttGross += myPrize;
     if (myPrize > S.mttBest) S.mttBest = myPrize;
     S.recentMttBuzz = clamp(S.recentMttBuzz + (place === 1 ? 2.2 : place <= 9 ? 1.2 : .5), 0, 3);
   }
-  yStat().poker += (myPrize - buyInPaid);
+  // バイインはエントリー時に計上済みなので、終了時は獲得賞金のみ年間ポーカー収支に加算
+  yStat().poker += myPrize;
   if (ptsEarned > 0) { S.careerPts += ptsEarned; S.yearPts += ptsEarned; }
   if (place === 1) {
     if (isBracelet) S.bracelets++;
@@ -1340,20 +1461,26 @@ function startTourMtt() {
   const fullYen = Math.round(ev.biUsd * FX * disc);
   const tkt = S.tickets[ev.id] || 0;
   let myCost = 0, myShare = 100;
+  const mu = getMarkup();
   if (tkt > 0) {
     S.tickets[ev.id]--;
   } else {
-    const mu = getMarkup();
     myCost = Math.max(0, fullYen - Math.round(fullYen * (entrySellPct / 100) * mu));
     myShare = 100 - entrySellPct;
     if (S.bank < myCost) { toast("資金不足です"); return; }
-    S.bank -= myCost; S.evBank -= myCost;
+    S.bank -= myCost;
+    yStat().poker -= myCost;
   }
+  const eff = getEffSkill().val;
+  const roiEv = clamp(-0.08 + (eff - ev.lvl) * 0.014, -0.45, 0.45);
+  const expectedNet = Math.round(fullYen * (myShare / 100) * (1 + roiEv) - myCost);
+  S.evBank = Math.round(S.evBank + expectedNet);
+
   const pool = Math.round(ev.biUsd * FX * ev.field * .9);
   S.activeMtt = {
     evId:ev.id, nm:ev.nm, days:ev.days, curDay:1, field:ev.field, left:ev.field,
     lvl:ev.lvl, pts:ev.pts, bty:ev.bty, br:ev.br, maj:ev.maj,
-    biYen:fullYen, myCost, myShare, topPrize:Math.round(pool * .22),
+    biYen:fullYen, myCost, myShare, mu, topPrize:Math.round(pool * .22),
     stack:100, btyWon:0, reentered:false, stage:"day",
     lastMsg:"トーナメント開幕！Day 1の戦略を選んでください。",
     dealOffer:0, rivalId:null, finPlace:0, finPrize:0, finPts:0
@@ -1364,12 +1491,18 @@ function startTourMtt() {
   renderMttPlayModal();
 }
 
+function getReentryCost(m) {
+  const sellPct = 100 - m.myShare;
+  return Math.max(0, m.biYen - Math.round(m.biYen * (sellPct / 100) * (m.mu || 1)));
+}
+
 function renderMttPlayModal() {
   const m = S.activeMtt; if (!m) return;
   let body = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:.74rem;color:var(--sub);margin-bottom:8px;">
       <span>Day ${m.curDay}/${m.days}</span>
       <span>残り <strong>${m.left}</strong>/${m.field}人</span>
       <span>スタック <strong>${m.stack}BB</strong></span>
+      <span>取り分 <strong>${m.myShare}%</strong></span>
     </div>
     <div class="card" style="background:var(--bg2);font-size:.78rem;margin-bottom:10px;">${m.lastMsg}${m.btyWon > 0 ? `<br><span style="color:#fcd34d;">💀 獲得バウンティ計: ${fmtS(m.btyWon)}</span>` : ""}</div>`;
   let ftr = "";
@@ -1383,9 +1516,10 @@ function renderMttPlayModal() {
       </div>`;
     ftr = `<button type="button" class="chip c-dk tac" style="width:100%;" data-act="hideMttModal">画面を一時閉じる</button>`;
   } else if (m.stage === "reentry") {
-    body += `<div style="font-size:.8rem;">Day 1でスタックを失いました。1回限りリエントリー可能です。</div>`;
+    const reCost = getReentryCost(m);
+    body += `<div style="font-size:.8rem;">Day 1でスタックを失いました。1回限り同じ売却比率（自己負担 ${fmtS(reCost)}）でリエントリー可能です。</div>`;
     ftr = `<div class="btn-row" style="margin-top:0;">
-      <button type="button" class="chip c-gd tac" data-act="mttReentry" ${S.bank < m.biYen ? "disabled" : ""}>🔄 リエントリー (${fmtS(m.biYen)})</button>
+      <button type="button" class="chip c-gd tac" data-act="mttReentry" ${S.bank < reCost ? "disabled" : ""}>🔄 リエントリー (${fmtS(reCost)})</button>
       <button type="button" class="chip c-rd tac" data-act="mttGiveUp">敗退を受け入れる</button>
     </div>`;
   } else if (m.stage === "deal") {
@@ -1427,11 +1561,10 @@ function renderMttPlayModal() {
 
 function stepMttDay(strat) {
   const m = S.activeMtt; if (!m || m.stage !== "day") return;
+  const eff = getEffSkill().val;
   S.hp = clamp(S.hp - 20, 0, maxHpOf(S.age));
   S.skill = clamp(+(S.skill + 0.25).toFixed(2), 1, 100);
-  advanceOneDay();
 
-  const eff = getEffSkill().val;
   const edge = (eff - m.lvl) * .006;
   const survBase = strat === "icm" ? .76 : strat === "bal" ? .68 : .56;
   const survProb = clamp(survBase + edge + (m.stack - 60) * .002, .22, .90);
@@ -1449,7 +1582,7 @@ function stepMttDay(strat) {
       const place = Math.max(3, Math.round(m.left * (.4 + Math.random() * .5)));
       const gross = (itm ? Math.round(m.biYen * (1.8 + m.curDay * 1.4)) : 0) + m.btyWon;
       const pts = itm ? Math.round(m.pts * (m.curDay / m.days) * .35) : 0;
-      const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, m.myCost, pts, false, false);
+      const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, false, false);
       m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
       m.lastMsg = itm ? `💰 Day ${m.curDay}でインマネ入賞（${place}位）！` : `💀 Day ${m.curDay}で惜しくも敗退…`;
       addLog(`🏆 ${m.nm} ${place}位（獲得 ${fmtS(res.myPrize)}）`, res.myPrize > 0 ? "win" : "loss");
@@ -1471,6 +1604,8 @@ function stepMttDay(strat) {
       sfx("win");
     }
   }
+
+  advanceOneDay();
   saveKey(AUTOSAVE_KEY);
   renderAll();
   renderMttPlayModal();
@@ -1485,7 +1620,7 @@ function resolveHu(tactic) {
   const place = win ? 1 : 2;
   const gross = (win ? m.topPrize : Math.round(m.topPrize * .58)) + m.btyWon;
   const pts = win ? m.pts : Math.round(m.pts * .65);
-  const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, m.myCost, pts, win && m.br, win && m.maj);
+  const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, win && m.br, win && m.maj);
   m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
   m.lastMsg = win
     ? `🏆 優勝！！${rv.nm}を撃破し、${m.nm}を制覇しました！！${m.br ? "🥇 ゴールドブレスレット獲得！" : ""}`
@@ -1575,6 +1710,10 @@ function renderChart() {
   if (cMode === "ev") drawLine(evs, "#10b981");
   ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif";
   ctx.fillText(fmtS(mx), 6, 11); ctx.fillText(fmtS(mn), 6, H - 3);
+  if (cMode === "ev") {
+    ctx.fillStyle = "#f59e0b"; ctx.fillText("■実収支", W - 92, 11);
+    ctx.fillStyle = "#10b981"; ctx.fillText("■理論EV", W - 46, 11);
+  }
 }
 
 function renderLog() {
@@ -1615,7 +1754,7 @@ function renderPlanner() {
     if (it && rawNext <= 0) {
       cls += " hp-zero"; col = "#fca5a5"; barCol = "#dc2626"; icon = "🚨";
       dangerDays.push(`Day${i + 1}`);
-    } else if (simHp < 20) {
+    } else if (simHp < 25) {
       cls += " hp-low"; col = "#fca5a5"; barCol = "var(--rd)"; icon = "⚠️";
       if (it) dangerDays.push(`Day${i + 1}`);
     } else if (pct < 50) {
@@ -1629,13 +1768,13 @@ function renderPlanner() {
     </button>`;
   }).join("");
 
-  const endCol = simHp < 20 ? "#fca5a5" : (simHp / mhp) < .5 ? "#fcd34d" : "#6ee7b7";
+  const endCol = simHp < 25 ? "#fca5a5" : (simHp / mhp) < .5 ? "#fcd34d" : "#6ee7b7";
   box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem;gap:4px;flex-wrap:wrap;">
     <strong>📅 週間スケジュール</strong>
     <span>現在HP <strong>${Math.round(S.hp)}</strong> → 7日後予想 <strong style="color:${endCol};">${simHp}</strong> / 最大${mhp}</span>
   </div>
   <div class="plan-grid">${slotsHtml}</div>
-  ${dangerDays.length ? `<div class="plan-warn">⚠️ ${dangerDays.join("・")}で体力不足（技術低下・ダウン）の恐れがあります。</div>` : ""}
+  ${dangerDays.length ? `<div class="plan-warn">⚠️ ${dangerDays.join("・")}で体力不足（勝率低下・過労ダウン）の恐れがあります。</div>` : ""}
   <div class="btn-row">
     <button type="button" class="chip c-em tac" data-act="preset" data-val="addRest">＋🛏️ 休養1日</button>
     <button type="button" class="chip c-sk tac" data-act="preset" data-val="fillRest">✨ 残り全部休養</button>
@@ -1656,17 +1795,38 @@ function renderGrind() {
   const el = document.getElementById("grind-body");
   const c = CITIES[S.city];
   if (gSub === "cash") {
+    const effInfo = getEffSkill();
+    const modParts = [];
+    if (effInfo.pen) modParts.push(`体力${effInfo.pen}`);
+    if (effInfo.hapB) modParts.push(`幸福${effInfo.hapB > 0 ? "+" + effInfo.hapB : effInfo.hapB}`);
     let html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-      <span style="font-size:.74rem;color:var(--sub);">${c.fl} ${c.nm}のキャッシュ卓（$1=¥${FX}）</span>
-      ${pMode === "daily" ? `<div style="display:flex;gap:4px;">${[1,3,5].map(d => `<button type="button" class="c-tab ${gDays===d?"active":""}" data-act="grindDays" data-val="${d}">${d}日</button>`).join("")}</div>` : ""}
+      <span style="font-size:.72rem;color:var(--sub);">${c.fl} ${c.nm} / 実効技術 <strong style="color:#7dd3fc;">${effInfo.val.toFixed(1)}</strong>${modParts.length ? ` (${modParts.join("・")})` : ""}</span>
+      ${pMode === "daily" ? `<div style="display:flex;gap:4px;">${[1,3,5].map(d => `<button type="button" class="d-tab ${gDays===d?"active":""}" data-act="grindDays" data-val="${d}">${d}日</button>`).join("")}</div>` : ""}
     </div>`;
+    if (S.staking) {
+      html += `<div class="card" style="background:var(--bg2);padding:7px 10px;font-size:.7rem;border-color:var(--em);">
+        🤝 <strong>ステーキング契約中</strong>（損失自己負担¥0・純利益50%配分 / 未精算メイクアップ：<strong>${fmtS(S.makeup)}</strong>）
+      </div>`;
+    }
     c.tb.forEach(tid => {
       const tb = TABLES[tid];
-      const ok = S.staking || S.bank >= tb.bi;
+      const st = evalCashStats(tb);
+      const stakeOk = !S.staking || st.eff >= tb.lvl - 5;
+      const bankOk = S.staking || S.bank >= tb.bi;
+      const ok = stakeOk && bankOk;
+      const evDisplay = S.staking ? Math.round(st.ev * 0.5) : st.ev;
+      const wrCol = st.winProb >= 55 ? "#6ee7b7" : st.winProb >= 50 ? "#7dd3fc" : "#fca5a5";
       html += `<button type="button" class="act-card tac" data-act="doAct" data-a="cash" data-id="${tid}" data-lb="${tb.sh}">
-        <div><div class="act-t">💵 ${tb.sh} <span class="badge">推奨技術${tb.lvl}</span>${hpTagHtml("cash", tid)}</div>
-        <div class="act-d">100BB: ${fmtUsd(tb.biUsd)} (${fmtY(tb.bi)}) / 実戦技術UP</div></div>
-        <div class="act-c" style="color:${ok?"#6ee7b7":"#fca5a5"};">${ok ? "着席 ▶" : "資金不足"}</div>
+        <div>
+          <div class="act-t">💵 ${tb.sh} <span class="badge">推奨${tb.lvl}</span>${hpTagHtml("cash", tid)}</div>
+          <div class="wr-row">
+            <span class="badge ${st.tierCls}">${st.tier}</span>
+            <span style="color:${wrCol};font-weight:700;">日次勝率 ${st.winProb.toFixed(1)}%</span>
+            <span style="color:var(--sub);">EV ${fmtS(evDisplay, true)}/日 (${st.evBb >= 0 ? "+" : ""}${st.evBb}BB)</span>
+          </div>
+          <div class="act-d">100BB: ${fmtUsd(tb.biUsd)} (${fmtY(tb.bi)}) / 最大損失3BI</div>
+        </div>
+        <div class="act-c" style="color:${ok?"#6ee7b7":"#fca5a5"};">${ok ? "着席 ▶" : !stakeOk ? "技術不足" : "資金不足"}</div>
       </button>`;
     });
     el.innerHTML = html;
@@ -1688,7 +1848,7 @@ function renderGrind() {
           const tkt = S.tickets[ev.id] || 0;
           html += `<button type="button" class="act-card gold tac" data-act="openTourEntry" data-id="${ev.id}">
             <div><div class="act-t">${ev.br ? "🥇 " : "🏆 "}${ev.nm} ${tkt ? `<span class="badge b-em">🎟️x${tkt}</span>` : ""}</div>
-            <div class="act-d">${ev.days}日間 / ${ev.field}人 / 技術${ev.lvl} / 予選・売却可</div></div>
+            <div class="act-d">${ev.days}日間 / ${ev.field}人 / 推奨技術${ev.lvl} / 予選・売却可</div></div>
             <div class="act-c" style="color:#fcd34d;">${fmtUsd(ev.biUsd)}<br><span style="font-size:.64rem;color:var(--sub);">${fmtS(ev.biUsd * FX)}</span></div>
           </button>`;
         });
@@ -1698,12 +1858,15 @@ function renderGrind() {
     }
 
     html += `<div class="cat-div">🎯 常設デイリートナメ（1日完結）</div>`;
+    const eff = getEffSkill().val;
     DAILY_MTTS[c.mttTier].forEach(m => {
       const disc = S.ytSubs >= 100000 ? .8 : 1;
       const yen = Math.round(m.biUsd * FX * disc);
+      const skillEdge = (eff - m.lvl) * (m.tp === "deep" ? .011 : m.tp === "turbo" ? .005 : .008);
+      const itmPct = Math.round(clamp(.15 + skillEdge, .06, .34) * 100);
       html += `<button type="button" class="act-card tac" data-act="doAct" data-a="dailyMtt" data-id="${m.id}" data-lb="${m.nm}">
         <div><div class="act-t">${m.nm}${hpTagHtml("dailyMtt", m.id)}</div>
-        <div class="act-d">参加${m.field}人 / 推奨技術${m.lvl}</div></div>
+        <div class="act-d">参加${m.field}人 / 推奨技術${m.lvl} / 入賞目安 ${itmPct}%</div></div>
         <div class="act-c">${fmtUsd(m.biUsd)}<br><span style="font-size:.64rem;color:var(--sub);">${fmtS(yen)}</span></div>
       </button>`;
     });
@@ -1868,7 +2031,7 @@ function renderLife() {
           <span class="badge b-pu">愛情 ${S.rom.aff}/100</span>
         </div>
         <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">
-          居住国：${CITIES[S.taxHome].fl}${CITIES[S.taxHome].nm} / 交際 ${S.rom.datingDays}日（長期遠征で愛情低下）
+          居住国：${CITIES[S.taxHome].fl}${CITIES[S.taxHome].nm} / 交際 ${S.rom.datingDays}日（長期遠征で愛情低下・0で破局）
         </div>
         <div class="btn-row">
           <button type="button" class="chip c-em tac" data-act="doAct" data-a="date" data-id="normal" data-lb="デート">💕 デート (${fmtS(p.dateCost)})</button>
@@ -1894,9 +2057,9 @@ function renderLife() {
         <button type="button" class="chip c-gd tac" data-act="roulette" data-val="one">一点狙い ¥10万（36倍）</button>
       </div></div>
       <div class="cat-div">🤝 現地プロとのプロップ勝負</div>
-      <button type="button" class="act-card cas tac" data-act="prop" data-val="1"><div><div class="act-t">💪 体力勝負プロップ</div><div class="act-d">体力が高いほど有利（勝率最大58%）</div></div><div class="act-c">勝負 ¥30万</div></button>
+      <button type="button" class="act-card cas tac" data-act="prop" data-val="1"><div><div class="act-t">💪 体力勝負プロップ</div><div class="act-d">体力が高いほど有利（現在勝率 ${Math.round(clamp(.38 + S.hp * .002, .38, .58) * 100)}%）</div></div><div class="act-c">勝負 ¥30万</div></button>
       <button type="button" class="act-card cas tac" data-act="prop" data-val="2"><div><div class="act-t">⛳ ゴルフ対決プロップ</div><div class="act-d">ほぼ五分（勝率50%）の高額勝負</div></div><div class="act-c">勝負 ¥100万</div></button>
-      <button type="button" class="act-card cas tac" data-act="prop" data-val="3"><div><div class="act-t">🔥 耐久勝負プロップ</div><div class="act-d">体力-20 / 勝てば+¥300万の大勝負</div></div><div class="act-c">勝負 ¥300万</div></button>`;
+      <button type="button" class="act-card cas tac" data-act="prop" data-val="3"><div><div class="act-t">🔥 耐久勝負プロップ</div><div class="act-d">体力-20 / 勝率50%・勝てば+¥300万の大勝負</div></div><div class="act-c">勝負 ¥300万</div></button>`;
   }
 }
 
@@ -1992,14 +2155,15 @@ function renderCareer() {
     </div>
 
     <div class="card">
-      <div style="font-size:.74rem;font-weight:700;">🏠 生活レベル設定</div>
+      <div style="font-size:.74rem;font-weight:700;">🏠 生活レベル・契約設定</div>
       <div class="btn-row">
         ${LIFESTYLES.map(l => `<button type="button" class="chip ${S.life===l.id?"c-gd":"c-dk"} tac" data-act="setLife" data-val="${l.id}">${l.nm}<br><span style="font-size:.6rem;">週${fmtS(l.wk)}</span></button>`).join("")}
       </div>
       <div class="btn-row">
-        <button type="button" class="chip ${S.staking?"c-em":"c-dk"} tac" data-act="togStake">🤝 ステーキング：${S.staking ? "ON(損0/益50%)" : "OFF"}</button>
+        <button type="button" class="chip ${S.staking?"c-em":"c-dk"} tac" data-act="togStake">🤝 ステーキング：${S.staking ? `ON (持越${fmtS(S.makeup)})` : "OFF"}</button>
         ${S.debt > 0 ? `<button type="button" class="chip c-rd tac" data-act="payDebt">💸 借金返済 (${fmtS(S.debt)})</button>` : ""}
       </div>
+      <div style="font-size:.65rem;color:var(--dim);margin-top:4px;">※ステーキングは負け分がメイクアップ(持越)となり、返済後の純利益を50%配分します。</div>
     </div>
 
     <div class="cat-div">💾 セーブ・引退</div>
@@ -2056,10 +2220,7 @@ function handleClick(e) {
     if (act === "startNew") {
       const nm = document.getElementById("in-name").value.trim() || "ユウキ";
       S = createInitialState(nm, val);
-      pMode = "daily";
-      wPlan = Array(7).fill(null);
-      document.getElementById("p-daily").classList.add("active");
-      document.getElementById("p-weekly").classList.remove("active", "wk");
+      resetUiToDefault();
       saveKey(AUTOSAVE_KEY);
       document.getElementById("setup-screen").classList.add("hidden");
       document.getElementById("app").classList.remove("hidden");
@@ -2068,13 +2229,11 @@ function handleClick(e) {
       const d = loadKey(val);
       if (!d) { toast("データが見つかりません"); return; }
       S = d;
-      pMode = "daily";
-      wPlan = Array(7).fill(null);
-      document.getElementById("p-daily").classList.add("active");
-      document.getElementById("p-weekly").classList.remove("active", "wk");
+      resetUiToDefault();
       document.getElementById("setup-screen").classList.add("hidden");
       document.getElementById("app").classList.remove("hidden");
       renderAll();
+      if (!S.activeMtt && S.rom.pendingBirth) openBirthModal();
     } else if (act === "delKey") {
       askConfirm("データ削除", "このセーブデータを削除しますか？", () => {
         localStorage.removeItem(val);
@@ -2094,7 +2253,7 @@ function handleClick(e) {
       toast(soundOn ? "効果音 ON" : "効果音 OFF");
     } else if (act === "chartMode") {
       cMode = val;
-      document.querySelectorAll(".c-tab").forEach(b => b.classList.toggle("active", b.dataset.val === val));
+      document.querySelectorAll(".c-tabs .c-tab").forEach(b => b.classList.toggle("active", b.dataset.val === val));
       renderChart();
     } else if (act === "toggleChart") {
       cCol = !cCol;
@@ -2149,7 +2308,17 @@ function handleClick(e) {
         wPlan = [0,1,2,3,4,5,6].map(i => i < 5 ? { act:"work", id:"local", label:"現地バイト" } : { act:"rest", id:"hotel", label:"休養" });
       } else if (val === "last") {
         if (!lastWPlan) { toast("前回の週間プランがありません"); return; }
-        wPlan = lastWPlan.map(x => ({ ...x }));
+        const cityTbs = CITIES[S.city].tb;
+        let replaced = false;
+        wPlan = lastWPlan.map(x => {
+          if (x && x.act === "cash" && !cityTbs.includes(x.id)) {
+            replaced = true;
+            const fb = cityTbs[0];
+            return { act:"cash", id:fb, label:TABLES[fb].sh };
+          }
+          return { ...x };
+        });
+        if (replaced) toast("現在都市にない卓を最小レートへ置換しました");
       } else if (val === "std") {
         const tbs = CITIES[S.city].tb;
         let pick = tbs[0];
@@ -2166,7 +2335,8 @@ function handleClick(e) {
         const res = runAction(it.act, it.id, true);
         if (!res.ok) { stopReason = res.reason || "実行条件を満たしていません"; break; }
         ran++;
-        if (res.aborted || S.rom.pendingBirth) break;
+        if (res.aborted) { stopReason = "過労ダウンまたはアクシデントで中断"; break; }
+        if (S.rom.pendingBirth) break;
       }
       if (ran === 0) {
         toast(`実行できませんでした：${stopReason}`);
@@ -2175,7 +2345,7 @@ function handleClick(e) {
       lastWPlan = execPlan.map(x => ({ ...x }));
       const diff = Math.round(S.bank - b0);
       const skDiff = +(S.skill - sk0).toFixed(1);
-      addLog(`📅 週間実行（${ran}日完走）: 資金 ${fmtY(diff, true)}${skDiff > 0 ? ` / 技術+${skDiff.toFixed(1)}` : ""}${stopReason ? `（中断:${stopReason}）` : ""}`, diff >= 0 ? "win" : "loss");
+      addLog(`📅 週間実行（${ran}日完走）: 資金 ${fmtY(diff, true)}${skDiff > 0 ? ` / 技術+${skDiff.toFixed(1)}` : ""}${stopReason ? `（${stopReason}）` : ""}`, diff >= 0 ? "win" : "loss");
       if (stopReason) toast(`${ran}日で中断：${stopReason}`);
       floatDelta(diff); floatSkill(skDiff); sfx(diff >= 0 ? "win" : "loss");
       wPlan = Array(7).fill(null);
@@ -2198,30 +2368,42 @@ function handleClick(e) {
       const f = findTourEvent(id); if (!f) return;
       const satUsd = Math.max(50, Math.round(f.ev.biUsd / 10)), satYen = satUsd * FX;
       if (S.bank < satYen) { toast("資金不足です"); return; }
-      S.bank -= satYen; S.evBank -= satYen; S.hp = clamp(S.hp - 16, 0, maxHpOf(S.age));
-      advanceOneDay();
       const p = clamp(.12 + (getEffSkill().val - f.ev.lvl) * .004, .06, .32);
+      const tktVal = Math.round(f.ev.biUsd * FX * (S.ytSubs >= 100000 ? .8 : 1));
+      S.bank -= satYen;
+      S.evBank = Math.round(S.evBank + (p * tktVal - satYen));
+      yStat().poker -= satYen;
+      S.hp = clamp(S.hp - 16, 0, maxHpOf(S.age));
       if (Math.random() < p) {
         S.tickets[f.ev.id] = (S.tickets[f.ev.id] || 0) + 1;
         addLog(`🎟️ ${f.ev.nm} サテライト突破！！出場チケット獲得！`, "win"); sfx("fanfare");
       } else {
         addLog(`💀 ${f.ev.nm} サテライト敗退（-${fmtS(satYen)}）`, "loss"); sfx("loss");
       }
+      advanceOneDay();
+      handleExhaustion(false);
       saveKey(AUTOSAVE_KEY); renderTourEntryModal(); renderAll();
       if (S.rom.pendingBirth) openBirthModal();
     } else if (act === "openActiveMtt") renderMttPlayModal();
     else if (act === "hideMttModal") document.getElementById("mtt-play-modal").classList.remove("open");
     else if (act === "mttStep") stepMttDay(val);
     else if (act === "mttReentry") {
-      const m = S.activeMtt; if (!m || m.reentered || S.bank < m.biYen) return;
-      S.bank -= m.biYen; S.evBank -= m.biYen; m.myCost += m.biYen;
+      const m = S.activeMtt; if (!m || m.reentered) return;
+      const reCost = getReentryCost(m);
+      if (S.bank < reCost) { toast("リエントリー資金が不足しています"); return; }
+      S.bank -= reCost;
+      yStat().poker -= reCost;
+      const roiEv = clamp(-0.08 + (getEffSkill().val - m.lvl) * 0.014, -0.45, 0.45);
+      S.evBank = Math.round(S.evBank + Math.round(m.biYen * (m.myShare / 100) * (1 + roiEv) - reCost));
+      m.myCost += reCost;
       m.reentered = true; m.stack = 100; m.stage = "day";
-      m.lastMsg = "🔄 リエントリー完了！新たなスタックでDay 1に再挑戦！";
+      m.lastMsg = `🔄 リエントリー完了（自己負担 ${fmtS(reCost)}）！新たなスタックでDay 1に再挑戦！`;
       saveKey(AUTOSAVE_KEY); renderMttPlayModal(); renderAll();
     } else if (act === "mttGiveUp") {
       const m = S.activeMtt; if (!m) return;
-      const res = recordMttResult(m.nm, Math.round(m.field * .6), m.field, m.btyWon, m.myShare, m.myCost, 0, false, false);
-      m.finPlace = Math.round(m.field * .6); m.finPrize = res.myPrize; m.finPts = 0; m.stage = "done";
+      const place = Math.round(m.field * .6);
+      const res = recordMttResult(m.nm, place, m.field, m.btyWon, m.myShare, 0, false, false);
+      m.finPlace = place; m.finPrize = res.myPrize; m.finPts = 0; m.stage = "done";
       m.lastMsg = "Day 1で敗退となりました。次の機会にリベンジしましょう。";
       addLog(`💀 ${m.nm} Day 1敗退`, "loss");
       saveKey(AUTOSAVE_KEY); renderMttPlayModal(); renderAll();
@@ -2229,7 +2411,7 @@ function handleClick(e) {
       const m = S.activeMtt; if (!m) return;
       if (val === "accept") {
         const pts = Math.round(m.pts * .7);
-        const res = recordMttResult(m.nm, 2, m.field, (m.dealOffer || Math.round(m.topPrize * .55)) + m.btyWon, m.myShare, m.myCost, pts, false, false);
+        const res = recordMttResult(m.nm, 2, m.field, (m.dealOffer || Math.round(m.topPrize * .55)) + m.btyWon, m.myShare, pts, false, false);
         m.finPlace = 2; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
         m.lastMsg = `🤝 ICMディール成立！堅実に巨額賞金 ${fmtS(res.myPrize)} を確定させました！`;
         addLog(`🤝 ${m.nm} ディール成立！賞金 ${fmtS(res.myPrize)}（+${pts}pt）`, "win");
@@ -2255,6 +2437,7 @@ function handleClick(e) {
       if (!ev.allOk) { toast("婚約条件をすべて満たしていません"); return; }
       if (Math.random() * 100 < ev.rate) {
         S.items = S.items.filter(x => x !== "ring");
+        delete S.itemBonus.ring;
         S.rom.engaged = true; S.rom.aff = clamp(S.rom.aff + 8, 0, 100); S.hap = clamp(S.hap + 12, 0, 100);
         addLog(`💍 ${p.nm}へのプロポーズが大成功！婚約しました！`, "win");
         toast("💍 婚約成立！結婚式・入籍へ進めます"); sfx("fanfare");
@@ -2263,6 +2446,7 @@ function handleClick(e) {
         S.rom.proposeCooldown = 30;
         addLog(`💔 ${p.nm}へのプロポーズは保留に…（愛情-8 / 指輪はそのまま・30日後に再挑戦可）`, "loss");
         toast("プロポーズ失敗…30日後に再挑戦できます"); sfx("loss");
+        checkRelationshipEnd();
       }
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "wedding") {
@@ -2270,7 +2454,7 @@ function handleClick(e) {
       const isGrand = val === "grand";
       const cost = isGrand ? 2000000 : 500000;
       if (S.bank < cost) { toast("挙式・入籍費用が不足しています"); return; }
-      S.bank -= cost; S.evBank -= cost;
+      changeCash(-cost);
       S.rom.married = true; S.rom.engaged = false;
       S.rom.aff = clamp(S.rom.aff + (isGrand ? 15 : 5), 0, 100);
       S.hap = clamp(S.hap + (isGrand ? 20 : 10), 0, 100);
@@ -2296,12 +2480,13 @@ function handleClick(e) {
       S.rom.pendingBirth = null;
       document.getElementById("birth-modal").classList.remove("open");
       addLog(`👶 新しい家族「${nm}」が誕生しました！`, "win");
-      checkDivorce(); saveKey(AUTOSAVE_KEY); renderAll();
+      checkRelationshipEnd(); saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "baccarat") {
       const bet = val === "all" ? S.bank : parseInt(val, 10);
       if (bet <= 0 || S.bank < bet) { toast("資金不足です"); return; }
       const win = Math.random() < .485;
-      S.bank += win ? bet : -bet; S.evBank += win ? bet : -bet;
+      S.bank += win ? bet : -bet;
+      S.evBank = Math.round(S.evBank - bet * 0.03);
       addLog(`🎮 ラウンジ2択勝負(${fmtS(bet)}): ${win ? "勝利！+" + fmtS(bet) : "敗北…-" + fmtS(bet)}`, win ? "win" : "loss");
       floatDelta(win ? bet : -bet); sfx(win ? "win" : "loss");
       saveKey(AUTOSAVE_KEY); renderAll();
@@ -2309,7 +2494,8 @@ function handleClick(e) {
       const isOne = val === "one", bet = isOne ? 100000 : 200000;
       if (S.bank < bet) { toast("資金不足です"); return; }
       const win = Math.random() < (isOne ? 1 / 37 : 18 / 37), delta = win ? (isOne ? bet * 35 : bet) : -bet;
-      S.bank += delta; S.evBank += delta;
+      S.bank += delta;
+      S.evBank = Math.round(S.evBank - bet / 37);
       addLog(`🎡 ホイール勝負: ${win ? "的中！+" + fmtS(delta) : "ハズレ…-" + fmtS(bet)}`, win ? "win" : "loss");
       floatDelta(delta); sfx(win ? "fanfare" : "loss");
       saveKey(AUTOSAVE_KEY); renderAll();
@@ -2318,59 +2504,75 @@ function handleClick(e) {
       if (!cfg || S.bank < cfg.b) { toast("資金不足です"); return; }
       if (cfg.hp) S.hp = clamp(S.hp - cfg.hp, 0, maxHpOf(S.age));
       const win = Math.random() < cfg.p, delta = win ? cfg.b : -cfg.b;
-      S.bank += delta; S.evBank += delta;
+      S.bank += delta;
+      S.evBank = Math.round(S.evBank + cfg.b * (2 * cfg.p - 1));
       addLog(`🤝 プロップ勝負: ${win ? "勝利！+" + fmtS(cfg.b) : "敗北…-" + fmtS(cfg.b)}`, win ? "win" : "loss");
       floatDelta(delta); sfx(win ? "win" : "loss");
+      handleExhaustion(false);
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "buySt") {
       const st = S.stocks[id], n = val === "all" ? Math.floor(S.bank / st.p) : parseInt(val, 10);
       if (n <= 0 || S.bank < n * st.p) { toast("資金不足です"); return; }
-      S.bank -= n * st.p; st.sh += n; st.cb += n * st.p;
+      const cost = n * st.p;
+      changeCash(-cost); st.sh += n; st.cb += cost;
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "sellSt") {
       const st = S.stocks[id]; if (st.sh <= 0) return;
       const rev = st.sh * st.p, prof = rev - st.cb;
-      S.bank += rev; S.evBank += prof; yStat().invest += prof; st.sh = 0; st.cb = 0;
+      changeCash(rev); yStat().invest += prof; st.sh = 0; st.cb = 0;
       addLog(`📊 株式売却: ${fmtS(rev)}（損益 ${fmtS(prof, true)}）`, prof >= 0 ? "win" : "loss");
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "buyRe") {
       const r = REAL_ESTATE.find(x => x.id === id); if (!r || S.bank < r.pr) { toast("資金不足です"); return; }
-      S.bank -= r.pr; S.re[id] = (S.re[id] || 0) + 1;
-      if (r.hap) S.hap = clamp(S.hap + r.hap, 0, 100);
+      changeCash(-r.pr);
+      const prevN = S.re[id] || 0;
+      S.re[id] = prevN + 1;
+      if (r.hap && prevN === 0) S.hap = clamp(S.hap + r.hap, 0, 100);
       addLog(`🏢 ${r.nm}を購入しました！`, "event"); sfx("fanfare");
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "sellRe") {
       const r = REAL_ESTATE.find(x => x.id === id); if (!r || (S.re[id] || 0) <= 0) return;
-      const rev = Math.round(r.pr * .85); S.bank += rev; S.re[id]--;
+      const rev = Math.round(r.pr * .85);
+      changeCash(rev); S.re[id]--;
+      if (r.hap && S.re[id] === 0) S.hap = clamp(S.hap - r.hap, 0, 100);
       if (r.tp === "home" && S.taxHome === r.cid && !canMigrate(r.cid)) S.taxHome = "tokyo";
       addLog(`🏢 ${r.nm}を売却（${fmtS(rev)}）`);
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "buyBiz") {
       const b = BUSINESSES.find(x => x.id === id); if (!b || S.bank < b.pr) { toast("資金不足です"); return; }
-      S.bank -= b.pr; S.biz[id] = (S.biz[id] || 0) + 1;
+      changeCash(-b.pr); S.biz[id] = (S.biz[id] || 0) + 1;
       addLog(`💼 ${b.nm}を出店・買収しました！`, "event"); sfx("fanfare");
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "sellBiz") {
       const b = BUSINESSES.find(x => x.id === id); if (!b || (S.biz[id] || 0) <= 0) return;
-      const rev = Math.round(b.pr * .8); S.bank += rev; S.biz[id]--;
+      const rev = Math.round(b.pr * .8);
+      changeCash(rev); S.biz[id]--;
       addLog(`💼 ${b.nm}を売却（${fmtS(rev)}）`);
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "buyShop") {
       const it = SHOP.find(x => x.id === id); if (!it || S.items.includes(id) || S.bank < it.pr) { toast("資金不足または所有済です"); return; }
-      S.bank -= it.pr; S.items.push(id);
+      changeCash(-it.pr); S.items.push(id);
+      const prevHap = S.hap, prevNet = S.net;
       if (it.hap) S.hap = clamp(S.hap + it.hap, 0, 100);
       if (it.net) S.net = clamp(S.net + it.net, 0, 100);
+      S.itemBonus[id] = { hap: S.hap - prevHap, net: +(S.net - prevNet).toFixed(1) };
       addLog(`🛍️ ${it.nm}を購入しました！`, "event"); sfx("win");
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "sellShop") {
       const it = SHOP.find(x => x.id === id); if (!it || !S.items.includes(id)) return;
-      const rev = Math.round(it.pr * it.sr); S.bank += rev; S.items = S.items.filter(x => x !== id);
-      if (it.net) S.net = clamp(S.net - it.net, 0, 100);
+      const rev = Math.round(it.pr * it.sr);
+      changeCash(rev); S.items = S.items.filter(x => x !== id);
+      const rec = S.itemBonus[id];
+      const hapDrop = rec ? rec.hap : (it.hap || 0);
+      const netDrop = rec ? rec.net : (it.net || 0);
+      if (hapDrop) S.hap = clamp(S.hap - hapDrop, 0, 100);
+      if (netDrop) S.net = clamp(S.net - netDrop, 0, 100);
+      delete S.itemBonus[id];
       addLog(`🛍️ ${it.nm}を売却（${fmtS(rev)}）`);
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "stakeHorse") {
       const h = HORSES.find(x => x.id === id); if (!h || (S.horses[id] || 0) > 0 || S.bank < h.amt) { toast("資金不足です"); return; }
-      S.bank -= h.amt; S.horses[id] = h.amt;
+      changeCash(-h.amt); S.horses[id] = h.amt;
       addLog(`🤝 ${h.nm}に ${fmtS(h.amt)} を出資しました`, "event");
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "setTax") {
@@ -2383,14 +2585,27 @@ function handleClick(e) {
       S.accType = val; toast("税務サポート設定を変更しました");
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "togStake") {
-      S.staking = !S.staking; toast(S.staking ? "ステーキング契約ON（損失0・利益50%）" : "ステーキング解除");
-      saveKey(AUTOSAVE_KEY); renderCareer();
+      if (S.staking && S.makeup > 0) {
+        askConfirm("ステーキング解除", `未精算のメイクアップ（${fmtS(S.makeup)}）を支払って解除しますか？（資金不足なら借金になります）`, () => {
+          const pay = Math.min(S.bank, S.makeup);
+          const rem = S.makeup - pay;
+          changeCash(-pay);
+          if (rem > 0) S.debt += rem;
+          S.makeup = 0; S.staking = false;
+          addLog(`🤝 ステーキング解除（精算 ${fmtS(pay)}${rem > 0 ? `・借金+${fmtS(rem)}` : ""}）`, "event");
+          saveKey(AUTOSAVE_KEY); renderAll();
+        });
+        return;
+      }
+      S.staking = !S.staking;
+      toast(S.staking ? "ステーキング契約ON（損失は持越・純利益50%）" : "ステーキング解除");
+      saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "setLife") {
       S.life = val; saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "payDebt") {
       const pay = Math.min(S.bank, S.debt);
       if (pay <= 0) { toast("返済できる資金がありません"); return; }
-      S.bank -= pay; S.debt -= pay;
+      changeCash(-pay); S.debt -= pay;
       addLog(`💸 借金を ${fmtS(pay)} 返済しました（残 ${fmtS(S.debt)}）`, "win"); sfx("win");
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "retire") {
