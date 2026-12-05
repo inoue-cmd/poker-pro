@@ -3,126 +3,229 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WORLD POKER GRINDER v5</title>
+<title>WORLD POKER GRINDER v5.2</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
   --tx:#f1f5f9;--sub:#94a3b8;--dim:#64748b;
-  --gd:#f59e0b;--em:#10b981;--rd:#ef4444;--sk:#38bdf8;--pu:#a855f7;
+  --gd:#f59e0b;--em:#10b981;--rd:#ef4444;--sk:#38bdf8;--pu:#a855f7;--pk:#ec4899;
 }
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-html,body{margin:0;padding:0;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;font-size:14px;line-height:1.45;overscroll-behavior:none;}
-button,input,select{font:inherit;color:inherit;}
+*,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{
+  width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0;
+  background:var(--bg);color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+  font-size:14px;line-height:1.45;overscroll-behavior:none;
+}
+button,input,select{font:inherit;color:inherit;max-width:100%;}
 button{cursor:pointer;border:none;background:none;padding:0;}
 .hidden{display:none!important;}
 .tac{transition:transform .08s,opacity .12s;}
 .tac:active{transform:scale(.97);opacity:.85;}
 
+/* Flex/Grid overflow protection */
+.card,.act-card,.mbox,.m-hdr,.m-body,.m-ftr,.list,.hdr-top,.hdr-money,.st-box,.p-slot,.banner{
+  min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word;
+}
+
 /* Setup Screen */
-#setup-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);overflow-y:auto;padding:20px 14px 40px;}
-.setup-box{max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:14px;}
-.logo{text-align:center;padding:12px 0 4px;}
-.logo h1{margin:0;font-size:1.55rem;letter-spacing:.04em;background:linear-gradient(90deg,#fde68a,#f59e0b,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.logo p{margin:4px 0 0;font-size:.76rem;color:var(--sub);}
+#setup-screen{
+  position:fixed;inset:0;z-index:100;
+  background:radial-gradient(circle at top,#1e293b 0%,#0b1120 70%);
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:16px 12px calc(32px + env(safe-area-inset-bottom,0px));
+}
+.setup-box{width:100%;max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:12px;}
+.logo{text-align:center;padding:10px 0 2px;}
+.logo h1{
+  margin:0;font-size:1.4rem;letter-spacing:.03em;
+  background:linear-gradient(90deg,#fde68a,#f59e0b,#fbbf24);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.logo p{margin:4px 0 0;font-size:.74rem;color:var(--sub);}
 
 /* Common Cards & Buttons */
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;}
-.cat-div{font-size:.72rem;font-weight:700;color:var(--gd);letter-spacing:.04em;margin:10px 0 6px;display:flex;align-items:center;gap:6px;}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:11px;width:100%;}
+.cat-div{font-size:.72rem;font-weight:700;color:var(--gd);letter-spacing:.03em;margin:10px 0 6px;display:flex;align-items:center;gap:6px;}
 .cat-div::after{content:"";flex:1;height:1px;background:var(--bd);}
-.btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
-.chip{padding:8px 10px;border-radius:8px;font-size:.74rem;font-weight:700;border:1px solid var(--bd);background:var(--card2);color:var(--tx);flex:1;min-width:72px;text-align:center;}
+.btn-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;width:100%;}
+.chip{
+  padding:8px 8px;border-radius:8px;font-size:.72rem;font-weight:700;
+  border:1px solid var(--bd);background:var(--card2);color:var(--tx);
+  flex:1 1 auto;min-width:68px;max-width:100%;text-align:center;
+  overflow-wrap:anywhere;line-height:1.25;
+}
 .chip.c-em{background:rgba(16,185,129,.18);border-color:var(--em);color:#6ee7b7;}
 .chip.c-gd{background:rgba(245,158,11,.18);border-color:var(--gd);color:#fcd34d;}
 .chip.c-sk{background:rgba(56,189,248,.18);border-color:var(--sk);color:#7dd3fc;}
 .chip.c-pu{background:rgba(168,85,247,.18);border-color:var(--pu);color:#d8b4fe;}
+.chip.c-pk{background:rgba(236,72,153,.18);border-color:var(--pk);color:#f9a8d4;}
 .chip.c-rd,.chip.c-sell{background:rgba(239,68,68,.16);border-color:var(--rd);color:#fca5a5;}
 .chip.c-dk{background:var(--bg2);color:var(--sub);}
-.chip:disabled{opacity:.4;pointer-events:none;}
-.btn-main{width:100%;padding:12px;border-radius:10px;font-weight:700;font-size:.9rem;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1120;box-shadow:0 4px 12px rgba(245,158,11,.25);}
-.in-txt{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:.9rem;}
-.badge{display:inline-block;padding:2px 6px;border-radius:6px;font-size:.66rem;font-weight:700;background:var(--card2);color:var(--sub);border:1px solid var(--bd);}
+.chip:disabled{opacity:.42;pointer-events:none;}
+.btn-main{
+  width:100%;padding:11px 12px;border-radius:10px;font-weight:700;font-size:.86rem;
+  background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b1120;
+  box-shadow:0 4px 12px rgba(245,158,11,.25);
+}
+.btn-main:disabled{opacity:.42;pointer-events:none;}
+.in-txt{width:100%;padding:9px 11px;border-radius:8px;border:1px solid var(--bd);background:var(--bg2);color:var(--tx);font-size:.88rem;}
+.badge{
+  display:inline-block;padding:2px 6px;border-radius:6px;font-size:.64rem;font-weight:700;
+  background:var(--card2);color:var(--sub);border:1px solid var(--bd);vertical-align:middle;
+}
 .badge.b-em{background:rgba(16,185,129,.16);border-color:var(--em);color:#6ee7b7;}
 .badge.b-gd{background:rgba(245,158,11,.16);border-color:var(--gd);color:#fcd34d;}
 .badge.b-rd{background:rgba(239,68,68,.16);border-color:var(--rd);color:#fca5a5;}
 .badge.b-sk{background:rgba(56,189,248,.16);border-color:var(--sk);color:#7dd3fc;}
 .badge.b-pu{background:rgba(168,85,247,.16);border-color:var(--pu);color:#d8b4fe;}
+.badge.b-pk{background:rgba(236,72,153,.16);border-color:var(--pk);color:#f9a8d4;}
 
 /* App Layout */
-#app{max-width:520px;margin:0 auto;padding-bottom:76px;min-height:100vh;}
-.hdr{position:sticky;top:0;z-index:30;background:rgba(11,17,32,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--bd);padding:8px 10px;}
-.hdr-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.76rem;}
-.hdr-money{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;}
-.bank-val{font-size:1.18rem;font-weight:800;color:#fcd34d;}
-.nw-val{font-size:.74rem;color:var(--sub);}
-.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:6px;font-size:.66rem;text-align:center;}
+#app{
+  width:100%;max-width:520px;margin:0 auto;overflow-x:hidden;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));
+  min-height:100vh;
+}
+.hdr{
+  position:sticky;top:0;z-index:30;width:100%;
+  background:rgba(11,17,32,.96);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--bd);padding:8px 10px;
+}
+.hdr-top{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;font-size:.74rem;
+}
+.hdr-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:4px;}
+.hdr-money{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:6px;margin-top:4px;
+}
+.bank-val{font-size:1.12rem;font-weight:800;color:#fcd34d;}
+.nw-val{font-size:.7rem;color:var(--sub);text-align:right;}
+.stats-bar{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-top:6px;font-size:.62rem;text-align:center;
+}
 .st-box{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:3px 2px;}
-.st-box b{display:block;font-size:.74rem;color:var(--tx);}
+.st-box b{display:block;font-size:.72rem;color:var(--tx);}
 .hp-track{height:4px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:2px;}
 .hp-fill{height:100%;background:var(--em);transition:width .2s;}
-.banner{margin-top:6px;padding:6px 8px;border-radius:8px;font-size:.72rem;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:6px;}
-.banner.preg{background:rgba(236,72,153,.15);border:1px solid #ec4899;color:#f9a8d4;}
+.banner{
+  margin-top:6px;padding:6px 8px;border-radius:8px;font-size:.7rem;font-weight:700;
+  display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.banner.preg{background:rgba(236,72,153,.15);border:1px solid var(--pk);color:#f9a8d4;}
 .banner.mtt{background:rgba(245,158,11,.18);border:1px solid var(--gd);color:#fde68a;cursor:pointer;}
 
 /* Chart & Log & Planner */
-.top-tools{padding:8px 10px 0;display:flex;flex-direction:column;gap:8px;}
-.chart-hdr{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;}
-.c-tabs{display:flex;gap:4px;}
+.top-tools{padding:8px 10px 0;display:flex;flex-direction:column;gap:8px;width:100%;}
+.chart-hdr{display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:6px;flex-wrap:wrap;}
+.c-tabs{display:flex;gap:4px;flex-wrap:wrap;}
 .c-tab{padding:3px 8px;border-radius:6px;font-size:.68rem;background:var(--bg2);color:var(--sub);border:1px solid var(--bd);}
 .c-tab.active{background:var(--gd);color:#0b1120;border-color:var(--gd);font-weight:700;}
 #c-body.collapsed{display:none;}
-#chart-cv{width:100%;height:110px;display:block;background:var(--bg2);border-radius:8px;}
-.log-box{max-height:84px;overflow-y:auto;background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:6px 8px;font-size:.7rem;display:flex;flex-direction:column;gap:3px;}
+#chart-cv{width:100%;height:105px;display:block;background:var(--bg2);border-radius:8px;}
+.log-box{
+  max-height:80px;overflow-y:auto;background:var(--bg2);border:1px solid var(--bd);
+  border-radius:8px;padding:6px 8px;font-size:.69rem;display:flex;flex-direction:column;gap:3px;
+}
 .lg-win{color:#6ee7b7;}.lg-loss{color:#fca5a5;}.lg-event{color:#fcd34d;}.lg-info{color:var(--sub);}
-.mode-bar{display:flex;gap:6px;align-items:center;}
-.m-btn{flex:1;padding:6px;border-radius:8px;font-size:.74rem;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--sub);}
+.mode-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;}
+.m-btn{padding:7px 4px;border-radius:8px;font-size:.73rem;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--sub);}
 .m-btn.active{background:rgba(56,189,248,.18);border-color:var(--sk);color:#7dd3fc;}
 .m-btn.active.wk{background:rgba(168,85,247,.18);border-color:var(--pu);color:#d8b4fe;}
-.plan-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px;}
-.p-slot{background:var(--bg2);border:1px dashed var(--bd);border-radius:6px;padding:5px 2px;text-align:center;font-size:.62rem;min-height:58px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:2px;}
+
+/* Weekly Planner: 4-col wrap grid for mobile clarity */
+.plan-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px;width:100%;
+}
+.p-slot{
+  background:var(--bg2);border:1px dashed var(--bd);border-radius:7px;padding:6px 4px;
+  text-align:center;font-size:.64rem;min-height:60px;
+  display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:3px;
+}
 .p-slot.filled{border-style:solid;border-color:var(--pu);background:rgba(168,85,247,.12);}
 .p-slot.hp-warn{border-color:var(--gd);}
 .p-slot.hp-low{border-color:var(--rd);background:rgba(239,68,68,.12);}
 .p-slot.hp-zero{border-color:#dc2626;background:rgba(220,38,38,.28);animation:hpPulse 1s infinite;}
 @keyframes hpPulse{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.5);}50%{box-shadow:0 0 0 4px rgba(239,68,68,0);}}
-.p-hp-val{font-size:.6rem;font-weight:800;white-space:nowrap;}
-.p-hp-bar{width:100%;height:3px;background:#1e293b;border-radius:2px;overflow:hidden;}
+.p-hp-val{font-size:.64rem;font-weight:800;}
+.p-hp-bar{width:100%;height:4px;background:#1e293b;border-radius:2px;overflow:hidden;}
 .p-hp-fill{height:100%;transition:width .2s;}
-.plan-warn{margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(239,68,68,.15);border:1px solid var(--rd);color:#fca5a5;font-size:.68rem;font-weight:700;line-height:1.35;}
-.hp-tag{display:inline-block;padding:1px 5px;border-radius:4px;font-size:.62rem;font-weight:700;margin-left:4px;vertical-align:middle;}
+.plan-warn{
+  margin-top:6px;padding:6px 8px;border-radius:6px;background:rgba(239,68,68,.15);
+  border:1px solid var(--rd);color:#fca5a5;font-size:.68rem;font-weight:700;line-height:1.35;
+}
+.hp-tag{
+  display:inline-block;padding:1px 5px;border-radius:4px;font-size:.62rem;font-weight:700;
+  margin-left:4px;vertical-align:middle;white-space:nowrap;
+}
 .hp-tag.minus{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);}
 .hp-tag.plus{background:rgba(16,185,129,.16);color:#6ee7b7;border:1px solid rgba(16,185,129,.35);}
 
 /* Main Panes & Sub-tabs */
-.main{padding:8px 10px;}
-.pane{display:none;}
+.main{padding:8px 10px;width:100%;}
+.pane{display:none;width:100%;}
 .pane.active{display:block;}
-.sub-tabs{display:grid;gap:6px;margin-bottom:8px;}
-.sub-tabs.c3{grid-template-columns:repeat(3,1fr);}
-.sub-tab{padding:8px 4px;border-radius:8px;font-size:.76rem;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--sub);}
+.sub-tabs{display:grid;gap:6px;margin-bottom:8px;width:100%;}
+.sub-tabs.c3{grid-template-columns:repeat(3,minmax(0,1fr));}
+.sub-tab{padding:8px 4px;border-radius:8px;font-size:.74rem;font-weight:700;background:var(--card);border:1px solid var(--bd);color:var(--sub);}
 .sub-tab.active{background:var(--gd);color:#0b1120;border-color:var(--gd);}
-.list{display:flex;flex-direction:column;gap:8px;}
-.act-card{width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--bd);}
+.list{display:flex;flex-direction:column;gap:8px;width:100%;}
+.act-card{
+  width:100%;text-align:left;display:flex;justify-content:space-between;align-items:center;
+  gap:8px;padding:10px 11px;border-radius:10px;background:var(--card);border:1px solid var(--bd);
+}
+.act-card > div:first-child{min-width:0;flex:1 1 auto;}
 .act-card.gold{border-color:rgba(245,158,11,.5);background:linear-gradient(135deg,rgba(245,158,11,.1),var(--card));}
 .act-card.dark{border-color:rgba(239,68,68,.45);background:linear-gradient(135deg,rgba(239,68,68,.08),var(--card));}
 .act-card.cas{border-color:rgba(168,85,247,.45);}
-.act-t{font-weight:700;font-size:.84rem;color:var(--tx);}
-.act-d{font-size:.68rem;color:var(--sub);margin-top:2px;}
-.act-c{font-weight:800;font-size:.78rem;text-align:right;white-space:nowrap;}
+.act-card.maxed{opacity:.58;border-color:var(--em);background:rgba(16,185,129,.06);}
+.act-card:disabled{opacity:.5;pointer-events:none;}
+.act-t{font-weight:700;font-size:.82rem;color:var(--tx);line-height:1.35;}
+.act-d{font-size:.68rem;color:var(--sub);margin-top:2px;line-height:1.35;}
+.act-c{font-weight:800;font-size:.76rem;text-align:right;flex-shrink:0;}
+
+/* Checklist for Romance */
+.chk-list{display:flex;flex-direction:column;gap:4px;margin-top:8px;padding:8px;background:var(--bg2);border-radius:8px;font-size:.72rem;}
+.chk-item{display:flex;justify-content:space-between;align-items:center;gap:6px;}
+.chk-ok{color:#6ee7b7;}.chk-ng{color:#fca5a5;}
 
 /* Bottom Nav */
-.bnav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(11,17,32,.97);border-top:1px solid var(--bd);display:grid;grid-template-columns:repeat(5,1fr);max-width:520px;margin:0 auto;padding:4px 4px env(safe-area-inset-bottom,4px);}
-.nbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 2px;font-size:.64rem;color:var(--sub);border-radius:8px;gap:2px;}
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:40;width:100%;max-width:520px;margin:0 auto;
+  background:rgba(11,17,32,.97);border-top:1px solid var(--bd);
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:4px 4px calc(6px + env(safe-area-inset-bottom,0px));
+}
+.nbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 2px;font-size:.63rem;color:var(--sub);border-radius:8px;gap:2px;}
 .nbtn span{font-size:1.05rem;}
 .nbtn.active{color:var(--gd);background:rgba(245,158,11,.1);font-weight:700;}
 
-/* Modals & Toast */
-.modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:14px;}
+/* Modals with sticky header/footer & scrollable body */
+.modal{
+  position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.78);
+  display:none;align-items:center;justify-content:center;padding:12px;
+}
 .modal.open{display:flex;}
-.mbox{width:100%;max-width:440px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);}
-.mbox h3{margin:0 0 8px;font-size:1rem;color:#fcd34d;}
-#toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);z-index:300;background:rgba(15,23,42,.95);border:1px solid var(--gd);color:var(--tx);padding:8px 14px;border-radius:20px;font-size:.76rem;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;}
+.mbox{
+  width:100%;max-width:460px;max-height:88dvh;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--card);border:1px solid var(--bd);border-radius:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.55);
+}
+.m-hdr{flex-shrink:0;padding:12px 14px;border-bottom:1px solid var(--bd);background:var(--card);}
+.m-hdr h3{margin:0;font-size:.98rem;color:#fcd34d;}
+.m-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;}
+.m-ftr{flex-shrink:0;padding:10px 14px;border-top:1px solid var(--bd);background:var(--card);}
+
+/* Toast & Floating Delta */
+#toast{
+  position:fixed;bottom:84px;left:50%;transform:translateX(-50%);z-index:1200;
+  background:rgba(15,23,42,.96);border:1px solid var(--gd);color:var(--tx);
+  padding:8px 14px;border-radius:20px;font-size:.75rem;font-weight:700;
+  opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;
+}
 #toast.show{opacity:1;}
-.flt{position:fixed;top:64px;right:16px;z-index:250;font-weight:800;font-size:.95rem;pointer-events:none;animation:fltUp 1.1s forwards;}
+.flt{position:fixed;top:64px;right:14px;z-index:1100;font-weight:800;font-size:.95rem;pointer-events:none;animation:fltUp 1.1s forwards;}
 @keyframes fltUp{0%{opacity:1;transform:translateY(0);}100%{opacity:0;transform:translateY(-28px);}}
 </style>
 </head>
@@ -132,8 +235,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v5 ♠</h1>
-      <p>全12か国移住・世界ツアー・家族・資産形成 ポーカープロ人生シム</p>
+      <h1>♠ WORLD POKER GRINDER v5.2 ♠</h1>
+      <p>全12か国移住・世界ツアー・座学上限・婚約結婚・資産形成</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -141,9 +244,9 @@ button{cursor:pointer;border:none;background:none;padding:0;}
       <input type="text" id="in-name" class="in-txt" value="ユウキ" maxlength="14" style="margin:4px 0 10px;">
       <div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">スタート設定（初期資金 / 初期技術）</div>
       <div class="btn-row">
-        <button type="button" class="chip c-em tac" data-act="startNew" data-val="easy">🌱 余裕スタート<br><span style="font-size:.64rem;">¥300万 / 技術35</span></button>
-        <button type="button" class="chip c-gd tac" data-act="startNew" data-val="normal">🃏 標準スタート<br><span style="font-size:.64rem;">¥100万 / 技術25</span></button>
-        <button type="button" class="chip c-rd tac" data-act="startNew" data-val="hard">🔥 崖っぷち<br><span style="font-size:.64rem;">¥20万 / 技術20</span></button>
+        <button type="button" class="chip c-em tac" data-act="startNew" data-val="easy">🌱 余裕スタート<br><span style="font-size:.63rem;">¥300万 / 技術35</span></button>
+        <button type="button" class="chip c-gd tac" data-act="startNew" data-val="normal">🃏 標準スタート<br><span style="font-size:.63rem;">¥100万 / 技術25</span></button>
+        <button type="button" class="chip c-rd tac" data-act="startNew" data-val="hard">🔥 崖っぷち<br><span style="font-size:.63rem;">¥20万 / 技術20</span></button>
       </div>
     </div>
     <div class="card">
@@ -158,7 +261,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   <header class="hdr">
     <div class="hdr-top">
       <div><strong id="h-date">2026/1/1</strong> <span id="h-age" class="badge">22歳</span></div>
-      <div style="display:flex;align-items:center;gap:4px;">
+      <div class="hdr-badges">
         <span id="h-city" class="badge b-sk">🇯🇵 東京</span>
         <span id="h-tax" class="badge b-gd">税:🇯🇵</span>
         <button type="button" id="h-snd" class="badge tac" data-act="toggleSound">🔊</button>
@@ -202,7 +305,6 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   </div>
 
   <main class="main">
-    <!-- Pane 1: Grind -->
     <div class="pane active" id="pane-grind">
       <div class="sub-tabs c3">
         <button type="button" class="sub-tab active" data-act="grindSub" data-val="cash">💵 キャッシュ</button>
@@ -212,22 +314,19 @@ button{cursor:pointer;border:none;background:none;padding:0;}
       <div id="grind-body" class="list"></div>
     </div>
 
-    <!-- Pane 2: Travel -->
     <div class="pane" id="pane-travel">
       <div id="travel-body" class="list"></div>
     </div>
 
-    <!-- Pane 3: Life -->
     <div class="pane" id="pane-life">
       <div class="sub-tabs c3">
-        <button type="button" class="sub-tab active" data-act="lifeSub" data-val="daily">🏃 休養・発信</button>
+        <button type="button" class="sub-tab active" data-act="lifeSub" data-val="daily">🏃 休養・座学</button>
         <button type="button" class="sub-tab" data-act="lifeSub" data-val="romance">💍 恋愛・家庭</button>
-        <button type="button" class="sub-tab" data-act="lifeSub" data-val="casino">🎮 ラウンジ娯楽</button>
+        <button type="button" class="sub-tab" data-act="lifeSub" data-val="casino">🎮 ラウンジ</button>
       </div>
       <div id="life-body" class="list"></div>
     </div>
 
-    <!-- Pane 4: Assets -->
     <div class="pane" id="pane-assets">
       <div class="sub-tabs c3">
         <button type="button" class="sub-tab active" data-act="assetSub" data-val="stocks">📊 株式・若手</button>
@@ -237,7 +336,6 @@ button{cursor:pointer;border:none;background:none;padding:0;}
       <div id="assets-body" class="list"></div>
     </div>
 
-    <!-- Pane 5: Career & Tax -->
     <div class="pane" id="pane-career">
       <div id="career-body" class="list"></div>
     </div>
@@ -252,32 +350,38 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   </nav>
 </div>
 
-<!-- Modals -->
-<div class="modal" id="mtt-entry-modal"><div class="mbox" id="mtt-entry-body"></div></div>
-<div class="modal" id="mtt-play-modal"><div class="mbox" id="mtt-play-body"></div></div>
-<div class="modal" id="birth-modal"><div class="mbox" id="birth-body"></div></div>
-<div class="modal" id="audit-modal"><div class="mbox" id="audit-body"></div></div>
+<!-- Modals (all sticky hdr / scrollable body / sticky ftr) -->
+<div class="modal" id="mtt-entry-modal"><div class="mbox" id="mtt-entry-box"></div></div>
+<div class="modal" id="mtt-play-modal"><div class="mbox" id="mtt-play-box"></div></div>
+<div class="modal" id="birth-modal"><div class="mbox" id="birth-box"></div></div>
+<div class="modal" id="audit-modal"><div class="mbox" id="audit-box"></div></div>
 <div class="modal" id="ret-modal">
   <div class="mbox">
-    <h3>🏆 現役引退エピローグ</h3>
-    <div style="text-align:center;margin:10px 0;">
-      <div id="ret-rank" style="font-size:2.4rem;font-weight:900;color:#fcd34d;">S</div>
-      <div id="ret-title" style="font-weight:700;color:#6ee7b7;"></div>
+    <div class="m-hdr"><h3>🏆 現役引退エピローグ</h3></div>
+    <div class="m-body">
+      <div style="text-align:center;margin:6px 0 10px;">
+        <div id="ret-rank" style="font-size:2.4rem;font-weight:900;color:#fcd34d;">S</div>
+        <div id="ret-title" style="font-weight:700;color:#6ee7b7;"></div>
+      </div>
+      <div id="ret-body" style="font-size:.78rem;line-height:1.6;background:var(--bg2);padding:10px;border-radius:8px;"></div>
     </div>
-    <div id="ret-body" style="font-size:.78rem;line-height:1.6;background:var(--bg2);padding:10px;border-radius:8px;"></div>
-    <div class="btn-row">
-      <button type="button" class="chip c-dk tac" data-act="retClose">まだ現役を続ける</button>
-      <button type="button" class="chip c-gd tac" data-act="retTitle">タイトルへ戻る</button>
+    <div class="m-ftr">
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="chip c-dk tac" data-act="retClose">まだ現役を続ける</button>
+        <button type="button" class="chip c-gd tac" data-act="retTitle">タイトルへ戻る</button>
+      </div>
     </div>
   </div>
 </div>
 <div class="modal" id="cf-modal">
   <div class="mbox">
-    <h3 id="cf-title">確認</h3>
-    <div id="cf-msg" style="font-size:.82rem;color:var(--sub);margin-bottom:12px;"></div>
-    <div class="btn-row">
-      <button type="button" class="chip c-dk tac" data-act="cfNo">キャンセル</button>
-      <button type="button" class="chip c-rd tac" data-act="cfYes">実行する</button>
+    <div class="m-hdr"><h3 id="cf-title">確認</h3></div>
+    <div class="m-body"><div id="cf-msg" style="font-size:.82rem;color:var(--sub);"></div></div>
+    <div class="m-ftr">
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="chip c-dk tac" data-act="cfNo">キャンセル</button>
+        <button type="button" class="chip c-rd tac" data-act="cfYes">実行する</button>
+      </div>
     </div>
   </div>
 </div>
@@ -289,9 +393,10 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 
 // === MODULE: DATA ===
 const FX = 150;
-const AUTOSAVE_KEY = "wpg_v5_auto";
-const SLOT_KEYS = ["wpg_v5_s1", "wpg_v5_s2", "wpg_v5_s3"];
+const AUTOSAVE_KEY = "wpg_v52_auto";
+const SLOT_KEYS = ["wpg_v52_s1", "wpg_v52_s2", "wpg_v52_s3"];
 const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
+const MAJOR_HUBS = ["vegas","macau","london","dubai","monaco"];
 
 const TABLES = {
   t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20, std:18000 },
@@ -320,24 +425,31 @@ const CITIES = {
 };
 const CITY_IDS = Object.keys(CITIES);
 
+const STUDY_METHODS = [
+  { id:"book",  nm:"📚 入門書・動画で独学",           sh:"入門独学",  cost:3000,   hp:-12, cap:45, minG:0.8, maxG:1.5, netG:0,   reqNet:0,  reqHub:false, desc:"基礎理論を安価に習得（技術+0.8〜1.5）" },
+  { id:"gto",   nm:"💻 GTOソルバー＆ハンド解析",     sh:"GTO解析",   cost:25000,  hp:-16, cap:72, minG:1.0, maxG:1.8, netG:0,   reqNet:0,  reqHub:false, desc:"均衡戦略を徹底解析（技術+1.0〜1.8）" },
+  { id:"group", nm:"🧠 ハイステークス研究会・実践座学",sh:"研究会",    cost:80000,  hp:-18, cap:88, minG:0.9, maxG:1.6, netG:0.5, reqNet:25, reqHub:false, desc:"要:人脈25+ / 技術+0.9〜1.6・人脈+0.5" },
+  { id:"world", nm:"👑 世界トッププロ専属コーチング", sh:"世界コーチ",cost:250000, hp:-20, cap:96, minG:0.8, maxG:1.5, netG:1.0, reqNet:55, reqHub:true,  desc:"要:人脈55+ or 主要ハブ滞在 / 技術+0.8〜1.5・人脈+1.0" }
+];
+
 const DAILY_MTT_TIERS = {
   1: [
-    { id:"d_turbo", nm:"⚡ ターボ",          biUsd:100,  field:90,  lvl:25, tp:"turbo" },
-    { id:"d_deep",  nm:"🃏 ディープスタック", biUsd:300,  field:120, lvl:38, tp:"deep" },
-    { id:"d_myst",  nm:"💀 ミステリーバウンティ", biUsd:500, field:100, lvl:44, tp:"mystery" },
-    { id:"d_hr",    nm:"💎 デイリーHR",       biUsd:1500, field:32,  lvl:60, tp:"hr" }
+    { id:"d_turbo", nm:"⚡ ターボ",             biUsd:100,  field:90,  lvl:25, tp:"turbo" },
+    { id:"d_deep",  nm:"🃏 ディープスタック",    biUsd:300,  field:120, lvl:38, tp:"deep" },
+    { id:"d_myst",  nm:"💀 ミステリーバウンティ",biUsd:500,  field:100, lvl:44, tp:"mystery" },
+    { id:"d_hr",    nm:"💎 デイリーHR",          biUsd:1500, field:32,  lvl:60, tp:"hr" }
   ],
   2: [
-    { id:"d_turbo", nm:"⚡ ターボ",          biUsd:250,  field:110, lvl:35, tp:"turbo" },
-    { id:"d_deep",  nm:"🃏 ディープスタック", biUsd:600,  field:140, lvl:48, tp:"deep" },
-    { id:"d_myst",  nm:"💀 ミステリーバウンティ", biUsd:1200, field:110, lvl:55, tp:"mystery" },
-    { id:"d_hr",    nm:"💎 デイリーHR",       biUsd:3000, field:36,  lvl:70, tp:"hr" }
+    { id:"d_turbo", nm:"⚡ ターボ",             biUsd:250,  field:110, lvl:35, tp:"turbo" },
+    { id:"d_deep",  nm:"🃏 ディープスタック",    biUsd:600,  field:140, lvl:48, tp:"deep" },
+    { id:"d_myst",  nm:"💀 ミステリーバウンティ",biUsd:1200, field:110, lvl:55, tp:"mystery" },
+    { id:"d_hr",    nm:"💎 デイリーHR",          biUsd:3000, field:36,  lvl:70, tp:"hr" }
   ],
   3: [
-    { id:"d_turbo", nm:"⚡ ターボ",          biUsd:500,   field:130, lvl:45, tp:"turbo" },
-    { id:"d_deep",  nm:"🃏 ディープスタック", biUsd:1500,  field:160, lvl:58, tp:"deep" },
-    { id:"d_myst",  nm:"💀 ミステリーバウンティ", biUsd:3000, field:120, lvl:65, tp:"mystery" },
-    { id:"d_hr",    nm:"💎 デイリーHR",       biUsd:10000, field:40,  lvl:80, tp:"hr" }
+    { id:"d_turbo", nm:"⚡ ターボ",             biUsd:500,   field:130, lvl:45, tp:"turbo" },
+    { id:"d_deep",  nm:"🃏 ディープスタック",    biUsd:1500,  field:160, lvl:58, tp:"deep" },
+    { id:"d_myst",  nm:"💀 ミステリーバウンティ",biUsd:3000,  field:120, lvl:65, tp:"mystery" },
+    { id:"d_hr",    nm:"💎 デイリーHR",          biUsd:10000, field:40,  lvl:80, tp:"hr" }
   ]
 };
 
@@ -381,19 +493,34 @@ const WORLD_TOURS = [
 ];
 
 const RIVALS = [
-  { id:"r1", nm:"ヴィクトル", tag:"GTOマシーン",       style:"gto",   desc:"隙のない理論派。3ベット圧でリズムを崩せる。", weak:"aggro" },
-  { id:"r2", nm:"チェン",     tag:"マカオの豪腕富豪", style:"aggro", desc:"超攻撃的なブラフ使い。タイトトラップが刺さる。", weak:"trap" },
-  { id:"r3", nm:"アーサー",   tag:"老獪な元王者",     style:"nit",   desc:"堅実なベテラン。積極的な3ベット圧に弱い。", weak:"aggro" },
-  { id:"r4", nm:"ケイ",       tag:"配信界のトリックスター", style:"aggro", desc:"変則プレイで揺さぶる。タイトトラップが有効。", weak:"trap" },
-  { id:"r5", nm:"ソフィア",   tag:"氷の欧州プロ",     style:"gto",   desc:"冷静沈着な欧州トップ。GTOバランス勝負が互角以上。", weak:"gto" },
-  { id:"r6", nm:"ダニエル",   tag:"読みの達人",       style:"nit",   desc:"鋭いリーディング力。GTOバランス勝負で読ませない。", weak:"gto" }
+  { id:"r1",  nm:"ヴィクトル", tag:"GTOマシーン",           desc:"隙のない理論派。積極的な3ベット圧でリズムを崩せる。", weak:"aggro" },
+  { id:"r2",  nm:"チェン",     tag:"マカオの豪腕富豪",     desc:"超攻撃的なブラフ使い。タイトトラップが刺さる。", weak:"trap" },
+  { id:"r3",  nm:"アーサー",   tag:"老獪な元世界王者",     desc:"堅実なベテラン。積極的な3ベット圧に弱い。", weak:"aggro" },
+  { id:"r4",  nm:"ケイ",       tag:"配信界のトリックスター",desc:"変則プレイで揺さぶる。タイトトラップが有効。", weak:"trap" },
+  { id:"r5",  nm:"ソフィア",   tag:"氷の欧州トッププロ",   desc:"冷静沈着な欧州王者。GTOバランス勝負が互角以上。", weak:"gto" },
+  { id:"r6",  nm:"ダニエル",   tag:"伝説の読みの達人",     desc:"鋭いリーディング力。GTOバランス勝負で読ませない。", weak:"gto" },
+  { id:"r7",  nm:"マルコ",     tag:"南米の情熱アグレッサー",desc:"オールイン圧力が強烈。タイトトラップで迎撃。", weak:"trap" },
+  { id:"r8",  nm:"リュウ",     tag:"アジアの解析鬼才",     desc:"最新ソルバーの申し子。3ベット圧で想定外へ導く。", weak:"aggro" },
+  { id:"r9",  nm:"エヴァ",     tag:"ハイローラーの女王",   desc:"メンタル最強の万能型。GTOバランス勝負で対抗。", weak:"gto" },
+  { id:"r10", nm:"ジャック",   tag:"ベガスの古豪",         desc:"ライブの駆け引き巧者。タイトトラップで罠に嵌める。", weak:"trap" }
+];
+
+const LIFESTYLES = [
+  { id:"frugal", nm:"節約生活",   rank:0, wk:25000,  hap:-1 },
+  { id:"normal", nm:"標準生活",   rank:1, wk:60000,  hap:0 },
+  { id:"rich",   nm:"ゆとり生活", rank:2, wk:160000, hap:2 },
+  { id:"lux",    nm:"セレブ生活", rank:3, wk:450000, hap:4 }
 ];
 
 const PARTNERS = [
-  { id:"p1", nm:"ミナ",     job:"カフェ店員",       desc:"穏やかで家庭的。遠征が多くても少し耐えてくれる。", tol:1.2 },
-  { id:"p2", nm:"エリカ",   job:"外資コンサル",     desc:"自立したキャリア志向。会話が刺激的。", tol:1.0 },
-  { id:"p3", nm:"リサ",     job:"インフルエンサー", desc:"華やかで人脈が広い。デート代は少し高め。", tol:0.9 },
-  { id:"p4", nm:"クロエ",   job:"海外ポーカープロ", desc:"勝負の世界に理解が深い。最高の戦友。", tol:1.4 }
+  { id:"p1", nm:"みなみ", tp:"堅実・家庭的タイプ",   desc:"穏やかで家庭的。堅実な生活基盤を重視する。", tol:1.2, dateCost:25000,
+    req:{ aff:85, days:180, nw:8000000, lifeRank:1 } },
+  { id:"p2", nm:"れいな", tp:"華やか・セレブタイプ", desc:"華やかで人脈が広い。ハイクラスな生活と住まいを望む。", tol:0.9, dateCost:50000,
+    req:{ aff:92, days:210, nw:30000000, lifeRank:2, needHome:true } },
+  { id:"p3", nm:"あおい", tp:"理解ある同業プロ",     desc:"勝負の世界に理解が深い戦友。プロとしての実力を尊敬する。", tol:1.4, dateCost:30000,
+    req:{ aff:88, days:180, nw:10000000, skillOrTitle:65 } },
+  { id:"p4", nm:"かな",   tp:"自由人・旅好きタイプ", desc:"世界を旅するのが好き。広い視野と行動力に惹かれる。", tol:1.1, dateCost:30000,
+    req:{ aff:86, days:150, nw:6000000, minCities:3 } }
 ];
 
 const STOCKS_DEF = [
@@ -424,25 +551,18 @@ const BUSINESSES = [
 ];
 
 const SHOP = [
-  { id:"ring",  nm:"💍 婚約指輪",               pr:800000,    sr:.6, hap:5,  yt:0,  net:0 },
-  { id:"suit",  nm:"👔 オーダースーツ",         pr:450000,    sr:.4, hap:3,  yt:4,  net:3 },
-  { id:"pc",    nm:"💻 ハイスペック解析PC",     pr:600000,    sr:.5, hap:2,  yt:6,  net:0 },
-  { id:"watch1",nm:"⌚ 高級機械式時計",         pr:2800000,   sr:.8, hap:5,  yt:8,  net:4 },
-  { id:"bag",   nm:"👜 ブランドバッグ",         pr:1500000,   sr:.7, hap:4,  yt:5,  net:2 },
-  { id:"car1",  nm:"🚗 スポーツカー",           pr:14000000,  sr:.7, hap:8,  yt:14, net:6 },
-  { id:"watch2",nm:"💎 雲上トゥールビヨン時計", pr:25000000,  sr:.85,hap:8,  yt:18, net:8 },
-  { id:"car2",  nm:"🏎️ スーパーカー",           pr:48000000,  sr:.75,hap:10, yt:25, net:10 },
-  { id:"art",   nm:"🖼️ 現代アート名画",         pr:35000000,  sr:.9, hap:6,  yt:12, net:12 },
-  { id:"yacht", nm:"🛥️ プライベートクルーザー", pr:150000000, sr:.7, hap:14, yt:35, net:16 },
-  { id:"villa", nm:"🏰 海外プライベート別荘",   pr:280000000, sr:.8, hap:16, yt:40, net:18 },
-  { id:"jet",   nm:"🛩️ プライベートジェット",   pr:800000000, sr:.75,hap:20, yt:60, net:25 }
-];
-
-const LIFESTYLES = [
-  { id:"frugal", nm:"節約生活",   wk:25000,  hap:-1 },
-  { id:"normal", nm:"標準生活",   wk:60000,  hap:0 },
-  { id:"rich",   nm:"ゆとり生活", wk:160000, hap:2 },
-  { id:"lux",    nm:"セレブ生活", wk:450000, hap:4 }
+  { id:"ring",  nm:"💍 婚約指輪（プロポーズ必須）",pr:1200000,   sr:.6, hap:5,  yt:0,  net:0 },
+  { id:"suit",  nm:"👔 オーダースーツ",           pr:450000,    sr:.4, hap:3,  yt:4,  net:3 },
+  { id:"pc",    nm:"💻 ハイスペック解析PC",       pr:600000,    sr:.5, hap:2,  yt:6,  net:0 },
+  { id:"watch1",nm:"⌚ 高級機械式時計",           pr:2800000,   sr:.8, hap:5,  yt:8,  net:4 },
+  { id:"bag",   nm:"👜 ブランドバッグ",           pr:1500000,   sr:.7, hap:4,  yt:5,  net:2 },
+  { id:"car1",  nm:"🚗 スポーツカー",             pr:14000000,  sr:.7, hap:8,  yt:14, net:6 },
+  { id:"watch2",nm:"💎 雲上トゥールビヨン時計",   pr:25000000,  sr:.85,hap:8,  yt:18, net:8 },
+  { id:"car2",  nm:"🏎️ スーパーカー",             pr:48000000,  sr:.75,hap:10, yt:25, net:10 },
+  { id:"art",   nm:"🖼️ 現代アート名画",           pr:35000000,  sr:.9, hap:6,  yt:12, net:12 },
+  { id:"yacht", nm:"🛥️ プライベートクルーザー",   pr:150000000, sr:.7, hap:14, yt:35, net:16 },
+  { id:"villa", nm:"🏰 海外プライベート別荘",     pr:280000000, sr:.8, hap:16, yt:40, net:18 },
+  { id:"jet",   nm:"🛩️ プライベートジェット",     pr:800000000, sr:.75,hap:20, yt:60, net:25 }
 ];
 
 const BABY_NAMES_M = ["ハルト","ソラ","レン","ミナト","ユイト","アオイ","リク","カイ"];
@@ -497,7 +617,7 @@ let toastTm = null;
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTm); toastTm = setTimeout(() => el.classList.remove("show"), 2200);
+  clearTimeout(toastTm); toastTm = setTimeout(() => el.classList.remove("show"), 2300);
 }
 function floatDelta(diff) {
   if (!diff) return;
@@ -520,14 +640,14 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:5, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
-    city:"tokyo", taxHome:"tokyo", abroadStreak:0,
+    v:52, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, debt:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
     ytSubs:0, ytWkPosts:0, recentMttBuzz:0,
     life:"normal", accType:"none", staking:false,
     stocks, re:{}, biz:{}, items:[], horses:{}, tickets:{},
-    rom:{ pid:null, aff:0, married:false, div:0, familyPlan:false, pregDays:0, kids:[], pendingBirth:null },
+    rom:{ pid:null, aff:0, datingDays:0, proposeCooldown:0, engaged:false, married:false, div:0, familyPlan:false, pregDays:0, kids:[], pendingBirth:null },
     bracelets:0, titles:[], mttGross:0, mttBest:0, mttHist:[],
     careerPts:0, yearPts:0, poyWins:0, activeMtt:null,
     baitoSum:0,
@@ -543,6 +663,7 @@ function normalizeState(raw) {
   const st = { ...base, ...raw };
   st.rom = { ...base.rom, ...(raw.rom || {}) };
   if (!Array.isArray(st.rom.kids)) st.rom.kids = [];
+  if (!Array.isArray(st.visitedCities) || !st.visitedCities.length) st.visitedCities = [st.city || "tokyo"];
   if (!Array.isArray(st.items)) st.items = [];
   if (!Array.isArray(st.titles)) st.titles = [];
   if (!Array.isArray(st.mttHist)) st.mttHist = [];
@@ -581,7 +702,10 @@ function getActHpDelta(act, id) {
   if (act === "cash") d = -18;
   else if (act === "dailyMtt") d = -20;
   else if (act === "work") d = id === "coach" ? -15 : id === "night" ? -20 : -18;
-  else if (act === "study") d = -12;
+  else if (act === "study") {
+    const m = STUDY_METHODS.find(x => x.id === id);
+    d = m ? m.hp : -12;
+  }
   else if (act === "yt") d = -18;
   else if (act === "net") d = -12;
   else if (act === "rest") d = id === "spa" ? 65 : 40;
@@ -600,6 +724,7 @@ function hpTagHtml(act, id) {
 const getPartner = () => PARTNERS.find(p => p.id === S.rom.pid) || null;
 const canMigrate = cid => cid === "tokyo" || (S.re["home_" + cid] || 0) > 0;
 const randomBabyName = g => (g === "M" ? BABY_NAMES_M : BABY_NAMES_F)[Math.floor(Math.random() * 8)];
+const getLifeRank = () => (LIFESTYLES.find(x => x.id === S.life) || LIFESTYLES[1]).rank;
 
 function getFlightCost(fromId, toId) {
   if (fromId === toId) return 0;
@@ -642,6 +767,39 @@ function addLog(msg, cls = "info") {
   if (S.logs.length > 35) S.logs.length = 35;
 }
 
+function evalEngagement(p) {
+  const r = p.req;
+  const nw = getNetWorth();
+  const hasRing = S.items.includes("ring");
+  const ownsHome = S.taxHome === "tokyo" ? Object.keys(S.re).some(k => k.startsWith("home_") && S.re[k] > 0) : (S.re["home_" + S.taxHome] || 0) > 0;
+  const items = [
+    { lb:`愛情度 ${r.aff}以上（現在 ${S.rom.aff}）`, ok: S.rom.aff >= r.aff },
+    { lb:`交際日数 ${r.days}日以上（現在 ${S.rom.datingDays}日）`, ok: S.rom.datingDays >= r.days },
+    { lb:`借金 ¥0（現在 ${fmtS(S.debt)}）`, ok: S.debt <= 0 },
+    { lb:`💍 婚約指輪を所持`, ok: hasRing },
+    { lb:`総資産 ${fmtS(r.nw)}以上（現在 ${fmtS(nw)}）`, ok: nw >= r.nw }
+  ];
+  if (r.lifeRank !== undefined) {
+    const reqNm = LIFESTYLES.find(x => x.rank === r.lifeRank).nm;
+    items.push({ lb:`生活レベル「${reqNm}」以上`, ok: getLifeRank() >= r.lifeRank });
+  }
+  if (r.needHome) {
+    items.push({ lb:`居住拠点レジデンス所有`, ok: ownsHome });
+  }
+  if (r.skillOrTitle) {
+    items.push({ lb:`技術${r.skillOrTitle}以上 または メジャー優勝（現在 技術${Math.floor(S.skill)} / 優勝${S.titles.length}）`, ok: S.skill >= r.skillOrTitle || S.titles.length >= 1 });
+  }
+  if (r.minCities) {
+    items.push({ lb:`訪問都市 ${r.minCities}都市以上（現在 ${S.visitedCities.length}都市）`, ok: S.visitedCities.length >= r.minCities });
+  }
+  const allOk = items.every(x => x.ok);
+  const span = Math.max(1, 96 - r.aff);
+  let rate = 65 + clamp((S.rom.aff - r.aff) / span, 0, 1) * 35;
+  if (ownsHome) rate += 5;
+  rate = Math.round(clamp(rate, 65, 100));
+  return { items, allOk, rate };
+}
+
 function calcTax(pokerInc, otherInc, homeId, accType) {
   const c = CITIES[homeId] || CITIES.tokyo;
   const pPos = Math.max(0, pokerInc), oPos = Math.max(0, otherInc), tot = pPos + oPos;
@@ -667,7 +825,7 @@ function checkDivorce() {
   const p = getPartner();
   const split = Math.max(0, Math.round(S.bank * .4));
   S.bank -= split; S.evBank -= split;
-  S.rom.married = false; S.rom.pid = null; S.rom.aff = 0; S.rom.div++; S.rom.pregDays = 0;
+  S.rom.married = false; S.rom.engaged = false; S.rom.pid = null; S.rom.aff = 0; S.rom.datingDays = 0; S.rom.div++; S.rom.pregDays = 0;
   S.hap = clamp(S.hap - 25, 0, 100);
   addLog(`💔 ${p ? p.nm : "配偶者"}と離婚成立…財産分与 ${fmtS(-split)}`, "loss");
   sfx("alarm");
@@ -683,26 +841,22 @@ function advanceOneDay() {
     if (S.month > 12) { S.month = 1; S.year++; S.age++; newYear = true; }
   }
 
-  // Daily hotel if not in owned residence
   if (S.city !== S.taxHome && !(S.re["home_" + S.city] > 0)) {
     S.bank -= CITIES[S.city].hotel;
   }
   if (S.city !== S.taxHome) S.abroadStreak++; else S.abroadStreak = 0;
+  if (S.rom.pid && !S.rom.married) S.rom.datingDays++;
+  if (S.rom.proposeCooldown > 0) S.rom.proposeCooldown--;
 
-  // Monaco VIP bonus
   if (S.city === "monaco" && S.day % 7 === 0) S.net = clamp(S.net + .5, 0, 100);
-
-  // Recent MTT buzz decay
   if (S.recentMttBuzz > 0) S.recentMttBuzz = Math.max(0, S.recentMttBuzz - .035);
 
-  // Weekly settlement (every 7 days)
   if (S.day % 7 === 0) {
     S.ytWkPosts = 0;
     const lf = LIFESTYLES.find(x => x.id === S.life) || LIFESTYLES[1];
     let wkCost = lf.wk;
     if (S.accType === "honest") wkCost += 25000;
     if (S.accType === "shady") wkCost += 15000;
-    // Kids cost
     S.rom.kids.forEach(k => {
       if (!k.indep) wkCost += k.age < 6 ? 12000 : k.age < 12 ? 18000 : k.age < 18 ? 28000 : 42000;
     });
@@ -710,21 +864,17 @@ function advanceOneDay() {
     S.hap = clamp(S.hap + lf.hap, 0, 100);
     if (S.debt > 0) S.debt = Math.round(S.debt * 1.006);
 
-    // Passive income (RE + Biz + YT Sponsor)
     let pass = 0;
     REAL_ESTATE.forEach(r => { if (r.wk) pass += (S.re[r.id] || 0) * r.wk; });
     BUSINESSES.forEach(b => { pass += (S.biz[b.id] || 0) * b.wk; });
     if (S.ytSubs >= 10000) pass += Math.min(350000, Math.round((S.ytSubs / 10000) * 18000));
     if (pass > 0) { S.bank += pass; S.evBank += pass; yStat().other += pass; }
 
-    // Stocks fluctuation
     STOCKS_DEF.forEach(d => {
       const st = S.stocks[d.id];
-      const chg = 1 + d.drift + randn() * d.vol;
-      st.p = Math.max(1000, Math.round(st.p * chg));
+      st.p = Math.max(1000, Math.round(st.p * (1 + d.drift + randn() * d.vol)));
     });
 
-    // Young pro horses
     HORSES.forEach(h => {
       if ((S.horses[h.id] || 0) > 0) {
         if (Math.random() < h.bust) {
@@ -737,7 +887,6 @@ function advanceOneDay() {
       }
     });
 
-    // Romance & Pregnancy
     const p = getPartner();
     if (p) {
       if (S.abroadStreak >= 14) {
@@ -757,7 +906,6 @@ function advanceOneDay() {
     }
   }
 
-  // Pregnancy countdown
   if (S.rom.pregDays > 0) {
     S.rom.pregDays--;
     if (S.rom.pregDays === 0 && !S.rom.pendingBirth) {
@@ -771,7 +919,6 @@ function advanceOneDay() {
     }
   }
 
-  // Mar 31 Tax Settlement
   if (S.month === 3 && S.dayNum === 31) {
     const prev = yStat(S.year - 1);
     const pokerInc = prev.poker || 0;
@@ -791,19 +938,21 @@ function advanceOneDay() {
       S.accType = "none";
       addLog(`🚨 税務調査が入りました！追徴課税 ${fmtS(pen)}・人脈-15・YT-${ytLost.toLocaleString()}`, "loss");
       sfx("alarm");
-      document.getElementById("audit-body").innerHTML = `<h3>🚨 税務調査＆追徴課税</h3>
-        <p style="font-size:.82rem;color:var(--sub);">強引な節税コンサルの申告内容に税務調査が入り、重加算税が課されました。</p>
-        <div class="card" style="background:var(--bg2);font-size:.8rem;margin:10px 0;">
-          ・追徴課税：<strong>${fmtY(pen)}</strong><br>
-          ・人脈ダウン：<strong>-15</strong><br>
-          ・YouTube炎上：<strong>-${ytLost.toLocaleString()}人</strong>
+      document.getElementById("audit-box").innerHTML = `
+        <div class="m-hdr"><h3>🚨 税務調査＆追徴課税</h3></div>
+        <div class="m-body">
+          <p style="font-size:.82rem;color:var(--sub);margin-top:0;">強引な節税コンサルの申告内容に税務調査が入り、重加算税が課されました。</p>
+          <div class="card" style="background:var(--bg2);font-size:.8rem;">
+            ・追徴課税：<strong>${fmtY(pen)}</strong><br>
+            ・人脈ダウン：<strong>-15</strong><br>
+            ・YouTube炎上：<strong>-${ytLost.toLocaleString()}人</strong>
+          </div>
         </div>
-        <button type="button" class="btn-main tac" data-act="auditClose">受け入れる</button>`;
+        <div class="m-ftr"><button type="button" class="btn-main tac" data-act="auditClose">受け入れる</button></div>`;
       document.getElementById("audit-modal").classList.add("open");
     }
   }
 
-  // New Year: kids age + POY award
   if (newYear) {
     S.rom.kids.forEach(k => {
       k.age++;
@@ -821,7 +970,6 @@ function advanceOneDay() {
     if (S.age >= 60) addLog(`🎂 ${S.age}歳になりました（加齢により最大体力 ${maxHpOf(S.age)}）`, "info");
   }
 
-  // Record chart point
   if (S.day % 3 === 0 || S.hist.length < 30) {
     S.hist.push({ d:S.day, b:Math.round(S.bank), nw:getNetWorth(), ev:Math.round(S.evBank) });
     if (S.hist.length > 90) S.hist.shift();
@@ -861,30 +1009,6 @@ function runAction(act, id, silent = false) {
     if (S.bank < biYen) { if (!silent) toast("バイイン資金不足です"); return { ok:false }; }
     S.bank -= biYen; S.evBank -= biYen;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
-    const eff = getEffSkill().val;
-    const edge = (eff - tb.lvl) * .009;
-    const ev = Math.round(tb.bi * edge);
-    let res = Math.round(ev + randn() * tb.std);
-    if (S.staking) {
-      if (res < 0) res = 0; else res = Math.round(res * .5);
-    } else if (res < -S.bank) {
-      res = -S.bank;
-    }
-    S.bank += res; S.evBank += (S.staking ? Math.max(0, Math.round(ev * .5)) : ev);
-    yStat().poker += res; delta = res;
-    S.hp = clamp(S.hp - 18, 0, maxHpOf(S.age));
-    S.skill = clamp(S.skill + (eff < tb.lvl + 15 ? .18 : .06), 0, 100);
-    if (!silent) { addLog(`💵 キャッシュ ${tb.sh}: ${fmtY(res, true)}`, res >= 0 ? "win" : "loss"); floatDelta(res); sfx(res >= 0 ? "win" : "loss"); }
-  }
-  else if (act === "dailyMtt") {
-    const list = DAILY_MTT_TIERS[CITIES[S.city].mttTier];
-    const m = list.find(x => x.id === id);
-    if (!m) return { ok:false };
-    const disc = S.ytSubs >= 100000 ? .8 : 1;
-    const biYen = Math.round(m.biUsd * FX * disc);
-    if (S.bank < biYen) { if (!silent) toast("バイイン資金不足です"); return { ok:false }; }
-    S.bank -= biYen; S.evBank -= biYen;
-    S.hp = clamp(S.hp - 18, 0, maxHpOf(S.age));
     const eff = getEffSkill().val;
     const skillEdge = (eff - m.lvl) * (m.tp === "deep" ? .012 : m.tp === "turbo" ? .005 : .008);
     const itmProb = clamp(.15 + skillEdge, .06, .35);
@@ -955,12 +1079,22 @@ function runAction(act, id, silent = false) {
     if (!silent) addLog(`🛌 ${id === "spa" ? "高級スパ休養" : "休養"}: 体力+${hpDelta}`, "info");
   }
   else if (act === "study") {
-    const cost = id === "coach" ? 60000 : 0;
-    if (cost && S.bank < cost) { if (!silent) toast("資金不足です"); return { ok:false }; }
-    S.bank -= cost; S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
-    const gain = id === "coach" ? 1.8 : .75;
-    S.skill = clamp(S.skill + gain, 0, 100);
-    if (!silent) addLog(`📚 ${id === "coach" ? "プロコーチ指導" : "GTO座学"}: 技術+${gain}`, "info");
+    const m = STUDY_METHODS.find(x => x.id === id);
+    if (!m) return { ok:false };
+    if (S.skill >= m.cap) { if (!silent) toast(`この座学の習得上限（技術${m.cap}）に達しています`); return { ok:false }; }
+    if (m.reqNet && S.net < m.reqNet && !(m.reqHub && MAJOR_HUBS.includes(S.city))) {
+      if (!silent) toast(`条件未達（要:人脈${m.reqNet}+${m.reqHub ? " または 主要ハブ滞在" : ""}）`);
+      return { ok:false };
+    }
+    if (S.bank < m.cost) { if (!silent) toast("資金不足です"); return { ok:false }; }
+    S.bank -= m.cost;
+    S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
+    const rawGain = m.minG + Math.random() * (m.maxG - m.minG);
+    const prevSk = S.skill;
+    S.skill = Math.min(m.cap, Number((S.skill + rawGain).toFixed(2)));
+    const actualG = Math.max(0, S.skill - prevSk);
+    if (m.netG) S.net = clamp(S.net + m.netG, 0, 100);
+    if (!silent) addLog(`${m.nm}: 技術+${actualG.toFixed(1)}（現在 ${S.skill.toFixed(1)} / 上限${m.cap}）`, "info");
   }
   else if (act === "net") {
     const cost = 30000;
@@ -985,16 +1119,16 @@ function runAction(act, id, silent = false) {
   }
   else if (act === "date") {
     const p = getPartner(); if (!p) return { ok:false };
-    const cost = p.id === "p3" ? 45000 : 25000;
-    if (S.bank < cost) { if (!silent) toast("デート代が不足しています"); return { ok:false }; }
-    S.bank -= cost; S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
-    S.rom.aff = clamp(S.rom.aff + 10, 0, 100); S.hap = clamp(S.hap + 6, 0, 100);
-    if (!silent) addLog(`💕 ${p.nm}とデート！愛情+10・幸福+6`, "win");
+    if (S.bank < p.dateCost) { if (!silent) toast("デート代が不足しています"); return { ok:false }; }
+    S.bank -= p.dateCost; S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
+    S.rom.aff = clamp(S.rom.aff + 8, 0, 100); S.hap = clamp(S.hap + 6, 0, 100);
+    if (!silent) addLog(`💕 ${p.nm}とデート！愛情+8・幸福+6`, "win");
   }
   else if (act === "fly") {
     const cost = getFlightCost(S.city, id);
     if (S.bank < cost) { if (!silent) toast("航空券代が不足しています"); return { ok:false }; }
     S.bank -= cost; S.city = id; S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
+    if (!S.visitedCities.includes(id)) S.visitedCities.push(id);
     if (!silent) addLog(`✈️ ${CITIES[id].fl}${CITIES[id].nm}へ移動しました（-${fmtS(cost)}）`, "event");
   }
 
@@ -1004,6 +1138,10 @@ function runAction(act, id, silent = false) {
 }
 
 function execActionOrPlan(act, id, label) {
+  if (act === "study") {
+    const m = STUDY_METHODS.find(x => x.id === id);
+    if (m && S.skill >= m.cap) { toast(`習得上限（技術${m.cap}）に達しています`); return; }
+  }
   if (pMode === "weekly" && act !== "fly" && act !== "dailyMtt") {
     const idx = wPlan.findIndex(x => !x);
     if (idx === -1) { toast("7日分すべて埋まっています"); return; }
@@ -1036,18 +1174,15 @@ function findTourEvent(evId) {
   }
   return null;
 }
-
 function getActiveTours(month, city) {
   return WORLD_TOURS.filter(t => t.months.includes(month) && (!city || t.cities.includes(city)));
 }
-
 function getMarkup() {
   const rk = getWorldRank();
   let mu = 1.0 + S.net * .0012 + (S.ytSubs >= 50000 ? .05 : S.ytSubs >= 10000 ? .02 : 0);
   if (rk && rk <= 20) mu += .06;
   return Math.min(1.20, Math.round(mu * 100) / 100);
 }
-
 function recordMttResult(evNm, place, field, grossPrize, mySharePct, buyInPaid, ptsEarned, isBracelet, isMajor) {
   const myPrize = Math.round(grossPrize * (mySharePct / 100));
   if (myPrize > 0) {
@@ -1063,6 +1198,7 @@ function recordMttResult(evNm, place, field, grossPrize, mySharePct, buyInPaid, 
     if (isMajor || isBracelet) S.titles.unshift(`${S.year}年 ${evNm}`);
     S.net = clamp(S.net + 6, 0, 100);
     S.hap = clamp(S.hap + 15, 0, 100);
+    S.skill = clamp(S.skill + 0.5, 0, 100);
   }
   S.mttHist.unshift({ d:`${S.year}/${S.month}/${S.dayNum}`, nm:evNm, pl:place, fld:field, pr:myPrize });
   if (S.mttHist.length > 25) S.mttHist.length = 25;
@@ -1074,7 +1210,6 @@ function openTourEntryModal(evId) {
   renderTourEntryModal();
   document.getElementById("mtt-entry-modal").classList.add("open");
 }
-
 function renderTourEntryModal() {
   const f = findTourEvent(entryEvId); if (!f) return;
   const { tour, ev } = f;
@@ -1087,36 +1222,36 @@ function renderTourEntryModal() {
   const satUsd = Math.max(50, Math.round(ev.biUsd / 10));
   const satYen = satUsd * FX;
 
-  document.getElementById("mtt-entry-body").innerHTML = `
-    <h3>🏆 ${ev.nm}</h3>
-    <div style="font-size:.76rem;color:var(--sub);margin-bottom:8px;">
-      ${tour.nm} / ${ev.days}日間開催 / 参加${ev.field}人 / 推奨技術${ev.lvl}<br>
-      バイイン：<strong>${fmtUsd(ev.biUsd)}</strong>（${fmtY(fullYen)}${disc < 1 ? " ※YT10万人20%OFF" : ""}）
-      ${ev.br ? '<span class="badge b-gd">🥇 ブレスレット対象</span>' : ""}
-    </div>
-    ${tkt > 0 ? `<div class="card" style="border-color:var(--em);margin-bottom:8px;font-size:.78rem;">🎟️ 出場チケット所持中（${tkt}枚）→ <strong>自己負担 ¥0</strong>で出場できます！</div>` : `
-    <div class="card" style="background:var(--bg2);margin-bottom:8px;">
-      <div style="font-size:.74rem;font-weight:700;">🤝 アクション売却（マークアップ ${mu.toFixed(2)}倍）</div>
+  document.getElementById("mtt-entry-box").innerHTML = `
+    <div class="m-hdr"><h3>🏆 ${ev.nm}</h3></div>
+    <div class="m-body">
+      <div style="font-size:.76rem;color:var(--sub);margin-bottom:8px;">
+        ${tour.nm} / ${ev.days}日間開催 / 参加${ev.field}人 / 推奨技術${ev.lvl}<br>
+        バイイン：<strong>${fmtUsd(ev.biUsd)}</strong>（${fmtY(fullYen)}${disc < 1 ? " ※YT10万人20%OFF" : ""}）
+        ${ev.br ? '<span class="badge b-gd">🥇 ブレスレット対象</span>' : ""}
+      </div>
+      ${tkt > 0 ? `<div class="card" style="border-color:var(--em);margin-bottom:8px;font-size:.78rem;">🎟️ 出場チケット所持中（${tkt}枚）→ <strong>自己負担 ¥0</strong>で出場できます！</div>` : `
+      <div class="card" style="background:var(--bg2);margin-bottom:8px;">
+        <div style="font-size:.74rem;font-weight:700;">🤝 アクション売却（マークアップ ${mu.toFixed(2)}倍）</div>
+        <div class="btn-row">
+          ${[0,20,40,60].map(p => `<button type="button" class="chip ${entrySellPct===p?"c-gd":"c-dk"} tac" data-act="setSellPct" data-val="${p}">${p}%売却</button>`).join("")}
+        </div>
+        <div style="font-size:.72rem;color:var(--sub);margin-top:6px;">
+          自己負担：<strong>${fmtY(myCost)}</strong> / 自分の取り分：<strong>${100 - entrySellPct}%</strong>
+        </div>
+      </div>`}
       <div class="btn-row">
-        ${[0,20,40,60].map(p => `<button type="button" class="chip ${entrySellPct===p?"c-gd":"c-dk"} tac" data-act="setSellPct" data-val="${p}">${p}%売却</button>`).join("")}
+        <button type="button" class="chip c-em tac" data-act="startTourMtt" ${S.bank < myCost ? "disabled" : ""}>🚀 本戦に出場（${fmtS(myCost)}）</button>
       </div>
-      <div style="font-size:.72rem;color:var(--sub);margin-top:6px;">
-        自己負担：<strong>${fmtY(myCost)}</strong> / 自分の取り分：<strong>${100 - entrySellPct}%</strong>
-      </div>
-    </div>`}
-    <div class="btn-row">
-      <button type="button" class="chip c-em tac" data-act="startTourMtt" ${S.bank < myCost ? "disabled" : ""}>🚀 本戦に出場（${fmtS(myCost)}）</button>
-    </div>
-    <div class="card" style="background:var(--bg2);margin-top:10px;">
-      <div style="font-size:.74rem;font-weight:700;">🎟️ サテライト予選（1日・参加費1/10）</div>
-      <div style="font-size:.7rem;color:var(--sub);">突破すれば本戦出場チケットを獲得！（資金不足時の下克上ルート）</div>
-      <div class="btn-row">
-        <button type="button" class="chip c-sk tac" data-act="playSat" data-id="${ev.id}" ${S.bank < satYen ? "disabled" : ""}>予選に挑戦 ${fmtUsd(satUsd)}（${fmtS(satYen)}）</button>
+      <div class="card" style="background:var(--bg2);margin-top:10px;">
+        <div style="font-size:.74rem;font-weight:700;">🎟️ サテライト予選（1日・参加費1/10）</div>
+        <div style="font-size:.7rem;color:var(--sub);">突破すれば本戦出場チケットを獲得！</div>
+        <div class="btn-row">
+          <button type="button" class="chip c-sk tac" data-act="playSat" data-id="${ev.id}" ${S.bank < satYen ? "disabled" : ""}>予選に挑戦 ${fmtUsd(satUsd)}（${fmtS(satYen)}）</button>
+        </div>
       </div>
     </div>
-    <div class="btn-row" style="margin-top:10px;">
-      <button type="button" class="chip c-dk tac" data-act="closeEntry">閉じる</button>
-    </div>`;
+    <div class="m-ftr"><button type="button" class="chip c-dk tac" style="width:100%;" data-act="closeEntry">閉じる</button></div>`;
 }
 
 function startTourMtt() {
@@ -1152,40 +1287,39 @@ function startTourMtt() {
 
 function renderMttPlayModal() {
   const m = S.activeMtt; if (!m) return;
-  const box = document.getElementById("mtt-play-body");
-  let html = `<h3>🏆 ${m.nm}</h3>
-    <div style="display:flex;justify-content:space-between;font-size:.74rem;color:var(--sub);margin-bottom:8px;">
+  let body = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:.74rem;color:var(--sub);margin-bottom:8px;">
       <span>Day ${m.curDay}/${m.days}</span>
       <span>残り <strong>${m.left}</strong>/${m.field}人</span>
       <span>スタック <strong>${m.stack}BB</strong></span>
     </div>
     <div class="card" style="background:var(--bg2);font-size:.78rem;margin-bottom:10px;">${m.lastMsg}${m.btyWon > 0 ? `<br><span style="color:#fcd34d;">💀 獲得バウンティ計: ${fmtS(m.btyWon)}</span>` : ""}</div>`;
+  let ftr = "";
 
   if (m.stage === "day") {
-    html += `<div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">本日の戦略を選択（体力-20 / 1日進行）</div>
+    body += `<div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">本日の戦略を選択（体力-20 / 1日進行）</div>
       <div class="list">
         <button type="button" class="act-card gold tac" data-act="mttStep" data-val="aggro"><div><div class="act-t">💥 チップリ狙い（強気）</div><div class="act-d">高分散・大きくスタックを伸ばすか飛ぶか</div></div><div class="act-c">攻め</div></button>
         <button type="button" class="act-card tac" data-act="mttStep" data-val="bal"><div><div class="act-t">🎯 バランス重視（技術）</div><div class="act-d">自分のポーカー技術が最も素直に活きる</div></div><div class="act-c">王道</div></button>
         <button type="button" class="act-card tac" data-act="mttStep" data-val="icm"><div><div class="act-t">🛡️ ICM堅実（生存重視）</div><div class="act-d">飛びにくくインマネ・順位アップを狙う</div></div><div class="act-c">堅実</div></button>
-      </div>
-      <div class="btn-row" style="margin-top:10px;"><button type="button" class="chip c-dk tac" data-act="hideMttModal">画面を一時閉じる</button></div>`;
+      </div>`;
+    ftr = `<button type="button" class="chip c-dk tac" style="width:100%;" data-act="hideMttModal">画面を一時閉じる</button>`;
   } else if (m.stage === "reentry") {
-    html += `<div style="font-size:.8rem;margin-bottom:8px;">Day 1でスタックを失いました。1回限りリエントリー可能です。</div>
-      <div class="btn-row">
-        <button type="button" class="chip c-gd tac" data-act="mttReentry" ${S.bank < m.biYen ? "disabled" : ""}>🔄 リエントリー (${fmtS(m.biYen)})</button>
-        <button type="button" class="chip c-rd tac" data-act="mttGiveUp">敗退を受け入れる</button>
-      </div>`;
+    body += `<div style="font-size:.8rem;">Day 1でスタックを失いました。1回限りリエントリー可能です。</div>`;
+    ftr = `<div class="btn-row" style="margin-top:0;">
+      <button type="button" class="chip c-gd tac" data-act="mttReentry" ${S.bank < m.biYen ? "disabled" : ""}>🔄 リエントリー (${fmtS(m.biYen)})</button>
+      <button type="button" class="chip c-rd tac" data-act="mttGiveUp">敗退を受け入れる</button>
+    </div>`;
   } else if (m.stage === "deal") {
-    html += `<div style="font-size:.8rem;margin-bottom:8px;">ファイナルテーブル残り2人！相手からICMディール（賞金分配）の提案が来ています。<br>
+    body += `<div style="font-size:.8rem;">ファイナルテーブル残り2人！ICMディール（賞金分配）の提案が来ています。<br><br>
       ディール確定額（総額）：<strong style="color:#6ee7b7;">${fmtS(m.dealOffer)}</strong><br>
-      優勝満額（総額）：<strong style="color:#fcd34d;">${fmtS(m.topPrize)}</strong></div>
-      <div class="btn-row">
-        <button type="button" class="chip c-em tac" data-act="mttDeal" data-val="accept">🤝 ディール成立（堅実）</button>
-        <button type="button" class="chip c-rd tac" data-act="mttDeal" data-val="reject">🔥 拒否して優勝を懸ける</button>
-      </div>`;
+      優勝満額（総額）：<strong style="color:#fcd34d;">${fmtS(m.topPrize)}</strong></div>`;
+    ftr = `<div class="btn-row" style="margin-top:0;">
+      <button type="button" class="chip c-em tac" data-act="mttDeal" data-val="accept">🤝 ディール成立</button>
+      <button type="button" class="chip c-rd tac" data-act="mttDeal" data-val="reject">🔥 拒否して優勝戦</button>
+    </div>`;
   } else if (m.stage === "hu") {
     const rv = RIVALS.find(r => r.id === m.rivalId) || RIVALS[0];
-    html += `<div class="card" style="border-color:var(--gd);margin-bottom:10px;">
+    body += `<div class="card" style="border-color:var(--gd);margin-bottom:10px;">
       <div style="font-size:.86rem;font-weight:800;color:#fcd34d;">⚔️ ヘッズアップ最終決戦！</div>
       <div style="font-size:.8rem;margin-top:4px;">対戦相手：<strong>${rv.nm}【${rv.tag}】</strong></div>
       <div style="font-size:.72rem;color:var(--sub);margin-top:2px;">${rv.desc}</div>
@@ -1195,16 +1329,20 @@ function renderMttPlayModal() {
       <button type="button" class="act-card tac" data-act="mttHu" data-val="aggro"><div><div class="act-t">🔥 積極的3ベット圧</div><div class="act-d">堅実派・理論派の主導権を強引に奪う</div></div></button>
       <button type="button" class="act-card tac" data-act="mttHu" data-val="gto"><div><div class="act-t">⚖️ GTOバランス勝負</div><div class="act-d">読みの鋭い相手にも隙を見せない正攻法</div></div></button>
     </div>`;
+    ftr = `<div style="font-size:.7rem;color:var(--sub);text-align:center;">戦術を選んで最終決戦に挑んでください</div>`;
   } else if (m.stage === "done") {
-    html += `<div class="card" style="border-color:var(--em);text-align:center;margin-bottom:10px;">
+    body += `<div class="card" style="border-color:var(--em);text-align:center;">
       <div style="font-size:1.2rem;font-weight:900;color:#fcd34d;">最終順位：${m.finPlace}位 / ${m.field}人</div>
       <div style="font-size:.9rem;margin-top:4px;">自分の獲得賞金：<strong>${fmtY(m.finPrize)}</strong></div>
       ${m.finPts > 0 ? `<div style="font-size:.76rem;color:#7dd3fc;">世界ランクポイント +${m.finPts}pt</div>` : ""}
-    </div>
-    <button type="button" class="btn-main tac" data-act="mttClose">トーナメントを終了する</button>`;
+    </div>`;
+    ftr = `<button type="button" class="btn-main tac" data-act="mttClose">トーナメントを終了する</button>`;
   }
 
-  box.innerHTML = html;
+  document.getElementById("mtt-play-box").innerHTML = `
+    <div class="m-hdr"><h3>🏆 ${m.nm}</h3></div>
+    <div class="m-body">${body}</div>
+    <div class="m-ftr">${ftr}</div>`;
   document.getElementById("mtt-play-modal").classList.add("open");
 }
 
@@ -1219,8 +1357,7 @@ function stepMttDay(strat) {
   const survProb = clamp(survBase + edge + (m.stack - 60) * .002, .22, .90);
 
   if (m.bty && Math.random() < .35) {
-    const b = Math.round(m.biYen * (.5 + Math.random() * 1.8));
-    m.btyWon += b;
+    m.btyWon += Math.round(m.biYen * (.5 + Math.random() * 1.8));
   }
 
   if (Math.random() > survProb) {
@@ -1286,9 +1423,9 @@ function renderTitleSaves() {
   document.getElementById("title-saves").innerHTML = keys.map(o => {
     const d = loadKey(o.k);
     if (!d) return `<div class="card" style="background:var(--bg2);font-size:.74rem;color:var(--dim);">${o.lb}：空き</div>`;
-    return `<div class="card" style="background:var(--bg2);display:flex;justify-content:space-between;align-items:center;gap:6px;">
-      <div style="font-size:.74rem;"><strong>${o.lb}</strong>：${escHtml(d.name)} (${d.age}歳)<br><span style="color:var(--sub);">${d.year}/${d.month}/${d.dayNum} / ${CITIES[d.city].fl}${CITIES[d.city].nm} / ${fmtS(d.bank)}</span></div>
-      <div style="display:flex;gap:4px;">
+    return `<div class="card" style="background:var(--bg2);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+      <div style="font-size:.74rem;min-width:0;flex:1 1 160px;"><strong>${o.lb}</strong>：${escHtml(d.name)} (${d.age}歳)<br><span style="color:var(--sub);">${d.year}/${d.month}/${d.dayNum} / ${CITIES[d.city].fl}${CITIES[d.city].nm} / ${fmtS(d.bank)}</span></div>
+      <div style="display:flex;gap:4px;flex-shrink:0;">
         <button type="button" class="chip c-em tac" style="padding:6px 10px;min-width:auto;" data-act="loadKey" data-val="${o.k}">再開</button>
         <button type="button" class="chip c-rd tac" style="padding:6px 8px;min-width:auto;" data-act="delKey" data-val="${o.k}">削除</button>
       </div>
@@ -1310,7 +1447,7 @@ function renderHeader() {
   bar.style.width = hpPct + "%";
   bar.style.background = hpPct < 30 ? "var(--rd)" : hpPct < 55 ? "var(--gd)" : "var(--em)";
   document.getElementById("h-hap").textContent = Math.round(S.hap);
-  document.getElementById("h-sk").textContent = Math.round(S.skill);
+  document.getElementById("h-sk").textContent = Math.floor(S.skill);
   document.getElementById("h-net").textContent = Math.round(S.net);
   document.getElementById("h-rk").textContent = getRankText();
 
@@ -1333,10 +1470,10 @@ function renderChart() {
   const rect = cv.getBoundingClientRect();
   if (rect.width < 10) return;
   cv.width = rect.width * (window.devicePixelRatio || 1);
-  cv.height = 110 * (window.devicePixelRatio || 1);
+  cv.height = 105 * (window.devicePixelRatio || 1);
   const ctx = cv.getContext("2d");
   ctx.scale(window.devicePixelRatio || 1, window.devicePixelRatio || 1);
-  const W = rect.width, H = 110;
+  const W = rect.width, H = 105;
   ctx.clearRect(0, 0, W, H);
   const pts = S.hist;
   if (pts.length < 2) return;
@@ -1391,9 +1528,9 @@ function renderPlanner() {
       cls += " hp-warn"; col = "#fcd34d"; barCol = "var(--gd)"; icon = "💛";
     }
     return `<button type="button" class="p-slot ${cls} tac" data-act="rmSlot" data-val="${i}">
-      <span style="color:var(--dim);font-size:.58rem;">D${i + 1}</span>
-      <span style="line-height:1.15;overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap;">${it ? escHtml(it.label) : "未設定"}</span>
-      <span class="p-hp-val" style="color:${col};">${icon}${simHp}</span>
+      <span style="color:var(--dim);font-size:.6rem;">Day ${i + 1}</span>
+      <span style="line-height:1.15;font-weight:700;">${it ? escHtml(it.label) : "未設定"}</span>
+      <span class="p-hp-val" style="color:${col};">${icon} ${simHp}</span>
       <div class="p-hp-bar"><div class="p-hp-fill" style="width:${pct}%;background:${barCol};"></div></div>
     </button>`;
   }).join("");
@@ -1401,7 +1538,7 @@ function renderPlanner() {
   const endCol = simHp < 20 ? "#fca5a5" : (simHp / mhp) < .5 ? "#fcd34d" : "#6ee7b7";
   box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;font-size:.7rem;gap:4px;flex-wrap:wrap;">
     <strong>📅 週間スケジュール</strong>
-    <span>現在体力 <strong>${Math.round(S.hp)}</strong> → 7日後予想 <strong style="color:${endCol};">${simHp}</strong> / 最大${mhp}</span>
+    <span>現在HP <strong>${Math.round(S.hp)}</strong> → 7日後予想 <strong style="color:${endCol};">${simHp}</strong> / 最大${mhp}</span>
   </div>
   <div class="plan-grid">${slotsHtml}</div>
   ${dangerDays.length ? `<div class="plan-warn">⚠️ ${dangerDays.join("・")}で体力不足（技術低下・ダウン）の恐れがあります。休養を挟んでください。</div>` : ""}
@@ -1421,9 +1558,9 @@ function renderGrind() {
   const el = document.getElementById("grind-body");
   const c = CITIES[S.city];
   if (gSub === "cash") {
-    let html = `<div style="display:flex;justify-content:space-between;align-items:center;">
+    let html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
       <span style="font-size:.74rem;color:var(--sub);">${c.fl} ${c.nm}のキャッシュ卓（$1=¥${FX}）</span>
-      ${pMode === "daily" ? `<div style="display:flex;gap:4px;">${[1,3,5].map(d => `<button type="button" class="c-tab ${gDays===d?"active":""}" data-act="grindDays" data-val="${d}">${d}日</button>`).join("")}</div>` : ""}
+      ${pMode === "daily" ? `<div style="display:flex;gap:4px;">${[1,3,7].map(d => `<button type="button" class="c-tab ${gDays===d?"active":""}" data-act="grindDays" data-val="${d}">${d}日</button>`).join("")}</div>` : ""}
     </div>`;
     c.tb.forEach(tid => {
       const tb = TABLES[tid];
@@ -1527,9 +1664,9 @@ function renderTravel() {
     const owned = canMigrate(cid);
 
     html += `<div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <div style="font-weight:800;font-size:.88rem;">${c.fl} ${c.nm} <span style="font-size:.7rem;color:var(--sub);">(${c.ct})</span></div>
-        <div style="display:flex;gap:4px;">${hosting ? '<span class="badge b-gd">🏆 ツアー開催中</span>' : ""}${suit}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+        <div style="font-weight:800;font-size:.86rem;">${c.fl} ${c.nm} <span style="font-size:.68rem;color:var(--sub);">(${c.ct})</span></div>
+        <div style="display:flex;gap:4px;flex-wrap:wrap;">${hosting ? '<span class="badge b-gd">🏆 ツアー開催中</span>' : ""}${suit}</div>
       </div>
       <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">
         🃏 ${minTb.sh}〜${maxTb.sh} / 🏆 デイリー最大 ${fmtUsd(maxMtt)}<br>
@@ -1547,57 +1684,97 @@ function renderTravel() {
 function renderLife() {
   const el = document.getElementById("life-body");
   if (lSub === "daily") {
+    const studyHtml = STUDY_METHODS.map(m => {
+      const maxed = S.skill >= m.cap;
+      return `<button type="button" class="act-card ${maxed ? "maxed" : ""} tac" data-act="doAct" data-a="study" data-id="${m.id}" data-lb="${m.sh}" ${maxed ? "disabled" : ""}>
+        <div>
+          <div class="act-t">${m.nm} <span class="badge ${maxed ? "b-em" : "b-sk"}">上限:技術${m.cap}</span>${hpTagHtml("study", m.id)}</div>
+          <div class="act-d">${maxed ? "✅ 習得上限に達しました（上位の座学・実戦へ）" : `${m.desc}（現在 技術${S.skill.toFixed(1)}/${m.cap}）`}</div>
+        </div>
+        <div class="act-c">${maxed ? "完了" : fmtS(m.cost)}</div>
+      </button>`;
+    }).join("");
+
     el.innerHTML = `
+      <div class="cat-div" style="margin-top:0;">🛌 休養・リフレッシュ</div>
       <button type="button" class="act-card tac" data-act="doAct" data-a="rest" data-id="hotel" data-lb="休養">
         <div><div class="act-t">🛌 休養する${hpTagHtml("rest", "hotel")}</div><div class="act-d">幸福+2 / しっかり体力を回復</div></div><div class="act-c">¥0</div>
       </button>
       <button type="button" class="act-card tac" data-act="doAct" data-a="rest" data-id="spa" data-lb="スパ休養">
         <div><div class="act-t">♨️ 高級スパ＆マッサージ${hpTagHtml("rest", "spa")}</div><div class="act-d">幸福+6 / 大幅に体力を回復</div></div><div class="act-c">¥25,000</div>
       </button>
-      <button type="button" class="act-card tac" data-act="doAct" data-a="study" data-id="self" data-lb="GTO座学">
-        <div><div class="act-t">📚 GTO座学＆ハンド解析${hpTagHtml("study", "self")}</div><div class="act-d">技術+0.75</div></div><div class="act-c">¥0</div>
-      </button>
-      <button type="button" class="act-card tac" data-act="doAct" data-a="study" data-id="coach" data-lb="コーチ指導">
-        <div><div class="act-t">🎓 トッププロ個別指導${hpTagHtml("study", "coach")}</div><div class="act-d">技術+1.8</div></div><div class="act-c">¥60,000</div>
-      </button>
+
+      <div class="cat-div">📚 ポーカー座学（各メソッド上限あり / 96超は実戦のみ）</div>
+      ${studyHtml}
+
+      <div class="cat-div">🥂 人脈・YouTube発信</div>
       <button type="button" class="act-card tac" data-act="doAct" data-a="net" data-id="party" data-lb="交流会">
         <div><div class="act-t">🥂 ポーカー界交流会${hpTagHtml("net", "party")}</div><div class="act-d">人脈+2.5</div></div><div class="act-c">¥30,000</div>
       </button>
       <button type="button" class="act-card gold tac" data-act="doAct" data-a="yt" data-id="post" data-lb="YT投稿">
-        <div><div class="act-t">🎬 YouTube動画投稿（現在 ${S.ytSubs.toLocaleString()}人）${hpTagHtml("yt", "post")}</div>
+        <div><div class="act-t">🎬 YouTube動画投稿（${S.ytSubs.toLocaleString()}人）${hpTagHtml("yt", "post")}</div>
         <div class="act-d">トナメ実績・世界ランク・高級品で伸びUP（5%バズ）</div></div>
         <div class="act-c" style="color:#fcd34d;">投稿 ▶</div>
       </button>`;
   } else if (lSub === "romance") {
     const p = getPartner();
     if (!p) {
-      el.innerHTML = `<div class="cat-div" style="margin-top:0;">💘 パートナーと出会う</div>` +
+      el.innerHTML = `<div class="cat-div" style="margin-top:0;">💘 パートナーと出会う（婚約・結婚条件はタイプ別）</div>` +
         PARTNERS.map(pt => `<button type="button" class="act-card tac" data-act="meetPartner" data-val="${pt.id}">
-          <div><div class="act-t">${pt.nm}（${pt.job}）</div><div class="act-d">${pt.desc}</div></div>
+          <div><div class="act-t">${pt.nm} <span class="badge b-pk">${pt.tp}</span></div><div class="act-d">${pt.desc}</div></div>
           <div class="act-c" style="color:#f9a8d4;">交際 ▶</div>
         </button>`).join("");
     } else {
-      const hasRing = S.items.includes("ring");
+      const stageBadge = S.rom.married ? '<span class="badge b-em">💒 結婚</span>' : S.rom.engaged ? '<span class="badge b-gd">💍 婚約中</span>' : '<span class="badge b-pk">💘 交際中</span>';
+      let extraHtml = "";
+      if (!S.rom.engaged && !S.rom.married) {
+        const ev = evalEngagement(p);
+        extraHtml = `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+            <strong>💍 婚約プロポーズ条件</strong>
+            <span class="badge ${ev.allOk ? "b-em" : "b-rd"}">${ev.allOk ? `成功率 ${ev.rate}%` : "条件未達"}</span>
+          </div>
+          <div class="chk-list">
+            ${ev.items.map(it => `<div class="chk-item"><span>${it.lb}</span><strong class="${it.ok?"chk-ok":"chk-ng"}">${it.ok?"✅":"❌"}</strong></div>`).join("")}
+          </div>
+          ${S.rom.proposeCooldown > 0 ? `<div style="font-size:.7rem;color:#fca5a5;margin-top:6px;">⏳ 再プロポーズまであと ${S.rom.proposeCooldown}日</div>` : ""}
+          <div class="btn-row">
+            <button type="button" class="chip c-gd tac" data-act="propose" ${ev.allOk && S.rom.proposeCooldown <= 0 ? "" : "disabled"}>💍 プロポーズする（成功率 ${ev.rate}%）</button>
+          </div>
+        </div>`;
+      } else if (S.rom.engaged && !S.rom.married) {
+        extraHtml = `<div class="card" style="border-color:var(--gd);">
+          <div style="font-weight:800;color:#fcd34d;">💒 結婚式・入籍（結婚へ進む）</div>
+          <div style="font-size:.72rem;color:var(--sub);margin-top:4px;">婚約成立おめでとうございます！挙式・入籍プランを選んで結婚しましょう。</div>
+          <div class="btn-row">
+            <button type="button" class="chip c-gd tac" data-act="wedding" data-val="grand" ${S.bank < 2000000 ? "disabled" : ""}>🏰 盛大な結婚式<br><span style="font-size:.62rem;">¥200万 / 愛情+15・幸福+20・人脈+5</span></button>
+            <button type="button" class="chip c-em tac" data-act="wedding" data-val="simple" ${S.bank < 500000 ? "disabled" : ""}>🍽️ ささやかな入籍・会食<br><span style="font-size:.62rem;">¥50万 / 愛情+5・幸福+10</span></button>
+          </div>
+        </div>`;
+      } else {
+        extraHtml = `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong>👶 家族計画（現在 ${S.rom.kids.length}/3人）</strong>
+            <button type="button" class="chip ${S.rom.familyPlan?"c-em":"c-dk"} tac" style="flex:0;min-width:96px;" data-act="togFamilyPlan">${S.rom.familyPlan ? "ON（望む）" : "OFF（DINKs）"}</button>
+          </div>
+          <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">ONにすると居住国滞在＆愛情60以上で妊娠判定（270日後に立会い出産）。</div>
+          ${S.rom.kids.length ? `<div style="margin-top:8px;font-size:.74rem;">${S.rom.kids.map(k => `• ${escHtml(k.name)}（${k.age}歳 / ${k.indep ? "独立済" : "養育中"}）`).join("<br>")}</div>` : ""}
+        </div>`;
+      }
+
       el.innerHTML = `<div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong>${S.rom.married ? "💍 配偶者" : "💘 恋人"}：${p.nm}（${p.job}）</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px;">
+          <div><strong>${p.nm}</strong> <span style="font-size:.7rem;color:var(--sub);">(${p.tp})</span> ${stageBadge}</div>
           <span class="badge b-pu">愛情 ${S.rom.aff}/100</span>
         </div>
-        <div style="font-size:.72rem;color:var(--sub);margin-top:4px;">居住国：${CITIES[S.taxHome].fl}${CITIES[S.taxHome].nm}（長期海外遠征で愛情低下）</div>
+        <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">
+          居住国：${CITIES[S.taxHome].fl}${CITIES[S.taxHome].nm} / 交際 ${S.rom.datingDays}日（長期遠征で愛情低下）
+        </div>
         <div class="btn-row">
-          <button type="button" class="chip c-em tac" data-act="doAct" data-a="date" data-id="d" data-lb="デート">💕 デートする${hpTagHtml("date", "d")}</button>
-          ${!S.rom.married ? `<button type="button" class="chip c-gd tac" data-act="propose" ${hasRing && S.rom.aff >= 70 ? "" : "disabled"}>💍 プロポーズ${hasRing ? "" : "(要指輪)"}</button>` : ""}
+          <button type="button" class="chip c-em tac" data-act="doAct" data-a="date" data-id="d" data-lb="デート">💕 デート (${fmtS(p.dateCost)})${hpTagHtml("date", "d")}</button>
           ${!S.rom.married ? `<button type="button" class="chip c-rd tac" data-act="breakup">別れる</button>` : ""}
         </div>
-      </div>
-      ${S.rom.married ? `<div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong>👶 家族計画（現在 ${S.rom.kids.length}/3人）</strong>
-          <button type="button" class="chip ${S.rom.familyPlan?"c-em":"c-dk"} tac" style="flex:0;min-width:90px;" data-act="togFamilyPlan">${S.rom.familyPlan ? "ON（望む）" : "OFF（DINKs）"}</button>
-        </div>
-        <div style="font-size:.7rem;color:var(--sub);margin-top:4px;">ONにすると居住国滞在＆愛情60以上で妊娠判定（270日後に立会い出産）。</div>
-        ${S.rom.kids.length ? `<div style="margin-top:8px;font-size:.74rem;">${S.rom.kids.map(k => `• ${escHtml(k.name)}（${k.age}歳 / ${k.indep ? "独立済" : "養育中"}）`).join("<br>")}</div>` : ""}
-      </div>` : ""}`;
+      </div>${extraHtml}`;
     }
   } else {
     el.innerHTML = `<div class="cat-div" style="margin-top:0;">🎮 ラウンジ娯楽ミニゲーム（期待値マイナス・息抜き勝負）</div>
@@ -1629,7 +1806,7 @@ function renderAssets() {
     STOCKS_DEF.forEach(d => {
       const st = S.stocks[d.id];
       html += `<div class="card">
-        <div style="display:flex;justify-content:space-between;"><strong>${d.nm}</strong><span>単価 ${fmtY(st.p)}</span></div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;"><strong>${d.nm}</strong><span>単価 ${fmtY(st.p)}</span></div>
         <div style="font-size:.72rem;color:var(--sub);">保有 ${st.sh}口（評価額 ${fmtS(st.sh * st.p)}）</div>
         <div class="btn-row">
           <button type="button" class="chip c-em tac" data-act="buySt" data-id="${d.id}" data-val="10">10口買</button>
@@ -1642,8 +1819,8 @@ function renderAssets() {
     html += `<div class="cat-div">🤝 若手プロへの出資（毎週配当・破産リスクあり）</div>`;
     HORSES.forEach(h => {
       const inv = (S.horses[h.id] || 0) > 0;
-      html += `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <div><div style="font-weight:700;font-size:.82rem;">${h.nm}</div><div style="font-size:.7rem;color:var(--sub);">出資 ${fmtS(h.amt)} / 週配当 ${fmtS(h.wkMin)}〜${fmtS(h.wkMax)}</div></div>
+      html += `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <div style="min-width:0;flex:1 1 180px;"><div style="font-weight:700;font-size:.82rem;">${h.nm}</div><div style="font-size:.7rem;color:var(--sub);">出資 ${fmtS(h.amt)} / 週配当 ${fmtS(h.wkMin)}〜${fmtS(h.wkMax)}</div></div>
         <button type="button" class="chip ${inv?"c-dk":"c-sk"} tac" style="flex:0;min-width:78px;" data-act="stakeHorse" data-id="${h.id}" ${inv?"disabled":""}>${inv?"出資中":"出資する"}</button>
       </div>`;
     });
@@ -1652,7 +1829,7 @@ function renderAssets() {
     let html = `<div class="cat-div" style="margin-top:0;">💼 事業オーナー（毎週不労所得）</div>`;
     BUSINESSES.forEach(b => {
       const n = S.biz[b.id] || 0;
-      html += `<div class="card"><div style="display:flex;justify-content:space-between;"><strong>${b.nm}</strong><span class="badge">所有 ${n}</span></div>
+      html += `<div class="card"><div style="display:flex;justify-content:space-between;gap:4px;"><strong>${b.nm}</strong><span class="badge">所有 ${n}</span></div>
         <div style="font-size:.7rem;color:var(--sub);">価格 ${fmtS(b.pr)} / 週収益 +${fmtS(b.wk)}</div>
         <div class="btn-row">
           <button type="button" class="chip c-em tac" data-act="buyBiz" data-id="${b.id}">購入</button>
@@ -1662,7 +1839,7 @@ function renderAssets() {
     html += `<div class="cat-div">🏢 不動産＆海外移住レジデンス</div>`;
     REAL_ESTATE.forEach(r => {
       const n = S.re[r.id] || 0;
-      html += `<div class="card"><div style="display:flex;justify-content:space-between;"><strong>${r.nm}</strong><span class="badge">所有 ${n}</span></div>
+      html += `<div class="card"><div style="display:flex;justify-content:space-between;gap:4px;"><strong>${r.nm}</strong><span class="badge">所有 ${n}</span></div>
         <div style="font-size:.7rem;color:var(--sub);">価格 ${fmtS(r.pr)}${r.wk ? ` / 週家賃 +${fmtS(r.wk)}` : ` / 税制：${CITIES[r.cid].taxLbl}へ移住可`}</div>
         <div class="btn-row">
           <button type="button" class="chip c-em tac" data-act="buyRe" data-id="${r.id}">購入</button>
@@ -1675,8 +1852,8 @@ function renderAssets() {
     el.innerHTML = `<div class="cat-div" style="margin-top:0;">🛍️ 高級品・ステータス（幸福・YT・人脈UP）</div>` +
       SHOP.map(it => {
         const own = S.items.includes(it.id);
-        return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-          <div><div style="font-weight:700;font-size:.82rem;">${it.nm} ${own?'<span class="badge b-em">所有済</span>':""}</div>
+        return `<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div style="min-width:0;flex:1 1 180px;"><div style="font-weight:700;font-size:.82rem;">${it.nm} ${own?'<span class="badge b-em">所有済</span>':""}</div>
           <div style="font-size:.68rem;color:var(--sub);">${fmtS(it.pr)} / 幸福+${it.hap}${it.yt?` YT+${it.yt}%`:""}${it.net?` 人脈+${it.net}`:""}</div></div>
           ${own ? `<button type="button" class="chip c-rd tac" style="flex:0;min-width:74px;" data-act="sellShop" data-id="${it.id}">売却</button>` : `<button type="button" class="chip c-gd tac" style="flex:0;min-width:74px;" data-act="buyShop" data-id="${it.id}">購入</button>`}
         </div>`;
@@ -1739,18 +1916,20 @@ function renderCareer() {
 function openBirthModal() {
   const pb = S.rom.pendingBirth; if (!pb) return;
   const defNm = randomBabyName(pb.gender);
-  document.getElementById("birth-body").innerHTML = `
-    <h3>👶 赤ちゃんが誕生しました！</h3>
-    <p style="font-size:.8rem;color:var(--sub);">
-      ${pb.present ? "✅ 居住国で無事に立ち会えました！（愛情+18・幸福+20）" : "⚠️ 海外遠征中で立ち会えませんでした…配偶者の愛情が激減（-45）"}<br>
-      出産費用：<strong>${fmtY(pb.cost)}</strong> / 性別：<strong>${pb.gender === "M" ? "男の子" : "女の子"}</strong>
-    </p>
-    <label style="font-size:.74rem;color:var(--sub);">子どもの名前</label>
-    <div style="display:flex;gap:6px;margin:6px 0 12px;">
-      <input type="text" id="in-baby-name" class="in-txt" value="${defNm}" maxlength="10">
-      <button type="button" class="chip c-dk tac" style="flex:0;min-width:68px;" data-act="randBabyName">🎲 候補</button>
+  document.getElementById("birth-box").innerHTML = `
+    <div class="m-hdr"><h3>👶 赤ちゃんが誕生しました！</h3></div>
+    <div class="m-body">
+      <p style="font-size:.8rem;color:var(--sub);margin-top:0;">
+        ${pb.present ? "✅ 居住国で無事に立ち会えました！（愛情+18・幸福+20）" : "⚠️ 海外遠征中で立ち会えませんでした…配偶者の愛情が激減（-45）"}<br>
+        出産費用：<strong>${fmtY(pb.cost)}</strong> / 性別：<strong>${pb.gender === "M" ? "男の子" : "女の子"}</strong>
+      </p>
+      <label style="font-size:.74rem;color:var(--sub);">子どもの名前</label>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <input type="text" id="in-baby-name" class="in-txt" value="${defNm}" maxlength="10">
+        <button type="button" class="chip c-dk tac" style="flex:0;min-width:68px;" data-act="randBabyName">🎲 候補</button>
+      </div>
     </div>
-    <button type="button" class="btn-main tac" data-act="confirmBirth">名前を決定する</button>`;
+    <div class="m-ftr"><button type="button" class="btn-main tac" data-act="confirmBirth">名前を決定する</button></div>`;
   document.getElementById("birth-modal").classList.add("open");
 }
 
@@ -1937,22 +2116,45 @@ function handleClick(e) {
       saveKey(AUTOSAVE_KEY); renderAll();
       if (S.rom.pendingBirth) openBirthModal();
     } else if (act === "meetPartner") {
-      S.rom.pid = val; S.rom.aff = 35; S.rom.married = false;
+      S.rom.pid = val; S.rom.aff = 35; S.rom.datingDays = 0; S.rom.proposeCooldown = 0; S.rom.engaged = false; S.rom.married = false;
       addLog(`💘 ${getPartner().nm}と交際をスタートしました！`, "event");
       saveKey(AUTOSAVE_KEY); renderAll();
+    } else if (act === "propose") {
+      const p = getPartner(); if (!p || S.rom.engaged || S.rom.married || S.rom.proposeCooldown > 0) return;
+      const ev = evalEngagement(p);
+      if (!ev.allOk) { toast("婚約条件をすべて満たしていません"); return; }
+      if (Math.random() * 100 < ev.rate) {
+        S.items = S.items.filter(x => x !== "ring");
+        S.rom.engaged = true; S.rom.aff = clamp(S.rom.aff + 8, 0, 100); S.hap = clamp(S.hap + 12, 0, 100);
+        addLog(`💍 ${p.nm}へのプロポーズが大成功！婚約しました！`, "win");
+        toast("💍 婚約成立！結婚式・入籍へ進めます"); sfx("fanfare");
+      } else {
+        S.rom.aff = clamp(S.rom.aff - 8, 0, 100);
+        S.rom.proposeCooldown = 30;
+        addLog(`💔 ${p.nm}へのプロポーズは保留に…（愛情-8 / 指輪はそのまま・30日後に再挑戦可）`, "loss");
+        toast("プロポーズ失敗…30日後に再挑戦できます"); sfx("loss");
+      }
+      saveKey(AUTOSAVE_KEY); renderAll();
+    } else if (act === "wedding") {
+      const p = getPartner(); if (!p || !S.rom.engaged || S.rom.married) return;
+      const isGrand = val === "grand";
+      const cost = isGrand ? 2000000 : 500000;
+      if (S.bank < cost) { toast("挙式・入籍費用が不足しています"); return; }
+      S.bank -= cost; S.evBank -= cost;
+      S.rom.married = true; S.rom.engaged = false;
+      S.rom.aff = clamp(S.rom.aff + (isGrand ? 15 : 5), 0, 100);
+      S.hap = clamp(S.hap + (isGrand ? 20 : 10), 0, 100);
+      if (isGrand) S.net = clamp(S.net + 5, 0, 100);
+      addLog(`💒 ${p.nm}と${isGrand ? "盛大な結婚式を挙げて" : "ささやかな会食で"}結婚しました！`, "win");
+      sfx("fanfare"); saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "togFamilyPlan") {
       S.rom.familyPlan = !S.rom.familyPlan;
       toast(S.rom.familyPlan ? "家族計画をONにしました" : "家族計画をOFFにしました");
       saveKey(AUTOSAVE_KEY); renderLife();
-    } else if (act === "propose") {
-      if (!S.items.includes("ring") || S.rom.aff < 70) return;
-      S.items = S.items.filter(x => x !== "ring");
-      S.rom.married = true; S.rom.aff = clamp(S.rom.aff + 20, 0, 100); S.hap = clamp(S.hap + 20, 0, 100);
-      addLog(`💍 ${getPartner().nm}と結婚しました！（幸福+20）`, "win"); sfx("fanfare");
-      saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "breakup") {
       askConfirm("別れる", "本当に交際を終了しますか？", () => {
-        S.rom.pid = null; S.rom.aff = 0; addLog("💔 パートナーと別れました", "loss");
+        S.rom.pid = null; S.rom.aff = 0; S.rom.datingDays = 0; S.rom.engaged = false; S.rom.proposeCooldown = 0;
+        addLog("💔 パートナーと別れました", "loss");
         saveKey(AUTOSAVE_KEY); renderAll();
       });
     } else if (act === "randBabyName") {
@@ -2075,7 +2277,7 @@ function handleClick(e) {
         ・世界ランキング：<strong>${getRankText()}</strong>（通算 ${S.careerPts||0}pt / POY ${S.poyWins||0}回）<br>
         ・獲得ブレスレット：<strong>${S.bracelets||0}個</strong> / メジャー制覇：<strong>${S.titles.length}個</strong><br>
         ・生涯トナメ獲得賞金：<strong>${fmtS(S.mttGross||0)}</strong><br>
-        ・家族構成：${S.rom.married ? `💍 ${getPartner().nm} / 子ども ${S.rom.kids.length}人` : "独身"}（離婚歴 ${S.rom.div}回）<br>
+        ・家族構成：${S.rom.married ? `💍 ${getPartner().nm} / 子ども ${S.rom.kids.length}人` : S.rom.engaged ? `💍 婚約中(${getPartner().nm})` : "独身"}（離婚歴 ${S.rom.div}回）<br>
         ・最終居住地：${CITIES[S.taxHome].fl} ${CITIES[S.taxHome].ct}`;
       document.getElementById("ret-modal").classList.add("open");
       sfx("fanfare");
@@ -2107,3 +2309,4 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
+
