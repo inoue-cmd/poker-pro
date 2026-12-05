@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>WORLD POKER GRINDER v5.4.0</title>
+<title>WORLD POKER GRINDER v5.4.1</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -270,7 +270,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v5.4.0 ♠</h1>
+      <h1>♠ WORLD POKER GRINDER v5.4.1 ♠</h1>
       <p>全12か国移住・リアル確率ツアー・年別年収・レート別勝率</p>
     </div>
     <div class="card">
@@ -784,7 +784,7 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:540, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:541, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
@@ -1610,7 +1610,7 @@ function renderMttPlayModal() {
 
   if (m.stage === "day" || m.stage === "ft") {
     const isFt = m.stage === "ft";
-    body += `<div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">${isFt ? "ファイナルテーブル（残り9人→HU2人）" : `本日の目標：残り${targetLeft}人へ進出（入賞${itmCount}位〜）`} / 体力-20</div>
+    body += `<div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">${isFt ? "ファイナルテーブル（残り9人→HU2人）" : `本日の目標：残り${targetLeft}人へ進出（入賞${itmCount}位〜）`} / 体力-12</div>
       <div class="list">
         <button type="button" class="act-card gold tac" data-act="mttStep" data-val="aggro"><div><div class="act-t">💥 アグレッシブ（高分散）</div><div class="act-d">飛びやすいが通過時ディープスタック＆バウンティ狙い</div></div><div class="act-c">攻め</div></button>
         <button type="button" class="act-card tac" data-act="mttStep" data-val="bal"><div><div class="act-t">🎯 バランス重視（EV最大）</div><div class="act-d">自分のポーカー技術が最も素直に活きる王道</div></div><div class="act-c">王道</div></button>
@@ -1667,7 +1667,7 @@ function stepMttDay(strat) {
   const st = evalMttStats({ biUsd:m.biUsd || Math.round(m.biYen / FX), field:m.field, lvl:m.lvl });
   const itmCount = m.itmCount || st.itmCount;
   const regPool = m.regPool || Math.round((m.fullBi || m.biYen) * m.field * (m.bty ? 0.63 : 0.90));
-  S.hp = clamp(S.hp - 20, 0, maxHpOf(S.age));
+  S.hp = clamp(S.hp - 12, 0, maxHpOf(S.age));
   S.skill = clamp(+(S.skill + 0.25).toFixed(2), 1, 100);
 
   if (m.bty) {
@@ -2020,7 +2020,7 @@ function renderGrind() {
                 <span style="color:${roiCol};font-weight:700;">ROI ${st.roi >= 0 ? "+" : ""}${(st.roi * 100).toFixed(1)}%</span>
                 <span style="color:var(--sub);">入賞 ${fmtPct(st.itmProb)} / FT ${fmtPct(st.ftProb)}</span>
               </div>
-              <div class="act-d">${ev.days}日間 / ${ev.field}人 / 推奨技術${ev.lvl} / 予選・売却可</div>
+              <div class="act-d">${ev.days}日間 / ${ev.field}人 / 推奨技術${ev.lvl} / 体力-12/日・予選・売却可</div>
             </div>
             <div class="act-c" style="color:#fcd34d;">${fmtUsd(ev.biUsd)}<br><span style="font-size:.64rem;color:var(--sub);">${fmtS(st.biYen)}</span></div>
           </button>`;
