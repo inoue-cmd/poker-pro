@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>WORLD POKER GRINDER v5.3.2</title>
+<title>WORLD POKER GRINDER v5.4.0</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -270,8 +270,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v5.3.2 ♠</h1>
-      <p>全12か国移住・世界ツアー・年別年収レポート・レート別リアル勝率</p>
+      <h1>♠ WORLD POKER GRINDER v5.4.0 ♠</h1>
+      <p>全12か国移住・リアル確率ツアー・年別年収・レート別勝率</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -437,7 +437,6 @@ const AUTOSAVE_KEY = "wpg_v521_auto";
 const SLOT_KEYS = ["wpg_v521_s1", "wpg_v521_s2", "wpg_v521_s3"];
 const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
 
-// 高レートほど強豪が多く、達成できる理論勝率上限(maxWin / maxZ)が下がる
 const TABLES = {
   t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20, maxZ:0.2533, maxWin:60.0 },
   t2:  { id:"t2",  sh:"$2/$5",     biUsd:500,   bi:75000,   lvl:32, maxZ:0.2404, maxWin:59.5 },
@@ -534,16 +533,16 @@ const WORLD_TOURS = [
 ];
 
 const RIVALS = [
-  { id:"r1",  nm:"ヴィクトル", tag:"GTOマシーン",           desc:"隙のない理論派。積極的な3ベット圧でリズムを崩せる。", weak:"aggro" },
-  { id:"r2",  nm:"チェン",     tag:"マカオの豪腕富豪",     desc:"超攻撃的なブラフ使い。タイトトラップが刺さる。", weak:"trap" },
-  { id:"r3",  nm:"アーサー",   tag:"老獪な元世界王者",     desc:"堅実なベテラン。積極的な3ベット圧に弱い。", weak:"aggro" },
-  { id:"r4",  nm:"ケイ",       tag:"配信界のトリックスター",desc:"変則プレイで揺さぶる。タイトトラップが有効。", weak:"trap" },
-  { id:"r5",  nm:"ソフィア",   tag:"氷の欧州トッププロ",   desc:"冷静沈着な欧州王者。GTOバランス勝負が互角以上。", weak:"gto" },
-  { id:"r6",  nm:"ダニエル",   tag:"伝説の読みの達人",     desc:"鋭いリーディング力。GTOバランス勝負で読ませない。", weak:"gto" },
-  { id:"r7",  nm:"マルコ",     tag:"南米の情熱アグレッサー",desc:"オールイン圧力が強烈。タイトトラップで迎撃。", weak:"trap" },
-  { id:"r8",  nm:"リュウ",     tag:"アジアの解析鬼才",     desc:"最新ソルバーの申し子。3ベット圧で想定外へ導く。", weak:"aggro" },
-  { id:"r9",  nm:"エヴァ",     tag:"ハイローラーの女王",   desc:"メンタル最強の万能型。GTOバランス勝負で対抗。", weak:"gto" },
-  { id:"r10", nm:"ジャック",   tag:"ベガスの古豪",         desc:"ライブの駆け引き巧者。タイトトラップで罠に嵌める。", weak:"trap" }
+  { id:"r1",  nm:"ヴィクトル", tag:"GTOマシーン",           desc:"教科書通りの完璧な理論派。均衡から外れる極端な主導権争いを嫌う。", weak:"aggro" },
+  { id:"r2",  nm:"チェン",     tag:"マカオの豪腕富豪",     desc:"あらゆるボードで強引にブラフを打ち込んでくる超攻撃型。", weak:"trap" },
+  { id:"r3",  nm:"アーサー",   tag:"老獪な元世界王者",     desc:"堅実無比なベテラン。慎重にポットをコントロールするスタイル。", weak:"aggro" },
+  { id:"r4",  nm:"ケイ",       tag:"配信界のトリックスター",desc:"変則ラインと大胆なブラフで相手を揺さぶり続ける。", weak:"trap" },
+  { id:"r5",  nm:"ソフィア",   tag:"氷の欧州トッププロ",   desc:"冷静沈着な欧州王者。相手の偏りを見抜いて即座にアジャストしてくる。", weak:"gto" },
+  { id:"r6",  nm:"ダニエル",   tag:"伝説の読みの達人",     desc:"鋭いリーディング力。極端な罠や無理な攻めはすべて見透かされる。", weak:"gto" },
+  { id:"r7",  nm:"マルコ",     tag:"南米の情熱アグレッサー",desc:"リレイズとオールインで常に主導権を握りたがる熱血派。", weak:"trap" },
+  { id:"r8",  nm:"リュウ",     tag:"アジアの解析鬼才",     desc:"最新ソルバーを暗記する解析鬼才。想定内のレンジ戦では隙がない。", weak:"aggro" },
+  { id:"r9",  nm:"エヴァ",     tag:"ハイローラーの女王",   desc:"メンタル最強の万能型。偏った戦術を取ると逆手に取られる。", weak:"gto" },
+  { id:"r10", nm:"ジャック",   tag:"ベガスの古豪",         desc:"弱みを見せるとすかさず大きなベットを被せてくるライブ巧者。", weak:"trap" }
 ];
 
 const LIFESTYLES = [
@@ -633,6 +632,10 @@ const fmtS = (n, sign = false) => {
   return pre + "¥" + a.toLocaleString();
 };
 const fmtUsd = u => "$" + Math.round(safeNum(u, 0)).toLocaleString();
+const fmtPct = p => {
+  const v = safeNum(p, 0) * 100;
+  return v < 1 ? v.toFixed(2) + "%" : v.toFixed(1) + "%";
+};
 const randn = () => {
   let u = 0, v = 0;
   while (u === 0) u = Math.random();
@@ -654,12 +657,10 @@ function changeCash(amount) {
   S.evBank = Math.round(S.evBank + v);
 }
 
-// レート別の勝率上限・期待値モデル（1日=約250ハンド、標準偏差110BB）
 function evalCashStats(tb) {
   const eff = getEffSkill().val;
   const diff = eff - tb.lvl;
   const std = Math.round(tb.bi * 1.1);
-  // 推奨技術-4で勝率50.0%（ブレークイーブン）、プラス側は各卓のmaxZ（高レートほど低い）へ漸近
   const shifted = diff + 4;
   const z = shifted >= 0
     ? tb.maxZ * Math.tanh(shifted / 20)
@@ -672,6 +673,40 @@ function evalCashStats(tb) {
   else if (winProb >= 51.5) { tier = "有利"; tierCls = "b-sk"; }
   else if (winProb < 49.5) { tier = "不利"; tierCls = "b-rd"; }
   return { eff, diff, std, z, winProb, ev, evBb, tier, tierCls, maxWin: tb.maxWin };
+}
+
+// 参加人数ベースのMTT入賞・FT・優勝確率＆キャッシュ同水準ROIモデル
+function getItmCount(field) {
+  return Math.max(4, Math.min(field - 1, Math.round(field * 0.15)));
+}
+function getMttPayout(place, field, pool) {
+  const itm = getItmCount(field);
+  if (place < 1 || place > itm) return 0;
+  let sumW = 0;
+  for (let k = 1; k <= itm; k++) sumW += Math.pow(k, -0.85);
+  return Math.round(pool * (Math.pow(place, -0.85) / sumW));
+}
+function evalMttStats(ev) {
+  const eff = getEffSkill().val;
+  const diff = eff - ev.lvl;
+  let maxRoi = clamp(0.32 - (ev.lvl - 20) * 0.0032, 0.08, 0.28);
+  if (ev.tp === "turbo") maxRoi *= 0.80;
+  else if (ev.tp === "deep") maxRoi *= 1.06;
+  const shifted = diff + 5;
+  const roi = shifted >= 0
+    ? maxRoi * Math.tanh(shifted / 20)
+    : 0.55 * Math.tanh(shifted / 22);
+  const mult = clamp((1 + roi) / 0.90, 0.45, 1.48);
+  const itmCount = getItmCount(ev.field);
+  const itmProb = clamp((itmCount / ev.field) * mult, 0.05, 0.24);
+  const ftProb = clamp((Math.min(9, ev.field) / ev.field) * mult, 0.001, 0.35);
+  const winProb = clamp((1 / ev.field) * mult, 0.0002, 0.06);
+  const satProb = clamp(0.09 * mult, 0.04, 0.13);
+  const fullBi = Math.round(ev.biUsd * FX);
+  const disc = (S && S.ytSubs >= 100000) ? 0.8 : 1.0;
+  const biYen = Math.round(fullBi * disc);
+  const evYen = Math.round(fullBi * (1 + roi) - biYen);
+  return { eff, diff, roi, maxRoi, mult, itmCount, itmProb, ftProb, winProb, satProb, fullBi, biYen, evYen };
 }
 
 function getYearSummary(yr) {
@@ -749,7 +784,7 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:532, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:540, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
@@ -1203,55 +1238,50 @@ function runAction(act, id, silent = false) {
     const list = DAILY_MTTS[CITIES[S.city].mttTier];
     const m = list.find(x => x.id === id);
     if (!m) return fail("対象トーナメントが見つかりません");
-    const disc = S.ytSubs >= 100000 ? .8 : 1;
-    const biYen = Math.round(m.biUsd * FX * disc);
-    if (S.bank < biYen) return fail(`バイイン資金（${fmtS(biYen)}）が不足しています`);
+    const st = evalMttStats(m);
+    if (S.bank < st.biYen) return fail(`バイイン資金（${fmtS(st.biYen)}）が不足しています`);
 
-    S.bank = Math.round(S.bank - biYen);
+    S.bank = Math.round(S.bank - st.biYen);
+    S.evBank = Math.round(S.evBank + st.evYen);
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
-    const eff = getEffSkill().val;
-    const skillEdge = (eff - m.lvl) * (m.tp === "deep" ? .011 : m.tp === "turbo" ? .005 : .008);
-    const itmProb = clamp(.15 + skillEdge, .06, .34);
-    const roiEv = clamp(-0.10 + (eff - m.lvl) * 0.014, -0.45, 0.35);
-    S.evBank = Math.round(S.evBank + Math.round(biYen * roiEv));
 
-    const pool = Math.round(biYen * m.field * 0.9);
-    const firstPrize = Math.round(pool * 0.26);
-    const ftPrize = Math.min(Math.round(firstPrize * 0.45), Math.max(Math.round(biYen * 4.5), Math.round(pool * 0.09)));
-    const minItmMax = Math.max(Math.round(biYen * 2.2), Math.round(ftPrize * 0.7));
-    let prize = 0, place = Math.round(m.field * (.35 + Math.random() * .6)), bty = 0;
+    const pool = Math.round(st.fullBi * m.field * 0.90);
+    const isBty = m.tp === "mystery";
+    const regPool = isBty ? Math.round(pool * 0.70) : pool;
+    let prize = 0, place = 0, bty = 0;
 
-    if (m.tp === "mystery" && Math.random() < .28) {
-      const mult = Math.random() < .08 ? 6 : Math.random() < .3 ? 2.2 : .7;
-      bty = Math.round(biYen * mult);
-    }
-    if (Math.random() < itmProb) {
-      const r = Math.random();
-      if (r < .06 + Math.max(0, skillEdge * .18)) {
-        place = 1; prize = firstPrize;
-      } else if (r < .24) {
-        place = 2 + Math.floor(Math.random() * 4); prize = ftPrize;
-      } else {
-        place = Math.max(6, Math.round(m.field * (.06 + Math.random() * .1)));
-        const lo = Math.round(biYen * 1.6);
-        prize = Math.round(lo + Math.random() * Math.max(0, minItmMax - lo));
+    if (Math.random() < st.itmProb) {
+      place = 1 + Math.floor(Math.random() * st.itmCount);
+      prize = getMttPayout(place, m.field, regPool);
+      if (isBty) {
+        const r = Math.random();
+        const multVal = r < 0.02 ? 12 : r < 0.12 ? 3.0 : r < 0.40 ? 1.2 : 0.4;
+        bty = Math.round(st.fullBi * multVal);
+      }
+    } else {
+      place = st.itmCount + 1 + Math.floor(Math.random() * (m.field - st.itmCount));
+      if (isBty) {
+        const r = Math.random();
+        if (r < 0.03) bty = Math.round(st.fullBi * 1.5);
+        else if (r < 0.23) bty = Math.round(st.fullBi * 0.35);
       }
     }
+
     const gross = prize + bty;
     S.bank = Math.round(S.bank + gross);
-    yStat().poker += (gross - biYen); delta = gross - biYen;
+    yStat().poker += (gross - st.biYen); delta = gross - st.biYen;
     const rawSk = 0.15 + Math.random() * 0.25;
     const prevSk = S.skill;
     S.skill = clamp(+(S.skill + rawSk).toFixed(2), 1, 100);
     skGain = +(S.skill - prevSk).toFixed(2);
     if (gross > 0) {
       S.mttGross += gross; if (gross > S.mttBest) S.mttBest = gross;
-      S.recentMttBuzz = clamp(S.recentMttBuzz + (place === 1 ? 1.0 : .35), 0, 3);
+      S.recentMttBuzz = clamp(S.recentMttBuzz + (place === 1 ? 1.0 : place <= 9 ? .45 : .2), 0, 3);
       S.mttHist.unshift({ d:`${S.year}/${S.month}/${S.dayNum}`, nm:`${CITIES[S.city].fl}${m.nm}`, pl:place, fld:m.field, pr:gross });
       if (S.mttHist.length > 20) S.mttHist.length = 20;
     }
     if (!silent) {
-      addLog(`🏆 ${m.nm} (${place}/${m.field}位): ${fmtS(delta, true)}${skGain > 0 ? ` / 技術+${skGain.toFixed(1)}` : ""}`, delta >= 0 ? "win" : "loss");
+      addLog(`🏆 ${m.nm} (${place}/${m.field}位): ${fmtS(delta, true)}${bty > 0 ? ` [バウンティ${fmtS(bty)}]` : ""}${skGain > 0 ? ` / 技術+${skGain.toFixed(1)}` : ""}`, delta >= 0 ? "win" : "loss");
       floatDelta(delta); floatSkill(skGain); sfx(place === 1 ? "fanfare" : delta >= 0 ? "win" : "loss");
     }
   }
@@ -1416,6 +1446,7 @@ function execActionOrPlan(act, id, label) {
   }
 }
 
+// === [PART 1 END / 後半はここから続けて貼り付け] ===
 // === MODULE: TOURNAMENT ===
 function findTourEvent(evId) {
   for (const t of WORLD_TOURS) {
@@ -1433,13 +1464,18 @@ function getMarkup() {
   if (rk && rk <= 20) mu += .06;
   return Math.min(1.20, Math.round(mu * 100) / 100);
 }
+function getMttDayTarget(field, days, curDay) {
+  const steps = Math.max(1, days - 1);
+  if (curDay >= steps) return Math.min(9, field);
+  return Math.max(10, Math.round(field * Math.pow(9 / field, curDay / steps)));
+}
 function recordMttResult(evNm, place, field, grossPrize, mySharePct, ptsEarned, isBracelet, isMajor) {
   const myPrize = Math.round(grossPrize * (mySharePct / 100));
   if (myPrize > 0) {
     S.bank += myPrize;
     S.mttGross += myPrize;
     if (myPrize > S.mttBest) S.mttBest = myPrize;
-    S.recentMttBuzz = clamp(S.recentMttBuzz + (place === 1 ? 2.2 : place <= 9 ? 1.2 : .5), 0, 3);
+    S.recentMttBuzz = clamp(S.recentMttBuzz + (place === 1 ? 2.5 : place <= 9 ? 1.4 : .45), 0, 3);
   }
   yStat().poker += myPrize;
   if (ptsEarned > 0) { S.careerPts += ptsEarned; S.yearPts += ptsEarned; }
@@ -1464,22 +1500,32 @@ function openTourEntryModal(evId) {
 function renderTourEntryModal() {
   const f = findTourEvent(entryEvId); if (!f) return;
   const { tour, ev } = f;
-  const disc = S.ytSubs >= 100000 ? .8 : 1;
-  const fullYen = Math.round(ev.biUsd * FX * disc);
+  const st = evalMttStats(ev);
+  const fullYen = st.biYen;
   const tkt = S.tickets[ev.id] || 0;
   const mu = getMarkup();
   const sellAmt = Math.round(fullYen * (entrySellPct / 100) * mu);
   const myCost = tkt > 0 ? 0 : Math.max(0, fullYen - sellAmt);
   const satUsd = Math.max(50, Math.round(ev.biUsd / 10));
   const satYen = satUsd * FX;
+  const pool = Math.round(st.fullBi * ev.field * 0.90);
+  const regPool = ev.bty ? Math.round(pool * 0.70) : pool;
+  const topPrize = getMttPayout(1, ev.field, regPool);
+  const roiPct = (st.roi * 100).toFixed(1);
 
   document.getElementById("mtt-entry-box").innerHTML = `
     <div class="m-hdr"><h3>🏆 ${ev.nm}</h3></div>
     <div class="m-body">
       <div style="font-size:.76rem;color:var(--sub);margin-bottom:8px;">
         ${tour.nm} / ${ev.days}日間開催 / 参加${ev.field}人 / 推奨技術${ev.lvl}<br>
-        バイイン：<strong>${fmtUsd(ev.biUsd)}</strong>（${fmtY(fullYen)}${disc < 1 ? " ※YT10万人20%OFF" : ""}）
-        ${ev.br ? '<span class="badge b-gd">🥇 ブレスレット対象</span>' : ""}
+        バイイン：<strong>${fmtUsd(ev.biUsd)}</strong>（${fmtY(fullYen)}${S.ytSubs >= 100000 ? " ※YT10万人20%OFF" : ""}）<br>
+        優勝賞金目安：<strong style="color:#fcd34d;">${fmtS(topPrize)}</strong>${ev.bty ? "＋バウンティ" : ""}
+        ${ev.br ? ' <span class="badge b-gd">🥇 ブレスレット対象</span>' : ""}
+      </div>
+      <div class="card" style="background:var(--bg2);margin-bottom:8px;font-size:.72rem;">
+        <div style="font-weight:700;color:#7dd3fc;margin-bottom:3px;">📊 現在の実効技術（${st.eff.toFixed(1)}）での見通し</div>
+        入賞(上位${st.itmCount}人)：<strong>${fmtPct(st.itmProb)}</strong> / FT(9人)：<strong>${fmtPct(st.ftProb)}</strong> / 優勝：<strong>${fmtPct(st.winProb)}</strong><br>
+        予想ROI：<strong style="color:${st.roi >= 0 ? "#6ee7b7" : "#fca5a5"};">${st.roi >= 0 ? "+" : ""}${roiPct}%</strong>（期待収支 ${fmtS(st.evYen, true)}）
       </div>
       ${tkt > 0 ? `<div class="card" style="border-color:var(--em);margin-bottom:8px;font-size:.78rem;">🎟️ 出場チケット所持中（${tkt}枚）→ <strong>自己負担 ¥0</strong>で出場できます！</div>` : `
       <div class="card" style="background:var(--bg2);margin-bottom:8px;">
@@ -1496,7 +1542,7 @@ function renderTourEntryModal() {
       </div>
       <div class="card" style="background:var(--bg2);margin-top:10px;">
         <div style="font-size:.74rem;font-weight:700;">🎟️ サテライト予選（1日・参加費1/10）</div>
-        <div style="font-size:.7rem;color:var(--sub);">突破すれば本戦出場チケットを獲得！</div>
+        <div style="font-size:.7rem;color:var(--sub);">突破率目安：<strong>${fmtPct(st.satProb)}</strong>（突破で本戦チケット獲得）</div>
         <div class="btn-row">
           <button type="button" class="chip c-sk tac" data-act="playSat" data-id="${ev.id}" ${S.bank < satYen ? "disabled" : ""}>予選に挑戦 ${fmtUsd(satUsd)}（${fmtS(satYen)}）</button>
         </div>
@@ -1508,8 +1554,8 @@ function renderTourEntryModal() {
 function startTourMtt() {
   const f = findTourEvent(entryEvId); if (!f) return;
   const { ev } = f;
-  const disc = S.ytSubs >= 100000 ? .8 : 1;
-  const fullYen = Math.round(ev.biUsd * FX * disc);
+  const st = evalMttStats(ev);
+  const fullYen = st.biYen;
   const tkt = S.tickets[ev.id] || 0;
   let myCost = 0, myShare = 100;
   const mu = getMarkup();
@@ -1522,18 +1568,20 @@ function startTourMtt() {
     S.bank -= myCost;
     yStat().poker -= myCost;
   }
-  const eff = getEffSkill().val;
-  const roiEv = clamp(-0.08 + (eff - ev.lvl) * 0.014, -0.45, 0.45);
-  const expectedNet = Math.round(fullYen * (myShare / 100) * (1 + roiEv) - myCost);
+  const expectedNet = Math.round(st.fullBi * (myShare / 100) * (1 + st.roi) - myCost);
   S.evBank = Math.round(S.evBank + expectedNet);
 
-  const pool = Math.round(ev.biUsd * FX * ev.field * .9);
+  const pool = Math.round(st.fullBi * ev.field * 0.90);
+  const regPool = ev.bty ? Math.round(pool * 0.70) : pool;
+  const topPrize = getMttPayout(1, ev.field, regPool);
+  const secondPrize = getMttPayout(2, ev.field, regPool);
   S.activeMtt = {
     evId:ev.id, nm:ev.nm, days:ev.days, curDay:1, field:ev.field, left:ev.field,
-    lvl:ev.lvl, pts:ev.pts, bty:ev.bty, br:ev.br, maj:ev.maj,
-    biYen:fullYen, myCost, myShare, mu, topPrize:Math.round(pool * .22),
+    itmCount:st.itmCount, lvl:ev.lvl, pts:ev.pts, bty:ev.bty, br:ev.br, maj:ev.maj,
+    biUsd:ev.biUsd, fullBi:st.fullBi, biYen:fullYen, myCost, myShare, mu,
+    regPool, topPrize, secondPrize,
     stack:100, btyWon:0, reentered:false, stage:"day",
-    lastMsg:"トーナメント開幕！Day 1の戦略を選んでください。",
+    lastMsg:`トーナメント開幕！（入賞ライン：上位${st.itmCount}人）Day 1の戦略を選んでください。`,
     dealOffer:0, rivalId:null, finPlace:0, finPrize:0, finPts:0
   };
   document.getElementById("mtt-entry-modal").classList.remove("open");
@@ -1549,8 +1597,10 @@ function getReentryCost(m) {
 
 function renderMttPlayModal() {
   const m = S.activeMtt; if (!m) return;
+  const itmCount = m.itmCount || getItmCount(m.field);
+  const targetLeft = m.stage === "ft" ? 2 : getMttDayTarget(m.field, m.days, m.curDay);
   let body = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:.74rem;color:var(--sub);margin-bottom:8px;">
-      <span>Day ${m.curDay}/${m.days}</span>
+      <span>Day ${m.curDay}/${m.days}${m.stage === "ft" ? " (FT)" : ""}</span>
       <span>残り <strong>${m.left}</strong>/${m.field}人</span>
       <span>スタック <strong>${m.stack}BB</strong></span>
       <span>取り分 <strong>${m.myShare}%</strong></span>
@@ -1558,25 +1608,27 @@ function renderMttPlayModal() {
     <div class="card" style="background:var(--bg2);font-size:.78rem;margin-bottom:10px;">${m.lastMsg}${m.btyWon > 0 ? `<br><span style="color:#fcd34d;">💀 獲得バウンティ計: ${fmtS(m.btyWon)}</span>` : ""}</div>`;
   let ftr = "";
 
-  if (m.stage === "day") {
-    body += `<div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">本日の戦略を選択（体力-20 / 1日進行）</div>
+  if (m.stage === "day" || m.stage === "ft") {
+    const isFt = m.stage === "ft";
+    body += `<div style="font-size:.74rem;color:var(--sub);margin-bottom:6px;">${isFt ? "ファイナルテーブル（残り9人→HU2人）" : `本日の目標：残り${targetLeft}人へ進出（入賞${itmCount}位〜）`} / 体力-20</div>
       <div class="list">
-        <button type="button" class="act-card gold tac" data-act="mttStep" data-val="aggro"><div><div class="act-t">💥 チップリ狙い（強気）</div><div class="act-d">高分散・大きくスタックを伸ばすか飛ぶか</div></div><div class="act-c">攻め</div></button>
-        <button type="button" class="act-card tac" data-act="mttStep" data-val="bal"><div><div class="act-t">🎯 バランス重視（技術）</div><div class="act-d">自分のポーカー技術が最も素直に活きる</div></div><div class="act-c">王道</div></button>
-        <button type="button" class="act-card tac" data-act="mttStep" data-val="icm"><div><div class="act-t">🛡️ ICM堅実（生存重視）</div><div class="act-d">飛びにくくインマネ・順位アップを狙う</div></div><div class="act-c">堅実</div></button>
+        <button type="button" class="act-card gold tac" data-act="mttStep" data-val="aggro"><div><div class="act-t">💥 アグレッシブ（高分散）</div><div class="act-d">飛びやすいが通過時ディープスタック＆バウンティ狙い</div></div><div class="act-c">攻め</div></button>
+        <button type="button" class="act-card tac" data-act="mttStep" data-val="bal"><div><div class="act-t">🎯 バランス重視（EV最大）</div><div class="act-d">自分のポーカー技術が最も素直に活きる王道</div></div><div class="act-c">王道</div></button>
+        <button type="button" class="act-card tac" data-act="mttStep" data-val="icm"><div><div class="act-t">🛡️ ICM堅実（ラダー重視）</div><div class="act-d">入賞・順位アップ寄り（スタックは伸びにくい）</div></div><div class="act-c">堅実</div></button>
       </div>`;
     ftr = `<button type="button" class="chip c-dk tac" style="width:100%;" data-act="hideMttModal">画面を一時閉じる</button>`;
   } else if (m.stage === "reentry") {
     const reCost = getReentryCost(m);
-    body += `<div style="font-size:.8rem;">Day 1でスタックを失いました。1回限り同じ売却比率（自己負担 ${fmtS(reCost)}）でリエントリー可能です。</div>`;
+    body += `<div style="font-size:.8rem;">Day 1でバブル前にスタックを失いました。1回限り同じ売却比率（自己負担 ${fmtS(reCost)}）でリエントリー可能です。</div>`;
     ftr = `<div class="btn-row" style="margin-top:0;">
       <button type="button" class="chip c-gd tac" data-act="mttReentry" ${S.bank < reCost ? "disabled" : ""}>🔄 リエントリー (${fmtS(reCost)})</button>
       <button type="button" class="chip c-rd tac" data-act="mttGiveUp">敗退を受け入れる</button>
     </div>`;
   } else if (m.stage === "deal") {
-    body += `<div style="font-size:.8rem;">ファイナルテーブル残り2人！ICMディール（賞金分配）の提案が来ています。<br><br>
+    const p2 = m.secondPrize || Math.round(m.topPrize * 0.58);
+    body += `<div style="font-size:.8rem;">ファイナルテーブルを勝ち抜き残り2人！ICMディール（賞金分配）の提案が来ています。<br><br>
       ディール確定額（総額）：<strong style="color:#6ee7b7;">${fmtS(m.dealOffer)}</strong><br>
-      優勝満額（総額）：<strong style="color:#fcd34d;">${fmtS(m.topPrize)}</strong></div>`;
+      優勝満額：<strong style="color:#fcd34d;">${fmtS(m.topPrize)}</strong> / 準優勝：${fmtS(p2)}</div>`;
     ftr = `<div class="btn-row" style="margin-top:0;">
       <button type="button" class="chip c-em tac" data-act="mttDeal" data-val="accept">🤝 ディール成立</button>
       <button type="button" class="chip c-rd tac" data-act="mttDeal" data-val="reject">🔥 拒否して優勝戦</button>
@@ -1589,11 +1641,11 @@ function renderMttPlayModal() {
       <div style="font-size:.72rem;color:var(--sub);margin-top:2px;">${rv.desc}</div>
     </div>
     <div class="list">
-      <button type="button" class="act-card tac" data-act="mttHu" data-val="trap"><div><div class="act-t">🕸️ タイトトラップ</div><div class="act-d">超攻撃的なブラフ相手を誘い込んで仕留める</div></div></button>
-      <button type="button" class="act-card tac" data-act="mttHu" data-val="aggro"><div><div class="act-t">🔥 積極的3ベット圧</div><div class="act-d">堅実派・理論派の主導権を強引に奪う</div></div></button>
-      <button type="button" class="act-card tac" data-act="mttHu" data-val="gto"><div><div class="act-t">⚖️ GTOバランス勝負</div><div class="act-d">読みの鋭い相手にも隙を見せない正攻法</div></div></button>
+      <button type="button" class="act-card tac" data-act="mttHu" data-val="trap"><div><div class="act-t">🕸️ タイトトラップ</div><div class="act-d">相手の過剰な攻めやブラフを受け止めて仕留める</div></div></button>
+      <button type="button" class="act-card tac" data-act="mttHu" data-val="aggro"><div><div class="act-t">🔥 積極的3ベット圧</div><div class="act-d">プレッシャーをかけて主導権を強引に奪う</div></div></button>
+      <button type="button" class="act-card tac" data-act="mttHu" data-val="gto"><div><div class="act-t">⚖️ GTOバランス勝負</div><div class="act-d">相手に読まれない均衡レンジの正攻法で戦う</div></div></button>
     </div>`;
-    ftr = `<div style="font-size:.7rem;color:var(--sub);text-align:center;">戦術を選んで最終決戦に挑んでください</div>`;
+    ftr = `<div style="font-size:.7rem;color:var(--sub);text-align:center;">プレイスタイルを読んで戦術を選んでください</div>`;
   } else if (m.stage === "done") {
     body += `<div class="card" style="border-color:var(--em);text-align:center;">
       <div style="font-size:1.2rem;font-weight:900;color:#fcd34d;">最終順位：${m.finPlace}位 / ${m.field}人</div>
@@ -1611,48 +1663,107 @@ function renderMttPlayModal() {
 }
 
 function stepMttDay(strat) {
-  const m = S.activeMtt; if (!m || m.stage !== "day") return;
-  const eff = getEffSkill().val;
+  const m = S.activeMtt; if (!m || (m.stage !== "day" && m.stage !== "ft")) return;
+  const st = evalMttStats({ biUsd:m.biUsd || Math.round(m.biYen / FX), field:m.field, lvl:m.lvl });
+  const itmCount = m.itmCount || st.itmCount;
+  const regPool = m.regPool || Math.round((m.fullBi || m.biYen) * m.field * (m.bty ? 0.63 : 0.90));
   S.hp = clamp(S.hp - 20, 0, maxHpOf(S.age));
   S.skill = clamp(+(S.skill + 0.25).toFixed(2), 1, 100);
 
-  const edge = (eff - m.lvl) * .006;
-  const survBase = strat === "icm" ? .76 : strat === "bal" ? .68 : .56;
-  const survProb = clamp(survBase + edge + (m.stack - 60) * .002, .22, .90);
-
-  if (m.bty && Math.random() < .35) {
-    m.btyWon += Math.round(m.biYen * (.5 + Math.random() * 1.8));
+  if (m.bty) {
+    const btyProb = strat === "aggro" ? 0.34 : strat === "bal" ? 0.24 : 0.14;
+    if (Math.random() < btyProb) {
+      const r = Math.random();
+      const multVal = r < 0.04 ? 5.0 : r < 0.22 ? 1.4 : 0.45;
+      m.btyWon += Math.round((m.fullBi || m.biYen) * multVal);
+    }
   }
 
-  if (Math.random() > survProb) {
-    if (m.curDay === 1 && !m.reentered) {
-      m.stage = "reentry";
-      m.lastMsg = "💥 Day 1で痛恨のバスト！リエントリーで再挑戦しますか？";
+  const stackMod = clamp(1 + (m.stack - 100) * 0.0018, 0.80, 1.25);
+
+  if (m.stage === "day") {
+    const steps = Math.max(1, m.days - 1);
+    const nextLeft = getMttDayTarget(m.field, m.days, m.curDay);
+    const baseSurv = nextLeft / Math.max(1, m.left);
+    const dayEdge = Math.pow(st.mult, 1 / steps);
+    const stratSurv = strat === "icm" ? 1.07 : strat === "bal" ? 1.0 : 0.91;
+    const survProb = clamp(baseSurv * dayEdge * stratSurv * stackMod, 0.002, 0.82);
+
+    if (Math.random() > survProb) {
+      let place = m.left;
+      if (m.left <= itmCount) {
+        place = nextLeft + 1 + Math.floor(Math.random() * Math.max(1, m.left - nextLeft));
+      } else if (nextLeft < itmCount) {
+        const baseItmBust = (itmCount - nextLeft) / Math.max(1, m.left - nextLeft);
+        const itmStratMod = strat === "icm" ? 1.12 : strat === "bal" ? 1.0 : 0.88;
+        const pItmBust = clamp(baseItmBust * Math.pow(st.mult, 0.55) * itmStratMod, 0.01, 0.85);
+        if (Math.random() < pItmBust) {
+          place = nextLeft + 1 + Math.floor(Math.random() * Math.max(1, itmCount - nextLeft));
+        } else {
+          place = itmCount + 1 + Math.floor(Math.random() * Math.max(1, m.left - itmCount));
+        }
+      } else {
+        place = nextLeft + 1 + Math.floor(Math.random() * Math.max(1, m.left - nextLeft));
+      }
+
+      if (m.curDay === 1 && !m.reentered && place > itmCount) {
+        m.stage = "reentry";
+        m.lastMsg = `💥 Day 1（${place}/${m.field}位）で痛恨のバスト！リエントリーで再挑戦しますか？`;
+      } else {
+        const itm = place <= itmCount;
+        const regPrize = itm ? getMttPayout(place, m.field, regPool) : 0;
+        const gross = regPrize + m.btyWon;
+        const pts = itm ? Math.max(10, Math.round(m.pts * Math.pow(place, -0.55))) : 0;
+        const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, false, false);
+        m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
+        m.lastMsg = itm ? `💰 Day ${m.curDay}でインマネ入賞（${place}位 / 賞金${fmtS(res.myPrize)}）！` : `💀 Day ${m.curDay}（${place}位）でバブル前に敗退…`;
+        addLog(`🏆 ${m.nm} ${place}/${m.field}位（獲得 ${fmtS(res.myPrize)}）`, res.myPrize > 0 ? "win" : "loss");
+        sfx(res.myPrize > 0 ? "win" : "loss");
+      }
     } else {
-      const itm = m.curDay >= 2;
-      const place = Math.max(3, Math.round(m.left * (.4 + Math.random() * .5)));
-      const gross = (itm ? Math.round(m.biYen * (1.8 + m.curDay * 1.4)) : 0) + m.btyWon;
-      const pts = itm ? Math.round(m.pts * (m.curDay / m.days) * .35) : 0;
-      const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, false, false);
-      m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
-      m.lastMsg = itm ? `💰 Day ${m.curDay}でインマネ入賞（${place}位）！` : `💀 Day ${m.curDay}で惜しくも敗退…`;
-      addLog(`🏆 ${m.nm} ${place}位（獲得 ${fmtS(res.myPrize)}）`, res.myPrize > 0 ? "win" : "loss");
-      sfx(res.myPrize > 0 ? "win" : "loss");
+      const multStk = strat === "aggro" ? (1.25 + Math.random() * .75) : strat === "bal" ? (0.95 + Math.random() * .45) : (0.72 + Math.random() * .30);
+      m.stack = clamp(Math.round(m.stack * multStk), 18, 320);
+      m.left = nextLeft;
+      m.curDay++;
+      if (m.curDay >= m.days || m.left <= 9) {
+        m.left = Math.min(9, m.field);
+        m.stage = "ft";
+        m.lastMsg = `🔥 激戦を勝ち抜き、ついにファイナルテーブル（残り${m.left}人）進出！！スタック${m.stack}BBで最終日へ！`;
+        sfx("fanfare");
+      } else {
+        m.lastMsg = `✅ Day ${m.curDay - 1}突破！残り${m.left}人・スタック${m.stack}BBでDay ${m.curDay}へ進出！`;
+        sfx("win");
+      }
     }
   } else {
-    const mult = strat === "aggro" ? (1.3 + Math.random() * .9) : strat === "bal" ? (1.0 + Math.random() * .5) : (.85 + Math.random() * .35);
-    m.stack = clamp(Math.round(m.stack * mult), 18, 450);
-    if (m.curDay >= m.days) {
+    // Final Table (残り9人 -> 残り2人 HU)
+    const baseHu = 2 / Math.max(3, m.left);
+    const ftEdge = clamp(0.85 + st.mult * 0.15, 0.72, 1.28);
+    const stratHu = strat === "aggro" ? 1.06 : strat === "bal" ? 1.0 : 0.88;
+    const huProb = clamp(baseHu * ftEdge * stratHu * stackMod, 0.08, 0.42);
+
+    if (Math.random() < huProb) {
+      const multStk = strat === "aggro" ? (1.25 + Math.random() * .55) : strat === "bal" ? (1.0 + Math.random() * .35) : (0.80 + Math.random() * .25);
+      m.stack = clamp(Math.round(m.stack * multStk), 30, 350);
       m.left = 2;
-      m.dealOffer = Math.round(m.topPrize * (.52 + clamp((m.stack - 100) * .001, -.08, .14)));
+      const p1 = m.topPrize, p2 = m.secondPrize || getMttPayout(2, m.field, regPool);
+      const eqRatio = clamp(0.45 + (m.stack - 100) * 0.0012, 0.30, 0.65);
+      m.dealOffer = Math.round(p2 + (p1 - p2) * eqRatio);
       m.stage = "deal";
-      m.lastMsg = "🔥 ファイナルテーブルを勝ち抜き、ついに残り2人（ヘッズアップ）へ到達！";
+      m.lastMsg = `🔥 ファイナルテーブルを制圧し、残り2人（ヘッズアップ）へ到達！！`;
       sfx("fanfare");
     } else {
-      m.curDay++;
-      m.left = Math.max(9, Math.round(m.left * (m.curDay === m.days ? .12 : .25)));
-      m.lastMsg = `✅ Day ${m.curDay - 1}突破！残り${m.left}人・スタック${m.stack}BBでDay ${m.curDay}へ進出！`;
-      sfx("win");
+      const u = strat === "icm" ? Math.pow(Math.random(), 1.35) : strat === "aggro" ? Math.pow(Math.random(), 0.75) : Math.random();
+      const place = clamp(3 + Math.floor(u * Math.max(1, m.left - 2)), 3, m.left);
+      const itm = place <= itmCount;
+      const regPrize = itm ? getMttPayout(place, m.field, regPool) : 0;
+      const gross = regPrize + m.btyWon;
+      const pts = itm ? Math.round(m.pts * Math.pow(place, -0.50)) : 0;
+      const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, false, false);
+      m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
+      m.lastMsg = itm ? `🏅 ファイナルテーブル ${place}位入賞！賞金 ${fmtS(res.myPrize)} を獲得！` : `💀 FTバブル（${place}位）で惜しくも敗退…`;
+      addLog(`🏆 ${m.nm} FT ${place}位（獲得 ${fmtS(res.myPrize)}）`, res.myPrize > 0 ? "win" : "loss");
+      sfx(res.myPrize > 0 ? "win" : "loss");
     }
   }
 
@@ -1665,12 +1776,14 @@ function stepMttDay(strat) {
 function resolveHu(tactic) {
   const m = S.activeMtt; if (!m || m.stage !== "hu") return;
   const rv = RIVALS.find(r => r.id === m.rivalId) || RIVALS[0];
-  const bonus = rv.weak === tactic ? .18 : -.04;
-  const winProb = clamp(.46 + (getEffSkill().val - m.lvl) * .006 + bonus, .20, .86);
+  const bonus = rv.weak === tactic ? 0.05 : -0.025;
+  const stkBonus = clamp((m.stack - 100) * 0.0005, -0.04, 0.06);
+  const winProb = clamp(0.50 + (getEffSkill().val - m.lvl) * 0.0035 + stkBonus + bonus, 0.30, 0.70);
   const win = Math.random() < winProb;
   const place = win ? 1 : 2;
-  const gross = (win ? m.topPrize : Math.round(m.topPrize * .58)) + m.btyWon;
-  const pts = win ? m.pts : Math.round(m.pts * .65);
+  const p2 = m.secondPrize || Math.round(m.topPrize * 0.58);
+  const gross = (win ? m.topPrize : p2) + m.btyWon;
+  const pts = win ? m.pts : Math.round(m.pts * 0.65);
   const res = recordMttResult(m.nm, place, m.field, gross, m.myShare, pts, win && m.br, win && m.maj);
   m.finPlace = place; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
   m.lastMsg = win
@@ -1886,7 +1999,7 @@ function renderGrind() {
     const active = getActiveTours(S.month, S.city);
     const allMonth = getActiveTours(S.month, null);
     let html = `<div class="card" style="background:var(--bg2);padding:8px 10px;">
-      <div style="font-size:.72rem;font-weight:700;color:#fcd34d;">🌍 年間世界ツアー（ライブ開催）</div>
+      <div style="font-size:.72rem;font-weight:700;color:#fcd34d;">🌍 年間世界ツアー（参加人数ベースのリアル確率）</div>
       <div style="font-size:.66rem;color:var(--sub);margin-top:3px;">
         2月:マニラ/台北 | 4月:モナコ | 6-7月:ベガス(WSOP) | 9月:ソウル/台北 | 11月:マカオ/ドバイ | 12月:プラハ
       </div>
@@ -1898,10 +2011,18 @@ function renderGrind() {
         html += `<div class="cat-div">🏆 開催中：${t.nm}（マルチデイ大型戦）</div>`;
         t.events.forEach(ev => {
           const tkt = S.tickets[ev.id] || 0;
+          const st = evalMttStats(ev);
+          const roiCol = st.roi >= 0.05 ? "#6ee7b7" : st.roi >= 0 ? "#7dd3fc" : "#fca5a5";
           html += `<button type="button" class="act-card gold tac" data-act="openTourEntry" data-id="${ev.id}">
-            <div><div class="act-t">${ev.br ? "🥇 " : "🏆 "}${ev.nm} ${tkt ? `<span class="badge b-em">🎟️x${tkt}</span>` : ""}</div>
-            <div class="act-d">${ev.days}日間 / ${ev.field}人 / 推奨技術${ev.lvl} / 予選・売却可</div></div>
-            <div class="act-c" style="color:#fcd34d;">${fmtUsd(ev.biUsd)}<br><span style="font-size:.64rem;color:var(--sub);">${fmtS(ev.biUsd * FX)}</span></div>
+            <div>
+              <div class="act-t">${ev.br ? "🥇 " : "🏆 "}${ev.nm} ${tkt ? `<span class="badge b-em">🎟️x${tkt}</span>` : ""}</div>
+              <div class="wr-row">
+                <span style="color:${roiCol};font-weight:700;">ROI ${st.roi >= 0 ? "+" : ""}${(st.roi * 100).toFixed(1)}%</span>
+                <span style="color:var(--sub);">入賞 ${fmtPct(st.itmProb)} / FT ${fmtPct(st.ftProb)}</span>
+              </div>
+              <div class="act-d">${ev.days}日間 / ${ev.field}人 / 推奨技術${ev.lvl} / 予選・売却可</div>
+            </div>
+            <div class="act-c" style="color:#fcd34d;">${fmtUsd(ev.biUsd)}<br><span style="font-size:.64rem;color:var(--sub);">${fmtS(st.biYen)}</span></div>
           </button>`;
         });
       });
@@ -1910,16 +2031,19 @@ function renderGrind() {
     }
 
     html += `<div class="cat-div">🎯 常設デイリートナメ（1日完結）</div>`;
-    const eff = getEffSkill().val;
     DAILY_MTTS[c.mttTier].forEach(m => {
-      const disc = S.ytSubs >= 100000 ? .8 : 1;
-      const yen = Math.round(m.biUsd * FX * disc);
-      const skillEdge = (eff - m.lvl) * (m.tp === "deep" ? .011 : m.tp === "turbo" ? .005 : .008);
-      const itmPct = Math.round(clamp(.15 + skillEdge, .06, .34) * 100);
+      const st = evalMttStats(m);
+      const roiCol = st.roi >= 0.05 ? "#6ee7b7" : st.roi >= 0 ? "#7dd3fc" : "#fca5a5";
       html += `<button type="button" class="act-card tac" data-act="doAct" data-a="dailyMtt" data-id="${m.id}" data-lb="${m.nm}">
-        <div><div class="act-t">${m.nm}${hpTagHtml("dailyMtt", m.id)}</div>
-        <div class="act-d">参加${m.field}人 / 推奨技術${m.lvl} / 入賞目安 ${itmPct}%</div></div>
-        <div class="act-c">${fmtUsd(m.biUsd)}<br><span style="font-size:.64rem;color:var(--sub);">${fmtS(yen)}</span></div>
+        <div>
+          <div class="act-t">${m.nm}${hpTagHtml("dailyMtt", m.id)}</div>
+          <div class="wr-row">
+            <span style="color:${roiCol};font-weight:700;">ROI ${st.roi >= 0 ? "+" : ""}${(st.roi * 100).toFixed(1)}%</span>
+            <span style="color:var(--sub);">EV ${fmtS(st.evYen, true)} / 入賞 ${fmtPct(st.itmProb)} / FT ${fmtPct(st.ftProb)}</span>
+          </div>
+          <div class="act-d">参加${m.field}人 / 推奨技術${m.lvl}</div>
+        </div>
+        <div class="act-c">${fmtUsd(m.biUsd)}<br><span style="font-size:.64rem;color:var(--sub);">${fmtS(st.biYen)}</span></div>
       </button>`;
     });
     el.innerHTML = html;
@@ -2462,15 +2586,14 @@ function handleClick(e) {
     else if (act === "startTourMtt") startTourMtt();
     else if (act === "playSat") {
       const f = findTourEvent(id); if (!f) return;
+      const st = evalMttStats(f.ev);
       const satUsd = Math.max(50, Math.round(f.ev.biUsd / 10)), satYen = satUsd * FX;
       if (S.bank < satYen) { toast("資金不足です"); return; }
-      const p = clamp(.12 + (getEffSkill().val - f.ev.lvl) * .004, .06, .32);
-      const tktVal = Math.round(f.ev.biUsd * FX * (S.ytSubs >= 100000 ? .8 : 1));
       S.bank -= satYen;
-      S.evBank = Math.round(S.evBank + (p * tktVal - satYen));
+      S.evBank = Math.round(S.evBank + (st.satProb * st.biYen - satYen));
       yStat().poker -= satYen;
       S.hp = clamp(S.hp - 16, 0, maxHpOf(S.age));
-      if (Math.random() < p) {
+      if (Math.random() < st.satProb) {
         S.tickets[f.ev.id] = (S.tickets[f.ev.id] || 0) + 1;
         addLog(`🎟️ ${f.ev.nm} サテライト突破！！出場チケット獲得！`, "win"); sfx("fanfare");
       } else {
@@ -2487,27 +2610,28 @@ function handleClick(e) {
       const m = S.activeMtt; if (!m || m.reentered) return;
       const reCost = getReentryCost(m);
       if (S.bank < reCost) { toast("リエントリー資金が不足しています"); return; }
+      const st = evalMttStats({ biUsd:m.biUsd || Math.round(m.biYen / FX), field:m.field, lvl:m.lvl });
       S.bank -= reCost;
       yStat().poker -= reCost;
-      const roiEv = clamp(-0.08 + (getEffSkill().val - m.lvl) * 0.014, -0.45, 0.45);
-      S.evBank = Math.round(S.evBank + Math.round(m.biYen * (m.myShare / 100) * (1 + roiEv) - reCost));
+      S.evBank = Math.round(S.evBank + Math.round((m.fullBi || m.biYen) * (m.myShare / 100) * (1 + st.roi) - reCost));
       m.myCost += reCost;
       m.reentered = true; m.stack = 100; m.stage = "day";
       m.lastMsg = `🔄 リエントリー完了（自己負担 ${fmtS(reCost)}）！新たなスタックでDay 1に再挑戦！`;
       saveKey(AUTOSAVE_KEY); renderMttPlayModal(); renderAll();
     } else if (act === "mttGiveUp") {
       const m = S.activeMtt; if (!m) return;
-      const place = Math.round(m.field * .6);
+      const itmCount = m.itmCount || getItmCount(m.field);
+      const place = itmCount + 1 + Math.floor(Math.random() * Math.max(1, m.field - itmCount));
       const res = recordMttResult(m.nm, place, m.field, m.btyWon, m.myShare, 0, false, false);
       m.finPlace = place; m.finPrize = res.myPrize; m.finPts = 0; m.stage = "done";
-      m.lastMsg = "Day 1で敗退となりました。次の機会にリベンジしましょう。";
-      addLog(`💀 ${m.nm} Day 1敗退`, "loss");
+      m.lastMsg = `Day 1（${place}位）で敗退となりました。次の機会にリベンジしましょう。`;
+      addLog(`💀 ${m.nm} Day 1敗退（${place}/${m.field}位）`, "loss");
       saveKey(AUTOSAVE_KEY); renderMttPlayModal(); renderAll();
     } else if (act === "mttDeal") {
       const m = S.activeMtt; if (!m) return;
       if (val === "accept") {
         const pts = Math.round(m.pts * .7);
-        const res = recordMttResult(m.nm, 2, m.field, (m.dealOffer || Math.round(m.topPrize * .55)) + m.btyWon, m.myShare, pts, false, false);
+        const res = recordMttResult(m.nm, 2, m.field, (m.dealOffer || Math.round(m.topPrize * .72)) + m.btyWon, m.myShare, pts, false, false);
         m.finPlace = 2; m.finPrize = res.myPrize; m.finPts = pts; m.stage = "done";
         m.lastMsg = `🤝 ICMディール成立！堅実に巨額賞金 ${fmtS(res.myPrize)} を確定させました！`;
         addLog(`🤝 ${m.nm} ディール成立！賞金 ${fmtS(res.myPrize)}（+${pts}pt）`, "win");
