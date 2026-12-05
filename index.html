@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>WORLD POKER GRINDER v5.2.2</title>
+<title>WORLD POKER GRINDER v5.2.3</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -127,7 +127,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .m-btn.active{background:rgba(56,189,248,.18);border-color:var(--sk);color:#7dd3fc;}
 .m-btn.active.wk{background:rgba(168,85,247,.18);border-color:var(--pu);color:#d8b4fe;}
 
-/* Quick Rest Bar (always visible under mode-bar) */
+/* Quick Rest Bar */
 .qrest-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:100%;}
 .qrest-btn{
   padding:7px 6px;border-radius:8px;font-size:.72rem;font-weight:700;
@@ -209,7 +209,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 .nbtn span{font-size:1.05rem;}
 .nbtn.active{color:var(--gd);background:rgba(245,158,11,.1);font-weight:700;}
 
-/* Modals: sticky header, scrollable body, sticky footer */
+/* Modals */
 .modal{
   position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.78);
   display:none;align-items:center;justify-content:center;padding:12px;
@@ -247,7 +247,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v5.2.2 ♠</h1>
+      <h1>♠ WORLD POKER GRINDER v5.2.3 ♠</h1>
       <p>全12か国移住・世界ツアー・座学上限・婚約結婚・資産形成</p>
     </div>
     <div class="card">
@@ -492,7 +492,7 @@ const WORLD_TOURS = [
   ]},
   { id:"apt_au", months:[9], cities:["seoul","taipei"], nm:"アジア選手権", events:[
     { id:"aau_s", nm:"アジア選手権・サイド",   biUsd:800,   days:2, field:300, lvl:44, pts:140, bty:false, br:false, maj:false },
-    { id:"aau_b", nm:"アジア選手権・バウンティ", biUsd:1500,  days:2, field:220, lvl:52, pts:210, bty:true,  br:false, maj:false },
+    { id:"aau_b", nm:"アジア選手権・バウンティ", biUsd:1500, days:2, field:220, lvl:52, pts:210, bty:true,  br:false, maj:false },
     { id:"aau_m", nm:"アジア選手権メイン",     biUsd:2500,  days:3, field:650, lvl:58, pts:420, bty:false, br:false, maj:true  },
     { id:"aau_h", nm:"アジア選手権HR",         biUsd:10000, days:2, field:75,  lvl:75, pts:520, bty:false, br:false, maj:false }
   ]},
@@ -636,7 +636,7 @@ function toast(msg) {
   const el = document.getElementById("toast");
   if (!el) return;
   el.textContent = msg; el.classList.add("show");
-  clearTimeout(toastTm); toastTm = setTimeout(() => el.classList.remove("show"), 2400);
+  clearTimeout(toastTm); toastTm = setTimeout(() => el.classList.remove("show"), 2600);
 }
 function floatFeedback(text, color, topPx = 66) {
   const d = document.createElement("div");
@@ -667,7 +667,7 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:521, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:523, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, debt:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
@@ -688,14 +688,18 @@ function normalizeState(raw) {
   if (!raw || typeof raw !== "object") return null;
   const base = createInitialState(raw.name || "ユウキ", "normal");
   const st = { ...base, ...raw };
+  st.year = Math.max(2020, Math.floor(safeNum(st.year, 2026)));
+  st.month = clamp(Math.floor(safeNum(st.month, 1)), 1, 12);
+  st.dayNum = clamp(Math.floor(safeNum(st.dayNum, 1)), 1, DAYS_IN_MONTH[st.month - 1]);
+  st.day = Math.max(1, Math.floor(safeNum(st.day, 1)));
   st.bank = safeNum(st.bank, base.bank);
   st.evBank = safeNum(st.evBank, st.bank);
   st.debt = Math.max(0, safeNum(st.debt, 0));
-  st.hp = clamp(st.hp, 0, maxHpOf(safeNum(st.age, 22)));
+  st.age = Math.max(18, Math.floor(safeNum(st.age, 22)));
+  st.hp = clamp(st.hp, 0, maxHpOf(st.age));
   st.hap = clamp(st.hap, 0, 100);
   st.skill = clamp(st.skill, 1, 100);
   st.net = clamp(st.net, 0, 100);
-  st.age = Math.max(18, safeNum(st.age, 22));
   st.rom = { ...base.rom, ...(raw.rom || {}) };
   if (!Array.isArray(st.rom.kids)) st.rom.kids = [];
   if (!Array.isArray(st.visitedCities) || !st.visitedCities.length) st.visitedCities = [st.city || "tokyo"];
@@ -867,7 +871,7 @@ function checkDivorce() {
 function advanceOneDay() {
   S.day++;
   S.dayNum++;
-  const dim = DAYS_IN_MONTH[S.month - 1];
+  const dim = DAYS_IN_MONTH[S.month - 1] || 30;
   let newYear = false;
   if (S.dayNum > dim) {
     S.dayNum = 1; S.month++;
@@ -1008,14 +1012,19 @@ function advanceOneDay() {
 }
 
 function runAction(act, id, silent = false) {
-  if (S.activeMtt) { if (!silent) toast("大型トーナメント進行中です"); return { ok:false }; }
+  const fail = reason => {
+    if (!silent) toast(reason);
+    return { ok:false, reason };
+  };
+  if (S.activeMtt) return fail("大型トーナメント進行中です（上部バナーから再開）");
+
   let delta = 0, skGain = 0, aborted = false;
   const hpDelta = getActHpDelta(act, id);
 
   if (act === "cash") {
     const tb = TABLES[id];
-    if (!tb) return { ok:false };
-    if (!S.staking && S.bank < tb.bi) { if (!silent) toast("100BB分の資金が不足しています"); return { ok:false }; }
+    if (!tb) return fail("対象テーブルが見つかりません");
+    if (!S.staking && S.bank < tb.bi) return fail(`${tb.sh}の100BB（${fmtS(tb.bi)}）分の資金が不足しています`);
     const eff = getEffSkill().val;
     const edge = (eff - tb.lvl) * .009;
     const ev = Math.round(tb.bi * edge);
@@ -1041,10 +1050,10 @@ function runAction(act, id, silent = false) {
   else if (act === "dailyMtt") {
     const list = DAILY_MTTS[CITIES[S.city].mttTier];
     const m = list.find(x => x.id === id);
-    if (!m) return { ok:false };
+    if (!m) return fail("対象トーナメントが見つかりません");
     const disc = S.ytSubs >= 100000 ? .8 : 1;
     const biYen = Math.round(m.biUsd * FX * disc);
-    if (S.bank < biYen) { if (!silent) toast("バイイン資金不足です"); return { ok:false }; }
+    if (S.bank < biYen) return fail(`バイイン資金（${fmtS(biYen)}）が不足しています`);
     S.bank = Math.round(S.bank - biYen); S.evBank = Math.round(S.evBank - biYen);
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     const eff = getEffSkill().val;
@@ -1081,10 +1090,10 @@ function runAction(act, id, silent = false) {
   }
   else if (act === "study") {
     const tier = STUDY_TIERS[id];
-    if (!tier) return { ok:false };
-    if (S.skill >= tier.cap) { if (!silent) toast(`この座学の上限（技術${tier.cap.toFixed(1)}）に達しています`); return { ok:false }; }
-    if (S.skill < tier.reqSk) { if (!silent) toast(`技術${tier.reqSk}以上が必要です`); return { ok:false }; }
-    if (S.bank < tier.cost) { if (!silent) toast("座学費用が不足しています"); return { ok:false }; }
+    if (!tier) return fail("座学メニューが見つかりません");
+    if (S.skill >= tier.cap) return fail(`${tier.sh}の上限（技術${tier.cap.toFixed(1)}）に達しています`);
+    if (S.skill < tier.reqSk) return fail(`${tier.sh}には技術${tier.reqSk}以上が必要です`);
+    if (S.bank < tier.cost) return fail(`座学費用（${fmtS(tier.cost)}）が不足しています`);
     S.bank = Math.round(S.bank - tier.cost);
     S.evBank = Math.round(S.evBank - tier.cost);
     delta = -tier.cost;
@@ -1107,13 +1116,13 @@ function runAction(act, id, silent = false) {
       S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
       if (!silent) { addLog(`💼 現地アルバイト: ${fmtY(base, true)}`, "win"); floatDelta(delta); sfx("win"); }
     } else if (id === "dealer") {
-      if (S.skill < 35) { if (!silent) toast("技術35以上が必要です"); return { ok:false }; }
+      if (S.skill < 35) return fail("現地ディーラーには技術35以上が必要です");
       const pay = Math.round(base * 1.6);
       S.bank += pay; S.evBank += pay; S.baitoSum += pay; yStat().baito += pay; delta = pay;
       S.net = clamp(S.net + .8, 0, 100); S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
       if (!silent) { addLog(`🃏 現地ディーラー: ${fmtY(pay, true)}・人脈+0.8`, "win"); floatDelta(delta); sfx("win"); }
     } else if (id === "coach") {
-      if (S.skill < 50 && S.ytSubs < 1000) { if (!silent) toast("技術50またはYT登録1,000人以上が必要です"); return { ok:false }; }
+      if (S.skill < 50 && S.ytSubs < 1000) return fail("オンライン指導には技術50またはYT登録1,000人以上が必要です");
       const pay = clamp(Math.round(15000 + S.skill * 450 + Math.min(30000, S.ytSubs * .4)), 15000, 85000);
       S.bank += pay; S.evBank += pay; S.baitoSum += pay; yStat().baito += pay; delta = pay;
       S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
@@ -1132,11 +1141,13 @@ function runAction(act, id, silent = false) {
         S.bank += pay; S.evBank += pay; S.baitoSum += pay; yStat().baito += pay; delta = pay;
         if (!silent) { addLog(`🌙 高リスク深夜警備: ${fmtY(pay, true)}`, "win"); floatDelta(delta); sfx("win"); }
       }
+    } else {
+      return fail("労働メニューが見つかりません");
     }
   }
   else if (act === "rest") {
     const cost = id === "spa" ? 25000 : 0;
-    if (cost && S.bank < cost) { if (!silent) toast("資金不足です"); return { ok:false }; }
+    if (cost && S.bank < cost) return fail("スパ休養の資金（¥2.5万）が不足しています");
     S.bank -= cost; S.evBank -= cost; delta = -cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     S.hap = clamp(S.hap + (id === "spa" ? 6 : 2), 0, 100);
@@ -1144,7 +1155,7 @@ function runAction(act, id, silent = false) {
   }
   else if (act === "net") {
     const cost = 30000;
-    if (S.bank < cost) { if (!silent) toast("資金不足です"); return { ok:false }; }
+    if (S.bank < cost) return fail("交流会の資金（¥3万）が不足しています");
     S.bank -= cost; S.evBank -= cost; delta = -cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     S.net = clamp(S.net + 2.5, 0, 100);
@@ -1165,10 +1176,10 @@ function runAction(act, id, silent = false) {
     if (!silent) addLog(`🎬 ${buzzTxt}YouTube投稿: 登録者 +${gain.toLocaleString()}人 (計${S.ytSubs.toLocaleString()}人)`, buzzTxt ? "win" : "info");
   }
   else if (act === "date") {
-    const p = getPartner(); if (!p) return { ok:false };
+    const p = getPartner(); if (!p) return fail("交際中のパートナーがいません");
     const isLux = id === "lux";
     const cost = isLux ? p.luxCost : p.dateCost;
-    if (S.bank < cost) { if (!silent) toast("デート代が不足しています"); return { ok:false }; }
+    if (S.bank < cost) return fail(`デート代（${fmtS(cost)}）が不足しています`);
     S.bank -= cost; S.evBank -= cost; delta = -cost;
     S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     const affUp = isLux ? 14 : 8, hapUp = isLux ? 10 : 6;
@@ -1177,12 +1188,16 @@ function runAction(act, id, silent = false) {
     if (!silent) { addLog(`💕 ${p.nm}と${isLux ? "豪華" : ""}デート！愛情+${affUp}・幸福+${hapUp}`, "win"); floatDelta(delta); sfx("win"); }
   }
   else if (act === "fly") {
+    if (!CITIES[id]) return fail("渡航先が見つかりません");
     const cost = getFlightCost(S.city, id);
-    if (S.bank < cost) { if (!silent) toast("航空券代が不足しています"); return { ok:false }; }
+    if (S.bank < cost) return fail(`航空券代（${fmtS(cost)}）が不足しています`);
     S.bank -= cost; S.evBank -= cost; delta = -cost;
     S.city = id; S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
     if (!S.visitedCities.includes(id)) S.visitedCities.push(id);
     if (!silent) { addLog(`✈️ ${CITIES[id].fl}${CITIES[id].nm}へ移動しました（-${fmtS(cost)}）`, "event"); floatDelta(delta); }
+  }
+  else {
+    return fail("不明な行動です");
   }
 
   advanceOneDay();
@@ -1191,33 +1206,42 @@ function runAction(act, id, silent = false) {
 }
 
 function execActionOrPlan(act, id, label) {
+  if (S.activeMtt) {
+    toast("大型トーナメント進行中です（上部バナーをタップ）");
+    return;
+  }
   if (act === "study") {
     const t = STUDY_TIERS[id];
     if (t && S.skill >= t.cap) { toast(`習得上限（技術${t.cap.toFixed(1)}）に達しています`); return; }
   }
   if (pMode === "weekly" && act !== "fly" && act !== "dailyMtt") {
     const idx = wPlan.findIndex(x => !x);
-    if (idx === -1) { toast("7日分すべて埋まっています。下の【▶ 実行】を押してください"); return; }
+    if (idx === -1) { toast("7日分すべて埋まっています。プランナーの【▶ 週間実行】を押してください"); return; }
     wPlan[idx] = { act, id, label: label || act };
-    toast(`Day ${idx + 1}に追加しました。下の【▶ 実行】で進行`);
+    toast(`Day ${idx + 1}に追加しました（【▶ 週間実行】で進行）`);
     renderPlanner();
     return;
   }
   const times = (act === "cash" && pMode === "daily") ? gDays : 1;
-  let tot = 0, totSk = 0, ran = 0;
+  let tot = 0, totSk = 0, ran = 0, stopReason = "";
   for (let i = 0; i < times; i++) {
     const r = runAction(act, id, times > 1);
-    if (!r.ok) break;
+    if (!r.ok) { stopReason = r.reason || "実行条件を満たしていません"; break; }
     tot += safeNum(r.delta); totSk += safeNum(r.skGain); ran++;
     if (r.aborted || S.rom.pendingBirth) break;
   }
-  if (times > 1 && ran > 0) {
-    addLog(`💵 ${TABLES[id].sh} ${ran}日連続稼働: ${fmtY(tot, true)} / 技術+${totSk.toFixed(1)}`, tot >= 0 ? "win" : "loss");
+  if (ran === 0 && stopReason) {
+    toast(stopReason);
+  } else if (times > 1 && ran > 0) {
+    addLog(`💵 ${TABLES[id].sh} ${ran}日連続稼働: ${fmtY(tot, true)} / 技術+${totSk.toFixed(1)}${stopReason ? `（中断:${stopReason}）` : ""}`, tot >= 0 ? "win" : "loss");
+    if (stopReason) toast(`${ran}日で中断：${stopReason}`);
     floatDelta(tot); floatSkill(totSk); sfx(tot >= 0 ? "win" : "loss");
   }
-  saveKey(AUTOSAVE_KEY);
-  renderAll();
-  if (S.rom.pendingBirth) openBirthModal();
+  if (ran > 0) {
+    saveKey(AUTOSAVE_KEY);
+    renderAll();
+    if (S.rom.pendingBirth) openBirthModal();
+  }
 }
 
 // === MODULE: TOURNAMENT ===
@@ -1260,6 +1284,7 @@ function recordMttResult(evNm, place, field, grossPrize, mySharePct, buyInPaid, 
 }
 
 function openTourEntryModal(evId) {
+  if (S.activeMtt) { toast("すでに大型トーナメント進行中です"); return; }
   entryEvId = evId; entrySellPct = 0;
   renderTourEntryModal();
   document.getElementById("mtt-entry-modal").classList.add("open");
@@ -2032,6 +2057,7 @@ function handleClick(e) {
       const nm = document.getElementById("in-name").value.trim() || "ユウキ";
       S = createInitialState(nm, val);
       pMode = "daily";
+      wPlan = Array(7).fill(null);
       document.getElementById("p-daily").classList.add("active");
       document.getElementById("p-weekly").classList.remove("active", "wk");
       saveKey(AUTOSAVE_KEY);
@@ -2043,6 +2069,7 @@ function handleClick(e) {
       if (!d) { toast("データが見つかりません"); return; }
       S = d;
       pMode = "daily";
+      wPlan = Array(7).fill(null);
       document.getElementById("p-daily").classList.add("active");
       document.getElementById("p-weekly").classList.remove("active", "wk");
       document.getElementById("setup-screen").classList.add("hidden");
@@ -2131,19 +2158,25 @@ function handleClick(e) {
       }
       renderPlanner();
     } else if (act === "runWeek") {
+      if (S.activeMtt) { toast("大型トーナメント進行中です（上部バナーをタップ）"); return; }
       if (!wPlan.some(x => !!x)) { toast("最低1日分は行動を入れてください"); return; }
       const execPlan = wPlan.map(x => x ? { ...x } : { act:"rest", id:"hotel", label:"休養" });
-      lastWPlan = execPlan.map(x => ({ ...x }));
-      let b0 = S.bank, sk0 = S.skill, ran = 0;
+      let b0 = S.bank, sk0 = S.skill, ran = 0, stopReason = "";
       for (const it of execPlan) {
         const res = runAction(it.act, it.id, true);
-        if (!res.ok) break;
+        if (!res.ok) { stopReason = res.reason || "実行条件を満たしていません"; break; }
         ran++;
         if (res.aborted || S.rom.pendingBirth) break;
       }
+      if (ran === 0) {
+        toast(`実行できませんでした：${stopReason}`);
+        return;
+      }
+      lastWPlan = execPlan.map(x => ({ ...x }));
       const diff = Math.round(S.bank - b0);
       const skDiff = +(S.skill - sk0).toFixed(1);
-      addLog(`📅 週間実行（${ran}日完走）: 資金 ${fmtY(diff, true)}${skDiff > 0 ? ` / 技術+${skDiff.toFixed(1)}` : ""}`, diff >= 0 ? "win" : "loss");
+      addLog(`📅 週間実行（${ran}日完走）: 資金 ${fmtY(diff, true)}${skDiff > 0 ? ` / 技術+${skDiff.toFixed(1)}` : ""}${stopReason ? `（中断:${stopReason}）` : ""}`, diff >= 0 ? "win" : "loss");
+      if (stopReason) toast(`${ran}日で中断：${stopReason}`);
       floatDelta(diff); floatSkill(skDiff); sfx(diff >= 0 ? "win" : "loss");
       wPlan = Array(7).fill(null);
       saveKey(AUTOSAVE_KEY); renderAll();
@@ -2175,6 +2208,7 @@ function handleClick(e) {
         addLog(`💀 ${f.ev.nm} サテライト敗退（-${fmtS(satYen)}）`, "loss"); sfx("loss");
       }
       saveKey(AUTOSAVE_KEY); renderTourEntryModal(); renderAll();
+      if (S.rom.pendingBirth) openBirthModal();
     } else if (act === "openActiveMtt") renderMttPlayModal();
     else if (act === "hideMttModal") document.getElementById("mtt-play-modal").classList.remove("open");
     else if (act === "mttStep") stepMttDay(val);
@@ -2331,6 +2365,7 @@ function handleClick(e) {
     } else if (act === "sellShop") {
       const it = SHOP.find(x => x.id === id); if (!it || !S.items.includes(id)) return;
       const rev = Math.round(it.pr * it.sr); S.bank += rev; S.items = S.items.filter(x => x !== id);
+      if (it.net) S.net = clamp(S.net - it.net, 0, 100);
       addLog(`🛍️ ${it.nm}を売却（${fmtS(rev)}）`);
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "stakeHorse") {
