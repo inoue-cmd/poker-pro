@@ -1591,7 +1591,7 @@ function createInitialState(name, diff) {
     charity:{ name:"", total:0 },
     cruise:{ atSea:false, route:[], idx:0, daysLeft:0, legDays:4, dest:null },
     hostedCount:0, hostedHist:[],
-    huWins:[], huRecord:{ w:0, l:0, net:0 },
+huWins:[], huRecord:{ w:0, l:0, net:0 }, huVs:{},
     casinoRel:{}, selCasino:{}, privMode:{},
     life:"normal", accType:"none", staking:false,
     stocks, re:{}, biz:{}, items:[], itemBonus:{}, horses:{}, tickets:{},
@@ -1644,7 +1644,8 @@ function normalizeState(raw) {
   st.hostedCount = Math.max(0, Math.floor(safeNum(raw.hostedCount, 0)));
   st.hostedHist = Array.isArray(raw.hostedHist) ? raw.hostedHist : [];
   st.huWins = Array.isArray(raw.huWins) ? raw.huWins : [];
-  st.huRecord = { ...base.huRecord, ...(raw.huRecord || {}) };
+st.huRecord = { ...base.huRecord, ...(raw.huRecord || {}) };
+  st.huVs = (raw.huVs && typeof raw.huVs === "object") ? raw.huVs : {};
   st.casinoRel = (raw.casinoRel && typeof raw.casinoRel === "object") ? raw.casinoRel : {};
   st.selCasino = (raw.selCasino && typeof raw.selCasino === "object") ? raw.selCasino : {};
   st.privMode = (raw.privMode && typeof raw.privMode === "object") ? raw.privMode : {};
@@ -2756,6 +2757,7 @@ function openHuModal() {
   const npcLvl = npc.tier === 3 ? 90 : npc.tier === 2 ? 80 : 68;
   const baseWin = clamp(0.50 + (getEffSkill().val - npcLvl) * 0.0045, 0.34, 0.66);
   const defeated = S.huWins.includes(npc.id);
+  const vs = (S.huVs && S.huVs[npc.id]) || { w:0, l:0, net:0 };
   const lack = S.bank < stake.amt;
 
   document.getElementById("hu-box").innerHTML = `
@@ -2774,6 +2776,7 @@ function openHuModal() {
       </div>
       <div class="card" style="background:var(--bg2);font-size:.74rem;margin-bottom:8px;">
         相手：<strong>${npc.fl} ${escHtml(npc.nm)}</strong>（推定実力 ${npcLvl}） ${defeated ? '<span class="badge b-em">撃破済</span>' : ""}<br>
+この相手との戦績：<strong>${vs.w}勝${vs.l}敗</strong>（収支 <strong style="color:${vs.net>0?"#6ee7b7":vs.net<0?"#fca5a5":"var(--tx)"};">${fmtS(vs.net, true)}</strong>）<br>
         基本勝率目安：<strong>${(baseWin * 100).toFixed(1)}%</strong>（戦術相性で±4%変動 / HP-18）
         ${lack ? `<div style="color:#fca5a5;font-weight:700;margin-top:4px;">⚠️ 手持ち資金が不足しています（現在 ${fmtS(S.bank)} / 必要 ${stake.lb}）</div>` : ""}
       </div>
@@ -2815,15 +2818,18 @@ function runHighHu(tactic) {
   npc.allLive -= delta;
   S.hp = clamp(S.hp - 18, 0, maxHpOf(S.age));
   S.huRecord.net += delta;
+  if (!S.huVs[npc.id]) S.huVs[npc.id] = { w:0, l:0, net:0 };
+  S.huVs[npc.id].net += delta;
   if (win) {
     S.huRecord.w++;
+    S.huVs[npc.id].w++;
     if (!S.huWins.includes(npc.id)) S.huWins.push(npc.id);
     addNetStat(2.5);
     S.ytSubs += Math.round(600 * (S.playStyle === "stream" ? 1.25 : 1.0));
   } else {
     S.huRecord.l++;
+    S.huVs[npc.id].l++;
   }
-
   addLog(`⚔️ 億単位HU vs ${npc.fl}${npc.nm} (${stake.lb}): ${win ? "勝利!!" : "敗北…"} ${fmtS(delta, true)}`, win ? "win" : "loss");
   floatDelta(delta);
   sfx(win ? "fanfare" : "loss");
