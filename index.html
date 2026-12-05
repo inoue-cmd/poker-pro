@@ -492,7 +492,7 @@ const WORLD_TOURS = [
   ]},
   { id:"apt_au", months:[9], cities:["seoul","taipei"], nm:"アジア選手権", events:[
     { id:"aau_s", nm:"アジア選手権・サイド",   biUsd:800,   days:2, field:300, lvl:44, pts:140, bty:false, br:false, maj:false },
-    { id:"aau_b", nm:"アジア選手権・バウンティ", biUsd:1500, days:2, field:220, lvl:52, pts:210, bty:true,  br:false, maj:false },
+    { id:"aau_b", nm:"アジア選手権・バウンティ", biUsd:1500,  days:2, field:220, lvl:52, pts:210, bty:true,  br:false, maj:false },
     { id:"aau_m", nm:"アジア選手権メイン",     biUsd:2500,  days:3, field:650, lvl:58, pts:420, bty:false, br:false, maj:true  },
     { id:"aau_h", nm:"アジア選手権HR",         biUsd:10000, days:2, field:75,  lvl:75, pts:520, bty:false, br:false, maj:false }
   ]},
@@ -2106,8 +2106,9 @@ function handleClick(e) {
       const idx = parseInt(val, 10);
       if (idx >= 0 && idx < 7) { wPlan[idx] = null; renderPlanner(); }
     } else if (act === "preset") {
-      if (val === "clear") wPlan = Array(7).fill(null);
-      else if (val === "addRest") {
+      if (val === "clear") {
+        wPlan = Array(7).fill(null);
+      } else if (val === "addRest") {
         const idx = wPlan.findIndex(x => !x);
         if (idx === -1) { toast("7日分すべて埋まっています"); return; }
         wPlan[idx] = { act:"rest", id:"hotel", label:"休養" };
@@ -2115,7 +2116,16 @@ function handleClick(e) {
         let added = 0;
         wPlan = wPlan.map(x => { if (!x) { added++; return { act:"rest", id:"hotel", label:"休養" }; } return x; });
         if (!added) toast("空き枠はありません");
-      } else if (val === "rest") wPlan = Array(7).fill(null).map(() => ({ act:"rest", id:"hotel", label:"休養" }));
+      } else if (val === "rest") {
+        wPlan = Array(7).fill(null).map(() => ({ act:"rest", id:"hotel", label:"休養" }));
+      } else if (val === "baito") {
+        wPlan = [0,1,2,3,4,5,6].map(i => i < 5 ? { act:"work", id:"local", label:"現地バイト" } : { act:"rest", id:"hotel", label:"休養" });
+      } else if (val === "last") {
+        if (!lastWPlan) { toast("前回の週間プランがありません"); return; }
+        wPlan = lastWPlan.map(x => ({ ...x }));
+      } else if (val === "std") {
+        const tbs = CITIES[S.city].tb;
+        let pick = tbs[0];
         tbs.forEach(tid => { if (S.bank >= TABLES[tid].bi * 15) pick = tid; });
         wPlan = [0,1,2,3,4,5,6].map(i => i < 5 ? { act:"cash", id:pick, label:TABLES[pick].sh } : { act:"rest", id:"hotel", label:"休養" });
       }
@@ -2315,6 +2325,7 @@ function handleClick(e) {
       const it = SHOP.find(x => x.id === id); if (!it || S.items.includes(id) || S.bank < it.pr) { toast("資金不足または所有済です"); return; }
       S.bank -= it.pr; S.items.push(id);
       if (it.hap) S.hap = clamp(S.hap + it.hap, 0, 100);
+      if (it.net) S.net = clamp(S.net + it.net, 0, 100);
       addLog(`🛍️ ${it.nm}を購入しました！`, "event"); sfx("win");
       saveKey(AUTOSAVE_KEY); renderAll();
     } else if (act === "sellShop") {
