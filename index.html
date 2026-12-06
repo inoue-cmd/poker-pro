@@ -1435,16 +1435,18 @@ function tickNpcRankings(isNewYear) {
       if (!n.isKid && !isTeam && bustedCount[snapTier] < bustTargets[snapTier]) {
         const tierCnt = S.npcPros.filter(x => x.tier === snapTier).length || 1;
         const prob = Math.min(0.45, (bustTargets[snapTier] - bustedCount[snapTier]) / Math.max(1, tierCnt * 0.6));
-        if (Math.random() < prob) {
+      if (Math.random() < prob) {
           bustedCount[snapTier]++;
           if (snapTier === 1) {
             toEliminate.push({ n, reason:"破産級の大負けを引いてTier 1から転落", toBust:true });
             addLog(`💥 [破産速報] Tier 1「${n.fl}${n.nm}」が破産級の大敗！弟子再起枠へ出現。`, "event");
           } else {
             n.tier = Math.max(1, snapTier - 1);
-            n.bank = Math.round(getNpcMaxBank(n.tier) * 0.25);
+            n.bank = Math.round(getNpcMaxBank(n.tier) * 0.14);
+            n.brinkDone = true;
+            n.debt = Math.round(getNpcMaxBank(n.tier) * 0.25);
             n.tierCooldown = 2; n.slumpYears = 0; n.hotYears = 0;
-            addLog(`💥 [界隈激震] Tier ${snapTier}「${n.fl}${n.nm}」が破産級の大敗で Tier ${n.tier} へ転落！`, "loss");
+            addLog(`💥 [界隈激震] Tier ${snapTier}「${n.fl}${n.nm}」が破産級の大敗で Tier ${n.tier}（崖っぷち）へ転落！`, "loss");
           }
           n.yrMtt = 0; n.yrLive = 0; return;
         }
@@ -1484,6 +1486,12 @@ function tickNpcRankings(isNewYear) {
     if (t1Def > 0) spawnReplacementNpcs(1, t1Def);
     return;
   }
+  // 💀 崖っぷち転落（0人なら週20%、いれば週6%で発生）
+  const curBrinkCnt = S.npcPros.filter(x => !x.isKid && getNpcStatus(x) === "brink").length;
+  const crashPool = S.npcPros.filter(x => !x.isKid && getNpcStatus(x) === "ok");
+  const crashTargetId = (crashPool.length > 0 && Math.random() < (curBrinkCnt === 0 ? 0.20 : 0.06))
+    ? crashPool[Math.floor(Math.random() * crashPool.length)].id
+    : null;
 
   S.npcPros.forEach(n => {
     if (n.bank === undefined) n.bank = Math.round(getNpcMaxBank(n.tier || 1) * 0.6);
@@ -1513,15 +1521,19 @@ function tickNpcRankings(isNewYear) {
       }
       if (mCfg.mtt >= 1.5 && g >= 100000000 && (!headline || g > headline.g)) headline = { nm:n.nm, fl:n.fl, g, label:mCfg.label };
     }
-
-    const ev = (t === 3 ? 1.05e6 : t === 2 ? 3.8e5 : 3.5e5) * mCfg.live;
+const ev = (t === 3 ? 1.05e6 : t === 2 ? 3.8e5 : 3.5e5) * mCfg.live;
     const sd = (t === 3 ? 6.8e6 : t === 2 ? 2.7e6 : 1.1e6) * mCfg.live;
-    const lDelta = Math.round(ev + randn() * sd);
+    const maxB = getNpcMaxBank(t);
+    let lDelta = Math.round(ev + randn() * sd);
+    if (n.id === crashTargetId) {
+      const targetBank = Math.round(maxB * (0.10 + Math.random() * 0.06));
+      lDelta = targetBank - n.bank;
+    } else if (getNpcStatus(n) === "brink" && !isTeam && Math.random() < 0.045) {
+      lDelta -= Math.round(maxB * 0.22);
+    }
     n.yrLive += lDelta; n.allLive += lDelta; n.bank += lDelta;
     if (isTeam && lDelta > 0) teamDivTotal += Math.round(lDelta * cutRate);
-
-    const maxB = getNpcMaxBank(t);
-    if (isTeam && n.boughtOut && n.bank < 0) {
+        if (isTeam && n.boughtOut && n.bank < 0) {
       const fleeProb = clamp(0.035 - chLv * 0.004 - (S.islandCampYear === S.year ? 0.015 : 0), 0.003, 0.035);
       if (Math.random() < fleeProb) {
         toEliminate.push({ n, reason:"借金を踏み倒し、軍団の資金を持って失踪", toBust:false });
