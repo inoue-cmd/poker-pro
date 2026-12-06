@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>WORLD POKER GRINDER v6.7.0</title>
+<title>WORLD POKER GRINDER v6.7.1</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -327,8 +327,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v6.7.0 ♠</h1>
-      <p>島カジノ＆軍団15名・NPC破産退場・地下$100K卓・$1M年1回トナメ</p>
+      <h1>♠ WORLD POKER GRINDER v6.7.1 ♠</h1>
+      <p>島カジノ＆軍団15名・NPC破産退場・地下$100K卓・ポーカー専用EV</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -385,7 +385,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
         <div class="c-tabs">
           <button type="button" class="c-tab active" data-act="chartMode" data-val="bank">資金</button>
           <button type="button" class="c-tab" data-act="chartMode" data-val="nw">総資産</button>
-          <button type="button" class="c-tab" data-act="chartMode" data-val="ev">EV比較</button>
+          <button type="button" class="c-tab" data-act="chartMode" data-val="ev">ポーカーEV</button>
         </div>
         <button type="button" id="btn-col" class="c-tab" data-act="toggleChart">▲ たたむ</button>
       </div>
@@ -633,21 +633,19 @@ const OWN_ROOMS = [
   { id:"room_monaco",    cid:"monaco",    nm:"🇲🇨 モナコ自社旗艦ルーム",       pr:5000000000, wk:6500000 }
 ];
 
-// v6.7.0 帝国・島カジノ・維持費・財団・超弩級マネーシンク定数
 const CRUISE_PRICE = 1200000000;
-const CRUISE_WK_MAINT = 3500000;     // 週¥350万
-const ISLAND_PRICE = 2500000000;     // 建物・インフラ込 ¥25億
-const ISLAND_WK_MAINT = 1920000;     // 週¥192万（年約¥1億円）
-const ISLAND_CASINO_PRICE = 1800000000; // 島プライベートカジノ建設費 ¥18億
-const ISLAND_CASINO_WK = 12000000;   // 島カジノ基礎週収益 +¥1,200万
-const JET_WK_MAINT = 1500000;        // 週¥150万
+const CRUISE_WK_MAINT = 3500000;
+const ISLAND_PRICE = 2500000000;
+const ISLAND_WK_MAINT = 1920000;
+const ISLAND_CASINO_PRICE = 1800000000;
+const ISLAND_CASINO_WK = 12000000;
+const JET_WK_MAINT = 1500000;
 const BRAND_PRICE = 800000000;
 const WINERY_PRICE = 1000000000;
 const RACEHORSE_PRICE = 300000000;
 const TEAM_CREATE_PRICE = 100000000;
 const TEAM_MAX_MEMBERS = 15;
 
-// 超弩級マネーシンク（数百億〜数千億円を使い切る資産）
 const MEGA_ASSETS = [
   { id:"mega_club",   nm:"⚽ メガ・フットボールクラブ買収", pr:45000000000,  wk:180000000, skB:0.5, invB:5,  desc:"名門クラブオーナー。毎週放映権＆チケット収益 +¥1.8億 / 実効技術+0.5・招待率+5%" },
   { id:"mega_tower",  nm:"🏙️ 帝王冠ランドマークタワー建設", pr:80000000000,  wk:340000000, skB:0.0, invB:4,  desc:"都心・国際金融街の超高層ビル。毎週賃料収入 +¥3.4億 / 招待率+4%" },
@@ -820,7 +818,6 @@ const DAILY_MTTS = {
   ]
 };
 
-// 年1回のみ参加可能な $1,000,000 バイイン・トーナメント
 const ANNUAL_1M_TOURNEY = {
   id:"once_1m", nm:"👑 $1,000,000 トライトン・インビンシブル（年1回限定）",
   biUsd:1000000, days:3, field:16, lvl:92, pts:2500, bty:false, br:true, maj:true, oncePerYear:true
@@ -1025,7 +1022,6 @@ const WORLD_NPCS_SEED = [
   }))
 ];
 
-// 👑 超富裕層ライフスタイル（ロイヤル／ビリオネア帝王は人脈・幸福加算なしの実利全振り）
 const LIFESTYLES = [
   { id:"frugal",     nm:"節約生活",           rank:0, wk:25000,    hap:-1, skB:0,   hpSave:0, invB:0,  revMult:1.0,  desc:"生活費を極限まで切り詰める" },
   { id:"normal",     nm:"標準生活",           rank:1, wk:60000,    hap:0,  skB:0,   hpSave:0, invB:0,  revMult:1.0,  desc:"標準的な暮らし" },
@@ -1093,8 +1089,8 @@ const ALL_SHOP = [...SHOP, ...RESORT_SHOP];
 // === MODULE: CORE ===
 let S = null;
 let tab = "grind", gSub = "cash", lSub = "daily", aSub = "stocks", cSub = "stats";
-let cashMode = "live"; // "live" | "online" | "stream" | "vip" | "ug"
-let rkScope = "year", rkCat = "mtt"; // "year"|"all", "mtt"|"live"|"rich"|"grave"
+let cashMode = "live";
+let rkScope = "year", rkCat = "mtt";
 let cMode = "bank", cCol = false, pMode = "daily", gDays = 1, careerYr = null;
 let wPlan = Array(7).fill(null), lastWPlan = null;
 let soundOn = true, audioCtx = null, cfCb = null, nameCb = null;
@@ -1146,6 +1142,12 @@ function changeCash(amount) {
   const v = Math.round(safeNum(amount, 0));
   S.bank = Math.round(S.bank + v);
   S.evBank = Math.round(S.evBank + v);
+}
+
+// 📊 ポーカー専用の実収支 vs 理論EVトラッカー
+function addPokerEv(realDelta, evDelta) {
+  S.pokerReal = Math.round(safeNum(S.pokerReal, 0) + safeNum(realDelta, 0));
+  S.pokerEv = Math.round(safeNum(S.pokerEv, 0) + safeNum(evDelta, 0));
 }
 
 function addNetStat(amount) {
@@ -1209,7 +1211,6 @@ function getPlayerTier() {
   return 1;
 }
 
-// 🏝️ 島プライベートカジノの週収益（基礎¥1,200万 ＋ 軍団在籍メンバーのTierボーナス ＋ 生活レベル倍率）
 function getIslandCasinoWeeklyRev() {
   if (!S || !S.ownIsland || !S.islandCasino) return 0;
   const hosts = Array.isArray(S.islandCasinoHosts) ? S.islandCasinoHosts : [];
@@ -1222,19 +1223,18 @@ function getIslandCasinoWeeklyRev() {
   return Math.round((ISLAND_CASINO_WK + hostBonus) * lifeMult);
 }
 
-// 💀 NPC耐久ライン（初期推定バンクロール）
 function getNpcMaxBank(tier) {
-  if (tier === 3) return 3000000000; // ¥30億
-  if (tier === 2) return 800000000;  // ¥8億
-  return 200000000;                  // ¥2億
+  if (tier === 3) return 3000000000;
+  if (tier === 2) return 800000000;
+  return 200000000;
 }
 function getNpcStatus(n) {
   if (!n) return "ok";
   const maxB = getNpcMaxBank(n.tier || 1);
   const b = safeNum(n.bank, maxB * 0.6);
   if (b <= 0) return "bust";
-  if (b <= maxB * 0.18 || safeNum(n.debt, 0) > 0) return "brink"; // ⚠️ 崖っぷち（買収・借金肩代わり対象）
-  if (b <= maxB * 0.35) return "warn";  // 危険水域
+  if (b <= maxB * 0.18 || safeNum(n.debt, 0) > 0) return "brink";
+  if (b <= maxB * 0.35) return "warn";
   return "ok";
 }
 
@@ -1318,7 +1318,6 @@ function getWineryCellarTotal() {
 function getNpcRecruitCost(n) {
   if (!n) return 50000000;
   const full = n.tier === 3 ? 500000000 : n.tier === 2 ? 150000000 : 50000000;
-  // ⛓️ 崖っぷちNPCは通常の約1/3（借金肩代わり）で買い叩ける
   if (getNpcStatus(n) === "brink") return Math.round(full * 0.32);
   return full;
 }
@@ -1351,7 +1350,6 @@ function generateInitialBillionaires() {
   }));
 }
 
-// 👁️ 地下ハイステークス卓の日替わり来店客を取得（日付シードで安定＋退場済なら更新）
 function getUndergroundVisitor(cid) {
   if (!S) return null;
   if (!S.ugVisitors) S.ugVisitors = {};
@@ -1428,6 +1426,19 @@ function tickNpcRankings(isNewYear) {
     if (deficit > 0) spawnReplacementNpcs(deficit);
   }
 
+  // 💀 v6.7.1 破産・崖っぷちペース調整
+  // ① 全体：週5%で1名が崖っぷちへ転落（年2〜3人ペース）
+  const crashPool = (!isNewYear) ? S.npcPros.filter(x => !x.isKid && getNpcStatus(x) === "ok") : [];
+  const crashTargetId = (crashPool.length > 0 && Math.random() < 0.05)
+    ? crashPool[Math.floor(Math.random() * crashPool.length)].id
+    : null;
+
+  // ② Tier 3専用：3年に1回ペース（週0.65% ≒ 年0.34人）でトップランカーにも大事故発生
+  const t3Pool = (!isNewYear) ? S.npcPros.filter(x => !x.isKid && x.tier === 3 && getNpcStatus(x) === "ok" && x.id !== crashTargetId) : [];
+  const t3CrashId = (t3Pool.length > 0 && Math.random() < 0.0065)
+    ? t3Pool[Math.floor(Math.random() * t3Pool.length)].id
+    : null;
+
   S.npcPros.forEach(n => {
     if (n.bank === undefined) n.bank = Math.round(getNpcMaxBank(n.tier || 1) * 0.6);
     if (isNewYear) {
@@ -1455,7 +1466,6 @@ function tickNpcRankings(isNewYear) {
       n.bank += Math.round(g * 0.65);
 
       if (isTeam) {
-        // 借金肩代わりで買収したメンバーは上納率25%、通常は15%
         const cutRate = n.boughtOut ? 0.25 : 0.15;
         const cut = Math.round(g * cutRate);
         teamDivTotal += cut;
@@ -1463,11 +1473,8 @@ function tickNpcRankings(isNewYear) {
 
         if (n.boughtOut && n.debt > 0) {
           n.debt = Math.max(0, n.debt - Math.round(g * 0.4));
-          if (n.debt === 0) {
-            addLog(`🔥 復活劇！借金肩代わりで拾った ${n.fl}${n.nm} が大勝して負債を完済！`, "win");
-          }
+          if (n.debt === 0) addLog(`🔥 復活劇！借金肩代わりで拾った ${n.fl}${n.nm} が大勝して負債を完済！`, "win");
         }
-        // 🌱 軍団員のTier昇格（育成）
         if (t < 3 && (n.teamWins >= (t === 1 ? 4 : 7) || (S.islandCampYear === S.year && Math.random() < 0.08))) {
           n.tier = t + 1;
           n.bank += Math.round(getNpcMaxBank(n.tier) * 0.35);
@@ -1483,11 +1490,21 @@ function tickNpcRankings(isNewYear) {
 
     const ev = (t === 3 ? 1.05e6 : t === 2 ? 3.8e5 : 1.0e5) * mCfg.live;
     const sd = (t === 3 ? 6.8e6 : t === 2 ? 2.7e6 : 9.5e5) * mCfg.live;
-    const lDelta = Math.round(ev + randn() * sd);
+    let lDelta = Math.round(ev + randn() * sd);
+    const maxB = getNpcMaxBank(t);
+
+    if (n.id === crashTargetId || n.id === t3CrashId) {
+      // 崖っぷち（残高10〜16%）まで一気に転落する大事故
+      const targetBank = Math.round(maxB * (0.10 + Math.random() * 0.06));
+      lDelta -= Math.max(0, n.bank - targetBank);
+    } else if (getNpcStatus(n) === "brink" && !isTeam && Math.random() < 0.045) {
+      // 崖っぷちのまま誰にも拾われないと、約4.5%/週でトドメの破産へ
+      lDelta -= Math.round(maxB * 0.22);
+    }
+
     n.yrLive += lDelta; n.allLive += lDelta;
     n.bank += lDelta;
 
-    // ⛓️ 崖っぷち買収メンバーの逃亡リスク（忠誠が低いと低確率で失踪）
     if (isTeam && n.boughtOut && n.bank < 0) {
       const fleeProb = clamp(0.035 - chLv * 0.004 - (S.islandCampYear === S.year ? 0.015 : 0), 0.003, 0.035);
       if (Math.random() < fleeProb) {
@@ -1497,8 +1514,6 @@ function tickNpcRankings(isNewYear) {
       }
     }
 
-    // 💀 3段階予兆＆破産退場チェック
-    const maxB = getNpcMaxBank(t);
     if (n.bank <= 0 && !n.isKid) {
       toEliminate.push({ n, reason:"ハイステークスで破産・多額の負債を抱え引退" });
       addLog(`💀 闇速報：${n.fl}${n.nm}[Tier${t}] が資金枯渇により破産・ポーカー界から退場しました…`, "loss");
@@ -1538,7 +1553,6 @@ function rollHuInvite() {
   const bPool = (S.billionaires || []).filter(b => (b.coolDays || 0) <= 0);
 
   if (brinkList.length > 0 && Math.random() < 0.28 && S.bank >= 100000000) {
-    // ⚠️ 崖っぷちNPCからのヤケクソ逆指名
     const opp = brinkList[Math.floor(Math.random() * brinkList.length)];
     const stake = opp.tier === 3 ? 250000000 : opp.tier === 2 ? 100000000 : 40000000;
     S.huInvite = {
@@ -1863,7 +1877,7 @@ function evalTableStats(tb, opts = {}) {
   let winExtra = 0;
   if (isUg && opts.visitor) {
     if (opts.visitor.type === "rich") { lvlMod -= 3; winExtra += 2.2; }
-    else if (opts.visitor.type === "brink") { lvlMod += 5; } // 崖っぷちNPCは覚醒して強くなる
+    else if (opts.visitor.type === "brink") { lvlMod += 5; }
   }
 
   const lvl = tb.lvl + lvlMod;
@@ -2023,9 +2037,9 @@ function createInitialState(name, diff) {
   const stocks = {};
   STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   return {
-    v:670, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:671, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
-    bank:cfg.b, evBank:cfg.b, debt:0, makeup:0,
+    bank:cfg.b, evBank:cfg.b, pokerReal:0, pokerEv:0, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10,
     ytSubs:0, ytWkPosts:0, recentMttBuzz:0,
     resortBuffDays:0, resortBuffLv:1,
@@ -2056,7 +2070,7 @@ function createInitialState(name, diff) {
     stats:{ pokerDays:0, liveDays:0, onlineDays:0, mttDays:0, curWinStreak:0, curLossStreak:0, maxWinStreak:0, maxLossStreak:0, pokerCum:0, pokerPeak:0, maxDD:0, bestDay:0, worstDay:0, cityNet:{} },
     baitoSum:0,
     yStats:{ 2026:{ poker:0, liveCash:0, onlineCash:0, mtt:0, mttGross:0, other:0, baito:0, invest:0, charity:0, tax:0, filed:false } },
-    hist:[{ d:1, b:cfg.b, nw:cfg.b, ev:cfg.b }],
+    hist:[{ d:1, b:cfg.b, nw:cfg.b, ev:cfg.b, pr:0, pe:0 }],
     logs:[{ t:"1/1 キャリア開始！東京ではオンライン＆座学で腕を磨き、世界のカジノへ飛び出そう！", c:"event" }]
   };
 }
@@ -2071,6 +2085,8 @@ function normalizeState(raw) {
   st.day = Math.max(1, Math.floor(safeNum(st.day, 1)));
   st.bank = safeNum(st.bank, base.bank);
   st.evBank = safeNum(st.evBank, st.bank);
+  st.pokerReal = safeNum(raw.pokerReal, 0);
+  st.pokerEv = safeNum(raw.pokerEv, 0);
   st.debt = Math.max(0, safeNum(st.debt, 0));
   st.makeup = Math.max(0, safeNum(st.makeup, 0));
   st.resortBuffDays = Math.max(0, Math.floor(safeNum(st.resortBuffDays, 0)));
@@ -2136,7 +2152,7 @@ function normalizeState(raw) {
   st.itemBonus = (raw.itemBonus && typeof raw.itemBonus === "object") ? raw.itemBonus : {};
   if (!Array.isArray(st.titles)) st.titles = [];
   if (!Array.isArray(st.mttHist)) st.mttHist = [];
-  if (!Array.isArray(st.hist) || !st.hist.length) st.hist = [{ d:st.day, b:st.bank, nw:st.bank, ev:st.evBank }];
+  if (!Array.isArray(st.hist) || !st.hist.length) st.hist = [{ d:st.day, b:st.bank, nw:st.bank, ev:st.evBank, pr:st.pokerReal, pe:st.pokerEv }];
   if (!Array.isArray(st.logs)) st.logs = [];
   st.stocks = st.stocks || {};
   STOCKS_DEF.forEach(d => { if (!st.stocks[d.id]) st.stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
@@ -2451,6 +2467,7 @@ function runIslandParty() {
 
   S.bank = Math.round(S.bank + delta);
   S.evBank = Math.round(S.evBank + ev);
+  addPokerEv(delta, ev);
   const ys = yStat();
   ys.poker += delta; ys.liveCash += delta;
   S.liveNetTotal = Math.round(safeNum(S.liveNetTotal, 0) + delta);
@@ -2467,7 +2484,7 @@ function runIslandParty() {
       const bObj = S.billionaires.find(x => x.id === a.id);
       if (bObj) {
         bObj.rel = clamp((bObj.rel || 0) + 18, 0, 100);
-        if (delta >= 40000000 && Math.random() < 0.35) bObj.coolDays = 21; // 負けすぎた富豪は一時休養（退場はしない）
+        if (delta >= 40000000 && Math.random() < 0.35) bObj.coolDays = 21;
       }
     }
   });
@@ -2609,7 +2626,6 @@ function advanceOneDay() {
           changeCash(ret); yStat().invest += ret;
           if (Math.random() < 0.045) {
             const big = Math.round((h.bigMin + Math.random() * (h.bigMax - h.bigMin)) * (0.85 + S.skill * 0.004));
-            // 🕶️ ステイブル弟子の持ち逃げイベント（人脈・財団ランクが高いほど激減）
             const stealProb = clamp(0.14 - (S.net / 100) * 0.08 - getCharityInfo().lv * 0.012, 0.01, 0.14);
             if (Math.random() < stealProb) {
               yStat().invest -= S.horses[h.id]; S.horses[h.id] = 0;
@@ -2732,7 +2748,10 @@ function advanceOneDay() {
     S.pendingEvent = rollMonthlyEvent();
   }
 
-  S.hist.push({ d:S.day, b:Math.round(S.bank), nw:getNetWorth(), ev:Math.round(S.evBank) });
+  S.hist.push({
+    d:S.day, b:Math.round(S.bank), nw:getNetWorth(), ev:Math.round(S.evBank),
+    pr:Math.round(safeNum(S.pokerReal, 0)), pe:Math.round(safeNum(S.pokerEv, 0))
+  });
   if (S.hist.length > 90) S.hist.shift();
 }
 
@@ -2777,10 +2796,10 @@ function runCashSession(tb, opts, hpDelta, silent) {
 
   S.bank = Math.round(S.bank + playerDelta);
   S.evBank = Math.round(S.evBank + evDelta);
+  addPokerEv(playerDelta, evDelta);
   const ys = yStat();
   ys.poker += playerDelta;
 
-  // 🕶️ 地下卓（isUg）はライブ収支ランキングに反映されない（裏社会の勝負）
   if (isOnline) {
     ys.onlineCash += playerDelta;
     recordPokerTrack(playerDelta, "online", "_online");
@@ -2792,7 +2811,6 @@ function runCashSession(tb, opts, hpDelta, silent) {
     recordPokerTrack(playerDelta, "live", isSea ? "_sea" : S.city);
   }
 
-  // 地下卓で来店中の崖っぷちNPCに勝った場合、相手の残高を削って引導を渡すことがある
   let ugBustNote = "";
   if (isUg && opts.visitor && opts.visitor.type === "brink" && playerDelta > 0) {
     const targetNpc = S.npcPros.find(x => x.id === opts.visitor.obj.id);
@@ -2916,7 +2934,7 @@ function runAction(act, id, silent = false) {
     }
     const gross = prize + bty; S.bank = Math.round(S.bank + gross);
     const ys = yStat(); ys.poker += (gross - st.biYen); ys.mtt += (gross - st.biYen); ys.mttGross += gross;
-    delta = gross - st.biYen; recordPokerTrack(delta, "mtt", S.city);
+    delta = gross - st.biYen; addPokerEv(delta, st.evYen); recordPokerTrack(delta, "mtt", S.city);
     const prevSk = S.skill; S.skill = clamp(+(S.skill + 0.15 + Math.random() * 0.25).toFixed(2), 1, 100); skGain = +(S.skill - prevSk).toFixed(2);
     if (gross > 0) {
       S.mttGross += gross; if (gross > S.mttBest) S.mttBest = gross;
@@ -3102,6 +3120,7 @@ function recordMttResult(evNm, place, field, grossPrize, mySharePct, buyInPaid, 
   const myPrize = Math.round(grossPrize * (mySharePct / 100));
   if (myPrize > 0) {
     S.bank += myPrize; S.mttGross += myPrize;
+    addPokerEv(myPrize, 0);
     if (myPrize > S.mttBest) S.mttBest = myPrize;
     S.recentMttBuzz = clamp(S.recentMttBuzz + (place === 1 ? 2.5 : place <= 9 ? 1.4 : .45), 0, 3);
   }
@@ -3154,6 +3173,7 @@ function runHostedMtt(hmId, isCharityGala = false) {
 
   const pts = myPlace <= itm ? Math.max(40, Math.round(hm.pts * Math.pow(myPlace, -0.55))) : 0;
   if (myPrize > 0) { S.bank += myPrize; S.evBank += myPrize; S.mttGross += myPrize; if (myPrize > S.mttBest) S.mttBest = myPrize; ys.poker += myPrize; ys.mtt += myPrize; ys.mttGross += myPrize; }
+  addPokerEv(myPrize - hm.cost, Math.round(hm.pool / hm.field - hm.cost));
   recordPokerTrack(myPrize - hm.cost, "mtt", sea ? "_sea" : S.city);
   if (pts > 0) { S.careerPts += pts; S.yearPts += pts; }
   if (myPlace === 1) S.titles.unshift(`${S.year}年 ${fullNm}`);
@@ -3193,7 +3213,6 @@ function runHostedMtt(hmId, isCharityGala = false) {
   advanceOneDay(); handleExhaustion(false); saveKey(AUTOSAVE_KEY); renderAll();
 }
 
-// === v6.7.0 HIGH-STAKES HU (全現役NPC選択対応 + Tier/崖っぷちフィルタ + 自由金額入力) ===
 function openHuModal() {
   if (S.activeHu) { renderHuPlayModal(); return; }
   const filtered = S.npcPros.filter(n => {
@@ -3402,6 +3421,8 @@ function stepActiveHu(tactic) {
   const mult = h.doubled ? 2 : 1;
   const dayUnit = h.days === 3 ? Math.round(h.stake * (0.35 + Math.random() * 0.35) * mult) : h.stake;
   const dayDelta = winDay ? dayUnit : -dayUnit;
+  const dayEv = Math.round(dayUnit * (2 * winProb - 1));
+  addPokerEv(dayDelta, dayEv);
 
   h.cumNet += dayDelta;
   h.lastTactic = tactic;
@@ -3539,7 +3560,9 @@ function startTourMtt() {
     S.bank -= myCost; const ys = yStat(); ys.poker -= myCost; ys.mtt -= myCost;
   }
   if (ev.oncePerYear) S.annual1mYear = S.year;
-  S.evBank = Math.round(S.evBank + Math.round(st.fullBi * (myShare / 100) * (1 + st.roi) - myCost));
+  const evGain = Math.round(st.fullBi * (myShare / 100) * (1 + st.roi) - myCost);
+  S.evBank = Math.round(S.evBank + evGain);
+  addPokerEv(-myCost, evGain);
   const pool = Math.round(st.fullBi * ev.field * 0.90), regPool = ev.bty ? Math.round(pool * 0.70) : pool;
   S.activeMtt = {
     evId:ev.id, nm:ev.nm, days:ev.days, curDay:1, field:ev.field, left:ev.field,
@@ -3700,7 +3723,6 @@ function resolveHu(tactic) {
 }
 
 // === [PART 2 END / 次は Part 3（完結）を続けて貼り付け] ===
-
 // === MODULE: UI ===
 function openEventModal() {
   const ev = S && S.pendingEvent;
@@ -3819,10 +3841,23 @@ function renderChart() {
   ctx.clearRect(0, 0, W, H);
   const pts = S.hist;
   if (pts.length < 2) return;
-  const vals = pts.map(p => cMode === "nw" ? p.nw : p.b);
-  const evs = pts.map(p => p.ev);
-  const all = cMode === "ev" ? vals.concat(evs) : vals;
+
+  // 📊 v6.7.1: ポーカーEVタブは純粋なポーカー実収支(pr) vs 理論EV(pe)を直近90日基準で比較
+  const isEv = cMode === "ev";
+  const basePr = safeNum(pts[0].pr, 0);
+  const basePe = safeNum(pts[0].pe, 0);
+  const vals = pts.map(p => isEv ? (safeNum(p.pr, 0) - basePr) : (cMode === "nw" ? p.nw : p.b));
+  const evs = pts.map(p => safeNum(p.pe, 0) - basePe);
+  const all = isEv ? vals.concat(evs) : vals;
   const mn = Math.min(...all), mx = Math.max(...all, mn + 10000);
+
+  if (isEv && mn < 0 && mx > 0) {
+    const y0 = H - 12 - ((0 - mn) / (mx - mn)) * (H - 24);
+    ctx.beginPath(); ctx.strokeStyle = "rgba(148,163,184,.28)"; ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]); ctx.moveTo(6, y0); ctx.lineTo(W - 6, y0); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
   const drawLine = (arr, col) => {
     ctx.beginPath(); ctx.strokeStyle = col; ctx.lineWidth = 2;
     arr.forEach((v, i) => {
@@ -3833,12 +3868,12 @@ function renderChart() {
     ctx.stroke();
   };
   drawLine(vals, cMode === "nw" ? "#38bdf8" : "#f59e0b");
-  if (cMode === "ev") drawLine(evs, "#10b981");
+  if (isEv) drawLine(evs, "#10b981");
   ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif";
-  ctx.fillText(fmtS(mx), 6, 11); ctx.fillText(fmtS(mn), 6, H - 3);
-  if (cMode === "ev") {
-    ctx.fillStyle = "#f59e0b"; ctx.fillText("■実収支", W - 92, 11);
-    ctx.fillStyle = "#10b981"; ctx.fillText("■理論EV", W - 46, 11);
+  ctx.fillText(fmtS(mx, isEv), 6, 11); ctx.fillText(fmtS(mn, isEv), 6, H - 3);
+  if (isEv) {
+    ctx.fillStyle = "#f59e0b"; ctx.fillText("■ポーカー実収支", W - 150, 11);
+    ctx.fillStyle = "#10b981"; ctx.fillText("■ポーカーEV", W - 64, 11);
   }
 }
 
@@ -3975,7 +4010,6 @@ function renderGrind() {
       return;
     }
 
-    // 🏝️ 所有無人島：最大20名招待プライベート卓（大富豪最大4名）＆ 島カジノ専用超高額卓 ＆ チーム合宿
     if (c.isIsland) {
       const locNm = getIslandName();
       const pickedRich = islandInvDraft.filter(id => S.billionaires.some(b => b.id === id)).length;
@@ -4213,7 +4247,6 @@ function renderGrind() {
         </button>`;
       });
     } else {
-      // 🕶️ 地下ハイステークス卓（1BB $1,000 〜 $100,000 / ライブ収支対象外 / 警察摘発なし）
       const ugCityNames = UNDERGROUND_CITIES.map(x => CITIES[x].fl + CITIES[x].nm).join("・");
       if (!canJoinUnderground(S.city)) {
         html += `<div class="card" style="border-color:var(--rd);background:rgba(239,68,68,.08);font-size:.75rem;">
@@ -4281,7 +4314,6 @@ function renderGrind() {
       </button>`;
     }
 
-    // 👑 年1回限定 $1,000,000 超弩級トーナメント
     if (!sea && !c.noCasino && c.mttTier >= 2) {
       html += `<div class="cat-div">🔥 年1回限定・最高峰バイイントーナメント</div>
       <button type="button" class="act-card gold tac" data-act="openTourEntry" data-id="${ANNUAL_1M_TOURNEY.id}" ${once1mDone ? "disabled" : ""}>
@@ -5434,6 +5466,7 @@ function handleClick(e) {
       const st = evalMttStats(f.ev), satUsd = Math.max(50, Math.round(f.ev.biUsd / 10)), satYen = satUsd * FX;
       if (S.bank < satYen) { toast("資金不足です"); return; }
       S.bank -= satYen; S.evBank = Math.round(S.evBank + (st.satProb * st.biYen - satYen));
+      addPokerEv(-satYen, Math.round(st.satProb * st.biYen - satYen));
       const ys = yStat(); ys.poker -= satYen; ys.mtt -= satYen; recordPokerTrack(-satYen, "mtt", S.city);
       S.hp = clamp(S.hp - 16, 0, maxHpOf(S.age));
       if (Math.random() < st.satProb) { S.tickets[f.ev.id] = (S.tickets[f.ev.id] || 0) + 1; addLog(`🎟️ ${f.ev.nm} サテライト突破！！出場チケット獲得！`, "win"); sfx("fanfare"); }
@@ -5448,7 +5481,9 @@ function handleClick(e) {
       const reCost = getReentryCost(m); if (S.bank < reCost) { toast("リエントリー資金が不足しています"); return; }
       const st = evalMttStats({ biUsd:m.biUsd || Math.round(m.biYen / FX), field:m.field, lvl:m.lvl });
       S.bank -= reCost; const ys = yStat(); ys.poker -= reCost; ys.mtt -= reCost;
-      S.evBank = Math.round(S.evBank + Math.round((m.fullBi || m.biYen) * (m.myShare / 100) * (1 + st.roi) - reCost));
+      const evGain = Math.round((m.fullBi || m.biYen) * (m.myShare / 100) * (1 + st.roi) - reCost);
+      S.evBank = Math.round(S.evBank + evGain);
+      addPokerEv(-reCost, evGain);
       m.myCost += reCost; m.reentered = true; m.stack = 100; m.stage = "day";
       m.lastMsg = `🔄 リエントリー完了（自己負担 ${fmtS(reCost)}）！新たなスタックでDay 1に再挑戦！`;
       saveKey(AUTOSAVE_KEY); renderMttPlayModal(); renderAll();
@@ -5653,5 +5688,3 @@ document.addEventListener("DOMContentLoaded", () => {
 </script>
 </body>
 </html>
-
-
