@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>WORLD POKER GRINDER v7.0</title>
+<title>WORLD POKER GRINDER v7.1.1</title>
 <style>
 :root{
   --bg:#0b1120;--bg2:#111827;--card:#162033;--card2:#1e293b;--bd:#283548;
@@ -22,7 +22,7 @@ html,body{
   font-size:14px;line-height:1.45;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;
 }
-button,input,select{font:inherit;color:inherit;max-width:100%;}
+button,input,select,textarea{font:inherit;color:inherit;max-width:100%;}
 input,textarea{-webkit-user-select:text;user-select:text;}
 button{cursor:pointer;border:none;background:none;padding:0;}
 .hidden{display:none!important;}
@@ -293,7 +293,7 @@ button{cursor:pointer;border:none;background:none;padding:0;}
   display:none;align-items:center;justify-content:center;padding:12px;
 }
 .modal.open{display:flex;}
-#audit-modal,#birth-modal,#ev-modal,#host-modal,#hu-modal,#hu-inv-modal,#hu-play-modal,#island-party-modal,#name-modal,#grad-modal{z-index:1050;}
+#audit-modal,#birth-modal,#ev-modal,#host-modal,#hu-modal,#hu-inv-modal,#hu-play-modal,#island-party-modal,#name-modal,#grad-modal,#bond-modal,#io-modal{z-index:1050;}
 #cf-modal{z-index:1080;}
 .mbox{
   width:100%;max-width:460px;max-height:88dvh;
@@ -327,8 +327,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div id="setup-screen">
   <div class="setup-box">
     <div class="logo">
-      <h1>♠ WORLD POKER GRINDER v7.0 ♠</h1>
-      <p>弟子育成＆Tier流動制・破産再起枠・合計30名体制・島カジノ＆地下卓</p>
+      <h1>♠ WORLD POKER GRINDER v7.1.1 ♠</h1>
+      <p>NPC気質・自然破産・債権ビジネス・多国籍弟子・セーブ書き出し対応</p>
     </div>
     <div class="card">
       <div class="cat-div" style="margin-top:0;">新規キャリア開始</div>
@@ -468,6 +468,8 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 <div class="modal" id="island-party-modal"><div class="mbox" id="island-party-box"></div></div>
 <div class="modal" id="name-modal"><div class="mbox" id="name-box"></div></div>
 <div class="modal" id="grad-modal"><div class="mbox" id="grad-box"></div></div>
+<div class="modal" id="bond-modal"><div class="mbox" id="bond-box"></div></div>
+<div class="modal" id="io-modal"><div class="mbox" id="io-box"></div></div>
 <div class="modal" id="birth-modal"><div class="mbox" id="birth-box"></div></div>
 <div class="modal" id="ev-modal"><div class="mbox" id="ev-box"></div></div>
 <div class="modal" id="audit-modal"><div class="mbox" id="audit-box"></div></div>
@@ -509,11 +511,12 @@ button{cursor:pointer;border:none;background:none;padding:0;}
 
 // === MODULE: DATA ===
 const FX = 150;
-const AUTOSAVE_KEY = "wpg_v700_auto";
-const SLOT_KEYS = ["wpg_v700_s1", "wpg_v700_s2", "wpg_v700_s3"];
+const AUTOSAVE_KEY = "wpg_auto";
+const SLOT_KEYS = ["wpg_s1", "wpg_s2", "wpg_s3"];
+const LEGACY_PREFIXES = ["wpg_v700_", "wpg_v670_"];
 const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
 
-// 🥋 弟子システム定数（v7.0）
+// 🥋 弟子システム定数
 const DISCIPLE_STAGES = [
   { id:0, nm:"ルーキー",           salary:200000,  monthEv:400000 },
   { id:1, nm:"レギュラー",         salary:400000,  monthEv:800000 },
@@ -523,6 +526,15 @@ const DISCIPLE_STAGES = [
 const DISCIPLE_CONTRACT_FEE = 3000000;
 const MAX_TOTAL_ROSTER = 30;
 const TEAM_MAX_SCOUT = 15;
+
+// 🎭 気質定義 & 債権定数
+const TRAIT_INFO = {
+  iron:    { lb:"🧊鉄壁",        cls:"b-sk" },
+  normal:  { lb:"⚖️標準",        cls:"" },
+  gambler: { lb:"🔥ギャンブラー", cls:"b-rd" }
+};
+const IRON_FIXED_IDS = new Set(["r1", "r5", "n11", "n12", "n18", "n31"]);
+const BOND_RATES = [0, 3, 5, 8, 12, 15];
 
 const TABLES = {
   t1:  { id:"t1",  sh:"$1/$2",     biUsd:200,   bi:30000,   lvl:20, maxZ:0.2533, maxWin:60.0 },
@@ -633,6 +645,13 @@ const HU_QUOTES = {
     "「完全に俺のペースだな。降参してもいいんだぜ」"
   ]
 };
+const EX_DISCIPLE_BUST_QUOTES = debtStr => [
+  `「師匠……あんたに教わったポーカーで、あんたに${debtStr}もの借金を背負わされるなんてな……」`,
+  `「……終わった。${debtStr}の負債だ。俺に賭け方を教えたあんたが、俺を終わらせるのかよ……！」`,
+  `「くそっ、全部見透かされてたのか……！${debtStr}なんて一生返せるわけがない……師匠、あんたは悪魔だ……」`,
+  `「あの頃、弟子にしてくれて感謝してたのに……最後にあんたの手で${debtStr}の借金地獄に落とされるなんてな……」`,
+  `「手が出ない……完全に格が違う。${debtStr}の借用書を抱えて、俺はもう二度とテーブルには戻れないよ、師匠……」`
+];
 
 const OWN_ROOMS = [
   { id:"room_bahamas",   cid:"bahamas",   nm:"🇧🇸 ナッソー自社旗艦ルーム",     pr:1500000000, wk:1800000 },
@@ -1090,9 +1109,20 @@ const SHOP = [
 ];
 const ALL_SHOP = [...SHOP, ...RESORT_SHOP];
 
+// 🌍 多国籍弟子ネーム生成（日本40% / 海外60%）
 const DISC_FIRST = ["レン","ハルト","ソラ","カイト","リク","ユウ","タクミ","シュン","アオイ","ミナト","ケンジ","レオ","ミキ","サクラ","ユイ","リン","カイ","コウタ","ナオキ","ショウ"];
 const DISC_LAST = ["佐藤","鈴木","高橋","田中","伊藤","渡辺","山本","中村","小林","加藤","吉田","山田","佐々木","山口","松本","井上","木村","林","清水","山崎"];
+const INTL_FIRST = ["アレックス","ルーカス","リアム","ノア","マテオ","イーサン","レオ","クロエ","エマ","ソフィア","ミア","ジン","ウェイ","カイ","ディエゴ","フェリックス","オスカー","ニーナ"];
+const INTL_LAST = ["ミラー","スミス","ウォーカー","ロペス","キム","チェン","ベルク","コスタ","デュポン","ロッシ","パーク","タン","ホフマン","リード","クラーク","シルバ","モロー","ニールセン"];
+const INTL_FLAGS = ["🇺🇸","🇩🇪","🇬🇧","🇨🇦","🇸🇪","🇰🇷","🇹🇼","🇲🇴","🇧🇷","🇫🇷","🇪🇸","🇦🇺","🇮🇹","🇳🇱","🇨🇭","🇲🇽"];
 const genDiscipleName = () => DISC_LAST[Math.floor(Math.random()*DISC_LAST.length)] + "・" + DISC_FIRST[Math.floor(Math.random()*DISC_FIRST.length)];
+function genDiscipleProfile() {
+  if (Math.random() < 0.40) return { nm: genDiscipleName(), fl: "🇯🇵" };
+  return {
+    nm: INTL_FIRST[Math.floor(Math.random()*INTL_FIRST.length)] + "・" + INTL_LAST[Math.floor(Math.random()*INTL_LAST.length)],
+    fl: INTL_FLAGS[Math.floor(Math.random()*INTL_FLAGS.length)]
+  };
+}
 
 // === MODULE: CORE ===
 let S = null;
@@ -1109,6 +1139,7 @@ let cruiseDraft = [];
 let islandInvDraft = [];
 let islandTab = "rich";
 let richCatFilter = "all";
+let bondTargetIdx = -1, bondSelRate = 5;
 
 const safeNum = (v, fb = 0) => (Number.isFinite(Number(v)) ? Number(v) : fb);
 const clamp = (v, mn, mx) => Math.max(mn, Math.min(mx, safeNum(v, mn)));
@@ -1177,7 +1208,6 @@ function isAtSea() { return !!(S && S.cruise && S.cruise.atSea); }
 function getCruiseName() { return (S && S.cruiseName) ? S.cruiseName : "ロイヤル・フラッシュ号"; }
 function getIslandName() { return (S && S.islandName) ? S.islandName : "エメラルド・アイランド"; }
 
-// 🥋 組織人数枠（引き抜きNPC上限15名＋弟子・元弟子＝合計最大30名）
 function getTotalRosterCount() {
   if (!S) return 0;
   return (S.disciples ? S.disciples.length : 0) + (S.proTeam && S.proTeam.members ? S.proTeam.members.length : 0);
@@ -1239,10 +1269,18 @@ function getIslandCasinoWeeklyRev() {
   return Math.round((ISLAND_CASINO_WK + hostBonus) * lifeMult);
 }
 
+// 🏦 基準バンクロール見直し（Tier1: 1億 / Tier2: 3億 / Tier3: 10億）
 function getNpcMaxBank(tier) {
-  if (tier === 3) return 3000000000;
-  if (tier === 2) return 800000000;
-  return 120000000;
+  if (tier === 3) return 1000000000;
+  if (tier === 2) return 300000000;
+  return 100000000;
+}
+function assignNpcTrait(id) {
+  if (IRON_FIXED_IDS.has(id)) return "iron";
+  const r = Math.random();
+  if (r < 0.22) return "iron";
+  if (r < 0.72) return "normal";
+  return "gambler";
 }
 function getNpcStatus(n) {
   if (!n) return "ok";
@@ -1252,6 +1290,179 @@ function getNpcStatus(n) {
   if (b <= maxB * 0.18 || safeNum(n.debt, 0) > 0) return "brink";
   if (b <= maxB * 0.35) return "warn";
   return "ok";
+}
+
+// 📜 債権ビジネス計算ヘルパー（無利息0%の逆転を修正済）
+function getBondBuyRate(debt) {
+  if (debt <= 50000000) return 0.30;
+  if (debt <= 200000000) return 0.25;
+  return 0.18;
+}
+function getBondBuyPrice(debt) {
+  return Math.max(1000000, Math.round(safeNum(debt, 0) * getBondBuyRate(debt)));
+}
+function getBondAnnualCap(tier) {
+  if (tier === 3) return 12000000;
+  if (tier === 2) return 5500000;
+  return 2500000;
+}
+function getBondSellPrice(remDebt) {
+  return Math.max(0, Math.round(safeNum(remDebt, 0) * 0.18));
+}
+function getBondAnnualExpected(origDebt, remDebt, ratePct, tier) {
+  const cap = getBondAnnualCap(tier);
+  const baseOrig = safeNum(origDebt, remDebt);
+  const req = ratePct <= 0
+    ? Math.min(Math.round(baseOrig * 0.02), Math.round(cap * 0.25))
+    : Math.round(baseOrig * (ratePct / 100));
+  return Math.min(safeNum(remDebt, 0), cap, Math.max(200000, req));
+}
+
+function openBondModal(idx) {
+  const d = S.retiredNpcs && S.retiredNpcs[idx];
+  if (!d || d.status !== "market" || safeNum(d.debt, 0) <= 0) return;
+  bondTargetIdx = idx;
+  if (!BOND_RATES.includes(bondSelRate)) bondSelRate = 5;
+  renderBondModal();
+  document.getElementById("bond-modal").classList.add("open");
+}
+
+function renderBondModal() {
+  const d = S.retiredNpcs && S.retiredNpcs[bondTargetIdx];
+  if (!d) return;
+  const buyPr = getBondBuyPrice(d.debt);
+  const buyPct = Math.round(getBondBuyRate(d.debt) * 100);
+  const cap = getBondAnnualCap(d.tier || 1);
+  const ann = getBondAnnualExpected(d.debt, d.debt, bondSelRate, d.tier || 1);
+  const yrs = ann > 0 ? Math.ceil(d.debt / ann) : 99;
+  const overCap = bondSelRate > 0 && Math.round(d.debt * (bondSelRate / 100)) > cap;
+  const fleeRisk = bondSelRate >= 15 ? "高 (年6%)" : bondSelRate >= 12 ? "中 (年3.5%)" : bondSelRate >= 8 ? "低 (年1.5%)" : "極低 (0%)";
+  const lack = S.bank < buyPr;
+
+  document.getElementById("bond-box").innerHTML = `
+    <div class="m-hdr"><h3>📜 債権買い取り契約</h3></div>
+    <div class="m-body">
+      <div class="card" style="background:var(--bg2);font-size:.75rem;margin-bottom:8px;">
+        債務者：<strong>${d.fl} ${escHtml(d.nm)}</strong> <span class="badge">元Tier${d.tier}</span> ${d.isExDisciple ? '<span class="badge b-em">元弟子</span>' : ""}<br>
+        負債額（額面）：<strong style="color:#fca5a5;">${fmtS(d.debt)}</strong><br>
+        カジノ買い取り価格：<strong style="color:#fcd34d;">${fmtS(buyPr)}</strong>（額面の ${buyPct}%）<br>
+        相手の年間収益キャップ：<strong style="color:#7dd3fc;">上限 ${fmtS(cap)} / 年</strong>
+      </div>
+      <div style="font-size:.74rem;font-weight:700;margin-bottom:4px;">📈 適用利率を設定（0%〜15%）</div>
+      <div class="btn-row" style="margin-top:0;margin-bottom:8px;">
+        ${BOND_RATES.map(r => `<button type="button" class="chip ${bondSelRate===r?"c-gd":"c-dk"} tac" data-act="setBondRate" data-val="${r}">${r === 0 ? "0%(無利息)" : `年${r}%`}</button>`).join("")}
+      </div>
+      <div class="card" style="background:var(--bg2);font-size:.73rem;margin-bottom:8px;">
+        年間回収見込（キャップ適用後）：<strong style="color:#6ee7b7;">${fmtS(ann)} / 年</strong>（完済目安 約${yrs}年）<br>
+        夜逃げ・蒸発リスク：<strong style="color:${bondSelRate>=12?"#fca5a5":"#7dd3fc"};">${fleeRisk}</strong>
+        ${overCap ? `<div style="color:#fcd34d;margin-top:4px;">⚠️ 設定利率の請求額が相手の収益キャップを超過しています（上限${fmtS(cap)}で頭打ち）</div>` : ""}
+        <div style="font-size:.66rem;color:var(--sub);margin-top:4px;">※買い取り後はいつでも「🕊️ 借金帳消し（生涯忠誠＆人脈獲得）」や「💼 債権転売（残債の18%）」に切り替えられます。</div>
+      </div>
+      <button type="button" class="btn-main tac" data-act="confirmBuyBond" ${lack ? "disabled" : ""}>
+        ${lack ? `資金不足（必要 ${fmtS(buyPr)}）` : `📜 ${fmtS(buyPr)} で債権を買い取る`}
+      </button>
+    </div>
+    <div class="m-ftr"><button type="button" class="chip c-dk tac" style="width:100%;" data-act="closeBondModal">キャンセル</button></div>`;
+}
+
+function confirmBuyBond() {
+  const d = S.retiredNpcs && S.retiredNpcs[bondTargetIdx];
+  if (!d || d.status !== "market") return;
+  const buyPr = getBondBuyPrice(d.debt);
+  if (S.bank < buyPr) { toast("資金不足です"); return; }
+  changeCash(-buyPr);
+  d.status = "held";
+  d.origDebt = d.debt;
+  d.buyPrice = buyPr;
+  d.rate = bondSelRate;
+  d.annualCap = getBondAnnualCap(d.tier || 1);
+  d.collected = 0;
+  // クローン防止：債権確保した人物は弟子再起枠から除外
+  if (Array.isArray(S.bustPool)) S.bustPool = S.bustPool.filter(b => b.nm !== d.nm);
+  document.getElementById("bond-modal").classList.remove("open");
+  addLog(`📜 債権取得：${d.fl}${d.nm} の負債 ${fmtS(d.debt)} を ${fmtS(buyPr)} で買い取り（年利${d.rate}%）`, "event");
+  floatDelta(-buyPr); sfx("win"); saveKey(AUTOSAVE_KEY); renderAll();
+}
+
+function forgiveBond(idx) {
+  const d = S.retiredNpcs && S.retiredNpcs[idx];
+  if (!d || d.status !== "held") return;
+  const netGain = (d.tier === 3 || d.isExDisciple) ? 20 : 12;
+  askConfirm("🕊️ 借金を帳消しにする（恩赦）",
+    `${d.fl}${d.nm} の残債 ${fmtS(d.debt)} を帳消しにしますか？\n\n見返り：\n・生涯忠誠メンバーとして自軍プロチームに復帰（固定給¥0・上納率25%）\n・人脈 +${netGain}\n・気質が🔥ギャンブラーなら更生（⚖️標準/🧊鉄壁）`,
+    () => {
+      d.debt = 0;
+      d.status = "forgiven";
+      addNetStat(netGain);
+      S.hap = clamp(S.hap + 10, 0, 100);
+      if (Array.isArray(S.bustPool)) S.bustPool = S.bustPool.filter(b => b.nm !== d.nm);
+      const newTrait = (d.trait === "gambler") ? (Math.random() < 0.4 ? "iron" : "normal") : (d.trait || "normal");
+      const revived = {
+        id: "rev_" + S.year + "_" + Math.floor(Math.random() * 100000),
+        nm: d.nm, fl: d.fl || "🇯🇵", tier: d.tier || 1,
+        yrMtt: 0, allMtt: 0, yrLive: 0, allLive: 0,
+        bank: Math.round(getNpcMaxBank(d.tier || 1) * 0.45),
+        debt: 0, warnDone: false, brinkDone: false,
+        teamWins: 0, boughtOut: true, loyal: true,
+        isKid: false, isExDisciple: !!d.isExDisciple,
+        trait: newTrait, form: 1, formWeeks: 12
+      };
+      S.npcPros.unshift(revived);
+      if (!S.proTeam.owned) S.proTeam = { owned:true, name:`TEAM ${S.name}`, members:[] };
+      if (!S.proTeam.members.includes(revived.id)) S.proTeam.members.push(revived.id);
+      addLog(`🕊️ 恩赦＆忠誠：${d.fl}${d.nm}の借金を帳消し！生涯忠誠メンバー（上納25%）として復帰・人脈+${netGain}！`, "win");
+      sfx("fanfare"); saveKey(AUTOSAVE_KEY); renderAll();
+    });
+}
+
+function sellBond(idx) {
+  const d = S.retiredNpcs && S.retiredNpcs[idx];
+  if (!d || d.status !== "held") return;
+  const rev = getBondSellPrice(d.debt);
+  const netProfit = (d.collected || 0) + rev - (d.buyPrice || 0);
+  askConfirm("💼 債権を転売する",
+    `${d.fl}${d.nm} の残債 ${fmtS(d.debt)} を第三者へ ${fmtS(rev)} で転売しますか？\n（累計回収＋転売の通算損益：${fmtS(netProfit, true)}）\n※売却後、この人物は表舞台から完全に消滅し救済不可になります。`,
+    () => {
+      changeCash(rev);
+      // 修正：年次回収時に collected はすでに invest 計上済のため、転売時は rev - buyPrice のみ反映し二重課税を防止
+      yStat().invest += (rev - (d.buyPrice || 0));
+      d.status = "sold";
+      d.soldPrice = rev;
+      d.debt = 0;
+      addLog(`💼 債権転売：${d.fl}${d.nm} の債権を ${fmtS(rev)} で売却（通算 ${fmtS(netProfit, true)}）`, netProfit >= 0 ? "win" : "info");
+      floatDelta(rev); sfx("win"); saveKey(AUTOSAVE_KEY); renderAll();
+    });
+}
+
+function tickBondsNewYear() {
+  if (!Array.isArray(S.retiredNpcs)) return;
+  let totalCol = 0, paidNames = [], fledNames = [];
+  S.retiredNpcs.forEach(d => {
+    if (d.status !== "held" || safeNum(d.debt, 0) <= 0) return;
+    const fleeProb = d.rate >= 15 ? 0.06 : d.rate >= 12 ? 0.035 : d.rate >= 8 ? 0.015 : 0;
+    if (fleeProb > 0 && Math.random() < fleeProb) {
+      d.status = "fled";
+      fledNames.push(`${d.fl}${d.nm}`);
+      return;
+    }
+    const amt = getBondAnnualExpected(d.origDebt || d.debt, d.debt, d.rate || 0, d.tier || 1);
+    if (amt > 0) {
+      d.debt = Math.max(0, d.debt - amt);
+      d.collected = (d.collected || 0) + amt;
+      totalCol += amt;
+      if (d.debt === 0) {
+        d.status = "paid";
+        paidNames.push(`${d.fl}${d.nm}`);
+      }
+    }
+  });
+  if (totalCol > 0) {
+    changeCash(totalCol);
+    yStat().invest += totalCol;
+    addLog(`📜 年次債権回収：保有債権から合計 ${fmtS(totalCol, true)} を回収しました！`, "win");
+  }
+  paidNames.forEach(nm => addLog(`✅ 債権完済：${nm} が借金を全額返済しました！`, "event"));
+  fledNames.forEach(nm => addLog(`💨 債権デフォルト：${nm} が高金利に耐えきれず夜逃げ・蒸発しました…`, "loss"));
 }
 
 function getHuTierRange(tier) {
@@ -1324,11 +1535,13 @@ function generateInitialNpcs() {
     const allMtt = Math.round((t === 3 ? 1.6e9 + Math.random() * 4.2e9 : t === 2 ? 2.8e8 + Math.random() * 1.4e9 : 2.5e7 + Math.random() * 1.2e8));
     const allLive = Math.round((t === 3 ? 2.5e8 + Math.random() * 1.1e9 : t === 2 ? 4.5e7 + Math.random() * 3.0e8 : -5e6 + Math.random() * 4.5e7));
     const maxB = getNpcMaxBank(t);
-    const bank = Math.round(maxB * (0.45 + Math.random() * 0.45));
+    const trait = assignNpcTrait(d.id);
+    const bank = Math.round(maxB * (trait === "iron" ? (0.85 + Math.random() * 0.5) : (0.45 + Math.random() * 0.45)));
     return {
       id:d.id, nm:d.nm, fl:d.fl, tier:t, yrMtt:0, allMtt, yrLive:0, allLive,
-      bank, debt:0, warnDone:false, brinkDone:false, teamWins:0, boughtOut:false,
-      rankSeed:idx, isKid:false, isExDisciple:false, slumpYears:0, hotYears:0, tierCooldown:0
+      bank, debt:0, warnDone:false, brinkDone:false, teamWins:0, boughtOut:false, loyal:false,
+      rankSeed:idx, isKid:false, isExDisciple:false,
+      trait, form: trait === "iron" ? 1 : (Math.random() < 0.2 ? -1 : 0), formWeeks: 8 + Math.floor(Math.random() * 18)
     };
   });
 }
@@ -1367,36 +1580,54 @@ function getUndergroundVisitor(cid) {
   return null;
 }
 
-function eliminateNpc(n, reasonTxt, addToBustPool = false) {
-  if (!n) return;
+function eliminateNpc(n, reasonTxt, addToBustPool = false, explicitDebt = null) {
+  if (!n) return 0;
+  const maxB = getNpcMaxBank(n.tier || 1);
+  const calcDebt = explicitDebt !== null
+    ? Math.max(15000000, Math.round(explicitDebt))
+    : Math.max(15000000, Math.round(Math.abs(Math.min(0, safeNum(n.bank, 0))) + safeNum(n.debt, 0) + maxB * (0.18 + Math.random() * 0.24)));
+
   if (addToBustPool && n.tier === 1) {
     if (!Array.isArray(S.bustPool)) S.bustPool = [];
     if (S.bustPool.length < 5 && !S.bustPool.some(b => b.nm === n.nm)) {
-      S.bustPool.push({ id:"bust_" + S.year + "_" + Math.floor(Math.random() * 100000), nm:n.nm, fl:n.fl, bustTier:1, reason:reasonTxt });
+      S.bustPool.push({
+        id:"bust_" + S.year + "_" + Math.floor(Math.random() * 100000),
+        nm:n.nm, fl:n.fl, bustTier:1, debt:calcDebt, reason:reasonTxt
+      });
     }
   }
   if (!Array.isArray(S.retiredNpcs)) S.retiredNpcs = [];
   S.retiredNpcs.unshift({
-    id:n.id, nm:n.nm, fl:n.fl, tier:n.tier, year:S.year, reason:reasonTxt,
+    id:n.id, nm:n.nm, fl:n.fl, tier:n.tier || 1, year:S.year, reason:reasonTxt,
+    debt:calcDebt, origDebt:calcDebt, trait:n.trait || "normal", isExDisciple:!!n.isExDisciple,
+    status:"market", rate:0, annualCap:getBondAnnualCap(n.tier || 1), collected:0, buyPrice:0,
     byPlayer: reasonTxt.includes(S.name) || reasonTxt.includes("HU") || reasonTxt.includes("地下卓")
   });
-  if (S.retiredNpcs.length > 80) S.retiredNpcs.length = 80;
+  // 保有中の債権（status==="held"）は80件上限でも保護し、未保有・処分済の古い順から削除
+  while (S.retiredNpcs.length > 80) {
+    let rmIdx = -1;
+    for (let i = S.retiredNpcs.length - 1; i >= 0; i--) {
+      if (S.retiredNpcs[i].status !== "held") { rmIdx = i; break; }
+    }
+    if (rmIdx === -1) break;
+    S.retiredNpcs.splice(rmIdx, 1);
+  }
   S.npcPros = S.npcPros.filter(x => x.id !== n.id);
   if (S.proTeam && Array.isArray(S.proTeam.members)) S.proTeam.members = S.proTeam.members.filter(mid => mid !== n.id);
   if (Array.isArray(S.islandCasinoHosts)) S.islandCasinoHosts = S.islandCasinoHosts.filter(mid => mid !== n.id);
+  return calcDebt;
 }
 
 function spawnReplacementNpcs(tier, count) {
-  const fNames = ["アレックス","ルーカス","ノア","レオ","カイ","ハル","リアム","イーサン","マテオ","セバスチャン","ソラ","レン","ユウ","ダン","ニック","トム"];
-  const lNames = ["ミラー","スミス","ウォーカー","タナカ","サトウ","キム","チェン","ロペス","ベルク","コスタ","リード","キング","ヒル","ヤング","モリ","フランク"];
   for (let i = 0; i < count; i++) {
-    const nm = fNames[Math.floor(Math.random() * fNames.length)] + "・" + lNames[Math.floor(Math.random() * lNames.length)];
-    const fl = PRO_FLAGS[Math.floor(Math.random() * PRO_FLAGS.length)];
+    const prof = genDiscipleProfile();
+    const trait = assignNpcTrait("rk_" + i);
     S.npcPros.push({
       id:"rookie_" + S.year + "_" + Math.floor(Math.random() * 100000),
-      nm, fl, tier, yrMtt:0, allMtt:0, yrLive:0, allLive:0,
-      bank:Math.round(getNpcMaxBank(tier) * 0.7), debt:0, warnDone:false, brinkDone:false,
-      teamWins:0, boughtOut:false, isKid:false, isExDisciple:false, slumpYears:0, hotYears:0, tierCooldown:1
+      nm:prof.nm, fl:prof.fl, tier, yrMtt:0, allMtt:0, yrLive:0, allLive:0,
+      bank:Math.round(getNpcMaxBank(tier) * 0.65), debt:0, warnDone:false, brinkDone:false,
+      teamWins:0, boughtOut:false, loyal:false, isKid:false, isExDisciple:false,
+      trait, form:0, formWeeks:12
     });
   }
 }
@@ -1404,17 +1635,11 @@ function spawnReplacementNpcs(tier, count) {
 function ensureBustPool() {
   if (!Array.isArray(S.bustPool)) S.bustPool = [];
   if (S.bustPool.length > 0) return;
-  const teamIds = (S.proTeam && S.proTeam.members) ? S.proTeam.members : [];
-  const t1s = S.npcPros.filter(n => n.tier === 1 && !n.isKid && !teamIds.includes(n.id)).sort((a, b) => a.bank - b.bank);
-  if (t1s.length > 0) {
-    const t = t1s[0];
-    eliminateNpc(t, "資金難・連敗によりTier 1から転落", true);
-    addLog(`📉 Tier 1「${t.fl}${t.nm}」が資金難で破産。再起候補枠に追加されました。`, "event");
-  } else {
-    S.bustPool.push({ id:"bust_fb_" + S.day, nm:genDiscipleName(), fl:"🇯🇵", bustTier:1, reason:"海外遠征での大敗により破産" });
-  }
+  const prof = genDiscipleProfile();
+  S.bustPool.push({ id:"bust_fb_" + S.day, nm:prof.nm, fl:prof.fl, bustTier:1, debt:Math.round(20000000 + Math.random() * 30000000), reason:"海外遠征での大敗により破産" });
 }
 
+// 🎭 NPC経済・気質モデル＆Tier年次入れ替え・一発KO破産（v7.1.1修正版）
 function tickNpcRankings(isNewYear) {
   if (!Array.isArray(S.npcPros)) S.npcPros = generateInitialNpcs();
   const mCfg = MONTH_RANK_MULT[S.month] || { mtt:0.4, live:0.8, label:"ツアー" };
@@ -1424,60 +1649,56 @@ function tickNpcRankings(isNewYear) {
   const toEliminate = [];
 
   if (isNewYear) {
-    const bustTargets = { 1: 2 + Math.floor(Math.random() * 2), 2: 1, 3: Math.random() < 0.35 ? 1 : 0 };
-    const bustedCount = { 1: 0, 2: 0, 3: 0 };
+    const teamIds = (S.proTeam && S.proTeam.owned && Array.isArray(S.proTeam.members)) ? S.proTeam.members : [];
+    const yrScore = n => (n.yrMtt || 0) + (n.yrLive || 0);
 
+    // 1. 年次昇降格：スナップショットを取ってから一括入れ替え（2段階エレベーター降格を防止）
+    const snapT3 = S.npcPros.filter(n => n.tier === 3).sort((a, b) => yrScore(a) - yrScore(b));
+    const snapT2Asc = S.npcPros.filter(n => n.tier === 2).sort((a, b) => yrScore(a) - yrScore(b));
+    const snapT1Desc = S.npcPros.filter(n => n.tier === 1).sort((a, b) => yrScore(b) - yrScore(a));
+
+    const swap32 = Math.min(2, snapT3.length, snapT2Asc.length);
+    const t3Down = snapT3.slice(0, swap32);
+    const t2Up = snapT2Asc.slice(Math.max(0, snapT2Asc.length - swap32));
+    const t2UpIds = new Set(t2Up.map(x => x.id));
+
+    const t2DownCand = snapT2Asc.filter(x => !t2UpIds.has(x.id));
+    const swap21 = Math.min(4, t2DownCand.length, snapT1Desc.length);
+    const t2Down = t2DownCand.slice(0, swap21);
+    const t1Up = snapT1Desc.slice(0, swap21);
+
+    t3Down.forEach(n => { n.tier = 2; if (teamIds.includes(n.id)) addLog(`📉 自軍 ${n.fl}${n.nm} が年間成績下位で Tier 2 へ降格…`, "loss"); });
+    t2Up.forEach(n => { n.tier = 3; if (teamIds.includes(n.id)) addLog(`🚀 自軍 ${n.fl}${n.nm} が年間成績上位で Tier 3 へ昇格！`, "win"); });
+    t2Down.forEach(n => { n.tier = 1; if (teamIds.includes(n.id)) addLog(`📉 自軍 ${n.fl}${n.nm} が年間成績下位で Tier 1 へ降格…`, "loss"); });
+    t1Up.forEach(n => { n.tier = 2; if (teamIds.includes(n.id)) addLog(`🚀 自軍 ${n.fl}${n.nm} が年間成績上位で Tier 2 へ昇格！`, "win"); });
+
+    // 2. 一発KO破産枠（昇降格とは別枠の大事故：T1:2名 / T2:1名 / T3:35%で1名）
+    const pickKo = (tier, cnt) => {
+      const pool = S.npcPros.filter(n => n.tier === tier && !n.isKid && !teamIds.includes(n.id) && n.trait !== "iron");
+      for (let i = 0; i < cnt && pool.length > 0; i++) {
+        const idx = Math.floor(Math.random() * pool.length);
+        const vic = pool.splice(idx, 1)[0];
+        toEliminate.push({ n:vic, reason:`年次大事故・破産級の大敗によりTier ${tier}から一発退場`, toBust:(tier === 1) });
+      }
+    };
+    pickKo(1, 2);
+    pickKo(2, 1);
+    if (Math.random() < 0.35) pickKo(3, 1);
+
+    toEliminate.forEach(item => {
+      const dAmt = eliminateNpc(item.n, item.reason, item.toBust);
+      addLog(`💥 [一発破産] Tier ${item.n.tier}「${item.n.fl}${item.n.nm}」が負債${fmtS(dAmt)}を抱え退場！`, "event");
+    });
+
+    // 年間成績のみリセット（form＝好不調バイオリズムは年越しで消えない！）
     S.npcPros.forEach(n => {
-      const yrTotal = (n.yrMtt || 0) + (n.yrLive || 0);
-      const snapTier = n.tier || 1;
-      const isTeam = S.proTeam && S.proTeam.owned && S.proTeam.members.includes(n.id);
-
-      if (!n.isKid && !isTeam && bustedCount[snapTier] < bustTargets[snapTier]) {
-        const tierCnt = S.npcPros.filter(x => x.tier === snapTier).length || 1;
-        const prob = Math.min(0.45, (bustTargets[snapTier] - bustedCount[snapTier]) / Math.max(1, tierCnt * 0.6));
-      if (Math.random() < prob) {
-          bustedCount[snapTier]++;
-          if (snapTier === 1) {
-            toEliminate.push({ n, reason:"破産級の大負けを引いてTier 1から転落", toBust:true });
-            addLog(`💥 [破産速報] Tier 1「${n.fl}${n.nm}」が破産級の大敗！弟子再起枠へ出現。`, "event");
-          } else {
-            n.tier = Math.max(1, snapTier - 1);
-            n.bank = Math.round(getNpcMaxBank(n.tier) * 0.14);
-            n.brinkDone = true;
-            n.debt = Math.round(getNpcMaxBank(n.tier) * 0.25);
-            n.tierCooldown = 2; n.slumpYears = 0; n.hotYears = 0;
-            addLog(`💥 [界隈激震] Tier ${snapTier}「${n.fl}${n.nm}」が破産級の大敗で Tier ${n.tier}（崖っぷち）へ転落！`, "loss");
-          }
-          n.yrMtt = 0; n.yrLive = 0; return;
-        }
-      }
-
-      if ((n.tierCooldown || 0) > 0) n.tierCooldown--;
-      else {
-        const slumpLine = snapTier === 3 ? 30000000 : snapTier === 2 ? 12000000 : 2000000;
-        const hotLine = snapTier === 2 ? 150000000 : 50000000;
-        if (yrTotal < slumpLine) { n.slumpYears = (n.slumpYears || 0) + 1; n.hotYears = 0; }
-        else if (yrTotal > hotLine) { n.hotYears = (n.hotYears || 0) + 1; n.slumpYears = 0; }
-        else n.slumpYears = Math.max(0, (n.slumpYears || 0) - 1);
-
-        if (n.slumpYears >= 2 && n.tier > 1) {
-          n.tier--; n.slumpYears = 0; n.tierCooldown = 2;
-          if (isTeam) addLog(`📉 チーム所属 ${n.fl}${n.nm} が不調続きで Tier ${n.tier} へ降格…`, "loss");
-        } else if (n.hotYears >= 2 && n.tier < 3) {
-          n.tier++; n.hotYears = 0; n.tierCooldown = 2;
-          n.bank += Math.round(getNpcMaxBank(n.tier) * 0.25);
-          if (isTeam) addLog(`🚀 チーム所属 ${n.fl}${n.nm} が躍進し Tier ${n.tier} へ昇格！`, "win");
-        }
-      }
-
       n.yrMtt = 0; n.yrLive = 0;
       if (n.isKid && n.tier < 3 && Math.random() < 0.35) {
-        n.tier++; n.bank += getNpcMaxBank(n.tier) * 0.4;
-        addLog(`🌟 二世プロ ${n.nm} が急成長！世界の強豪クラス（Tier ${n.tier}）へ到達！`, "win");
+        n.tier++;
+        addLog(`🌟 二世プロ ${n.nm} が急成長！Tier ${n.tier} へ到達！`, "win");
       }
     });
 
-    toEliminate.forEach(item => eliminateNpc(item.n, item.reason, item.toBust));
     const t3Def = Math.max(0, 12 - S.npcPros.filter(x => x.tier === 3).length);
     const t2Def = Math.max(0, 32 - S.npcPros.filter(x => x.tier === 2).length);
     const t1Def = Math.max(0, 50 - S.npcPros.filter(x => x.tier === 1).length);
@@ -1486,21 +1707,43 @@ function tickNpcRankings(isNewYear) {
     if (t1Def > 0) spawnReplacementNpcs(1, t1Def);
     return;
   }
-  // 💀 崖っぷち転落（0人なら週20%、いれば週6%で発生）
-  const curBrinkCnt = S.npcPros.filter(x => !x.isKid && getNpcStatus(x) === "brink").length;
-  const crashPool = S.npcPros.filter(x => !x.isKid && getNpcStatus(x) === "ok");
-  const crashTargetId = (crashPool.length > 0 && Math.random() < (curBrinkCnt === 0 ? 0.20 : 0.06))
-    ? crashPool[Math.floor(Math.random() * crashPool.length)].id
-    : null;
 
+  // 週次収支シミュレーション（気質・バイオリズム・MTT参加費・バーンレート・二段階破産）
   S.npcPros.forEach(n => {
-    if (n.bank === undefined) n.bank = Math.round(getNpcMaxBank(n.tier || 1) * 0.6);
-    const isTeam = S.proTeam && S.proTeam.owned && Array.isArray(S.proTeam.members) && S.proTeam.members.includes(n.id);
     const t = n.tier || 1;
-    const cutRate = n.isExDisciple ? 0.20 : n.boughtOut ? 0.25 : 0.15;
+    const maxB = getNpcMaxBank(t);
+    if (n.bank === undefined) n.bank = Math.round(maxB * 0.6);
+    if (!n.trait) n.trait = assignNpcTrait(n.id);
+    if (n.form === undefined) n.form = n.trait === "iron" ? 1 : 0;
+    if (n.formWeeks === undefined) n.formWeeks = 10;
 
-    const baseHit = (t === 3 ? 0.14 : t === 2 ? 0.11 : 0.08) * (isTeam ? teamBoost : 1.0);
-    const pHit = clamp(baseHit * (0.45 + mCfg.mtt * 0.55), 0.03, 0.45);
+    // バイオリズム更新（鉄壁は不調にならない）
+    n.formWeeks--;
+    if (n.formWeeks <= 0) {
+      if (n.trait === "iron") {
+        n.form = Math.random() < 0.70 ? 1 : 0;
+        n.formWeeks = 16 + Math.floor(Math.random() * 20);
+      } else if (n.trait === "gambler") {
+        const r = Math.random();
+        n.form = r < 0.35 ? 1 : r < 0.65 ? 0 : -1;
+        n.formWeeks = 6 + Math.floor(Math.random() * 14);
+      } else {
+        const r = Math.random();
+        n.form = r < 0.32 ? 1 : r < 0.72 ? 0 : -1;
+        n.formWeeks = 10 + Math.floor(Math.random() * 18);
+      }
+    }
+
+    const isTeam = S.proTeam && S.proTeam.owned && Array.isArray(S.proTeam.members) && S.proTeam.members.includes(n.id);
+    const cutRate = n.loyal ? 0.25 : n.isExDisciple ? 0.20 : n.boughtOut ? 0.25 : 0.15;
+
+    // 1. MTT参加費（バイイン）＋入賞（鉄壁は厳選出場で参加費0.85倍）
+    const mttBuyIn = Math.round((t === 3 ? 2800000 : t === 2 ? 900000 : 220000) * mCfg.mtt * (n.trait === "iron" ? 0.85 : 1.0));
+    n.bank -= mttBuyIn;
+    const formHitMult = n.form === 1 ? 1.25 : n.form === -1 ? 0.72 : 1.0;
+    const traitHitMult = n.trait === "iron" ? 1.25 : n.trait === "gambler" ? 1.08 : 1.0;
+    const baseHit = (t === 3 ? 0.14 : t === 2 ? 0.11 : 0.08) * (isTeam ? teamBoost : 1.0) * formHitMult * traitHitMult;
+    const pHit = clamp(baseHit * (0.45 + mCfg.mtt * 0.55), 0.02, 0.50);
     if (Math.random() < pHit) {
       const r = Math.random();
       let gain = 0;
@@ -1508,32 +1751,48 @@ function tickNpcRankings(isNewYear) {
       else if (r < 0.30) gain = (t === 3 ? 1.6e7 : t === 2 ? 5.5e6 : 1.5e6) * (0.6 + Math.random() * 1.3);
       else gain = (t === 3 ? 3.5e6 : t === 2 ? 1.2e6 : 3.5e5) * (0.5 + Math.random() * 1.2);
       const g = Math.round(gain * mCfg.mtt);
-      n.yrMtt += g; n.allMtt += g; n.bank += Math.round(g * 0.65);
+      n.yrMtt += g; n.allMtt += g; n.bank += Math.round(g * 0.72);
 
       if (isTeam) {
         const cut = Math.round(g * cutRate);
         teamDivTotal += cut; n.teamWins = (n.teamWins || 0) + 1;
         if (n.boughtOut && n.debt > 0) {
           n.debt = Math.max(0, n.debt - Math.round(g * 0.4));
-          if (n.debt === 0) addLog(`🔥 復活劇！借金肩代わりで拾った ${n.fl}${n.nm} が大勝して負債を完済！`, "win");
+          if (n.debt === 0) addLog(`🔥 復活劇！${n.fl}${n.nm} が大勝して負債を完済！`, "win");
         }
         if (cut >= 5000000) addLog(`🤝 ${S.proTeam.name}所属 ${n.fl}${n.nm} が大会入賞！配当 ${fmtS(cut, true)}`, "win");
       }
       if (mCfg.mtt >= 1.5 && g >= 100000000 && (!headline || g > headline.g)) headline = { nm:n.nm, fl:n.fl, g, label:mCfg.label };
     }
-const ev = (t === 3 ? 1.05e6 : t === 2 ? 3.8e5 : 3.5e5) * mCfg.live;
-    const sd = (t === 3 ? 6.8e6 : t === 2 ? 2.7e6 : 1.1e6) * mCfg.live;
-    const maxB = getNpcMaxBank(t);
-    let lDelta = Math.round(ev + randn() * sd);
-    if (n.id === crashTargetId) {
-      const targetBank = Math.round(maxB * (0.10 + Math.random() * 0.06));
-      lDelta = targetBank - n.bank;
-    } else if (getNpcStatus(n) === "brink" && !isTeam && Math.random() < 0.045) {
-      lDelta -= Math.round(maxB * 0.22);
+
+    // 2. ライブキャッシュ収支（鉄壁はEV1.75倍で着実に数十億へ成長）
+    const baseEv = (t === 3 ? 1.3e6 : t === 2 ? 4.5e5 : 2.6e5) * mCfg.live;
+    const baseSd = (t === 3 ? 6.2e6 : t === 2 ? 2.5e6 : 1.0e6) * mCfg.live;
+    let ev = baseEv, sd = baseSd;
+    if (n.trait === "iron") { ev *= 1.75; sd *= 0.70; }
+    else if (n.trait === "gambler") {
+      ev *= (n.form === 1 ? 1.5 : n.form === -1 ? -0.9 : 0.7);
+      sd *= 1.65;
+      if (n.bank > maxB * 0.55 && Math.random() < 0.14) {
+        ev -= maxB * 0.28;
+        sd *= 1.8;
+      }
+    } else {
+      ev *= (n.form === 1 ? 1.25 : n.form === -1 ? -0.65 : 0.85);
     }
+
+    const lDelta = Math.round(ev + randn() * sd);
     n.yrLive += lDelta; n.allLive += lDelta; n.bank += lDelta;
     if (isTeam && lDelta > 0) teamDivTotal += Math.round(lDelta * cutRate);
-        if (isTeam && n.boughtOut && n.bank < 0) {
+
+    // 3. 基礎維持費＋所持金比例の浪費（鉄壁は維持費0.65倍＆浪費極小）
+    const baseBurn = Math.round((t === 3 ? 1800000 : t === 2 ? 650000 : 220000) * (n.trait === "iron" ? 0.65 : 1.0));
+    const propBurnRate = n.trait === "iron" ? 0.00025 : n.trait === "gambler" ? 0.0085 : 0.0028;
+    const burn = Math.round(baseBurn + Math.max(0, n.bank) * propBurnRate);
+    n.bank -= burn;
+
+    // 4. 二段階破産（一度目は残高12%＋負債付与で崖っぷちに定着）
+    if (isTeam && n.boughtOut && !n.loyal && n.bank < 0) {
       const fleeProb = clamp(0.035 - chLv * 0.004 - (S.islandCampYear === S.year ? 0.015 : 0), 0.003, 0.035);
       if (Math.random() < fleeProb) {
         toEliminate.push({ n, reason:"借金を踏み倒し、軍団の資金を持って失踪", toBust:false });
@@ -1543,18 +1802,28 @@ const ev = (t === 3 ? 1.05e6 : t === 2 ? 3.8e5 : 3.5e5) * mCfg.live;
     }
 
     if (n.bank <= 0 && !n.isKid) {
-      toEliminate.push({ n, reason:"ハイステークスで破産・多額の負債を抱え引退", toBust:(t === 1) });
-      addLog(`💀 闇速報：${n.fl}${n.nm}[Tier${t}] が資金枯渇により破産・ポーカー界から退場しました…`, "loss");
+      if (!n.brinkDone) {
+        n.brinkDone = true;
+        n.bank = Math.round(maxB * 0.12);
+        n.debt = Math.round(maxB * (0.25 + Math.random() * 0.25));
+        addLog(`⚠️ 転落速報：${n.fl}${n.nm}[Tier${t}] が資金難で崖っぷち状態に！（負債 ${fmtS(n.debt)}）`, "event");
+      } else {
+        toEliminate.push({ n, reason:"ハイステークスで破産・多額の負債を抱え退場", toBust:(t === 1) });
+      }
     } else if (n.bank <= maxB * 0.18 && !n.brinkDone && !n.isKid) {
-      n.brinkDone = true; n.debt = Math.round(maxB * 0.25);
+      n.brinkDone = true;
+      n.debt = Math.round(maxB * 0.22);
       addLog(`⚠️ 転落速報：${n.fl}${n.nm}[Tier${t}] が深刻な負債を抱え崖っぷち状態に！（買収チャンス）`, "event");
     } else if (n.bank <= maxB * 0.35 && !n.warnDone && !n.isKid) {
       n.warnDone = true;
-      addLog(`📰 噂：${n.fl}${n.nm}[Tier${t}] が資金難のためアクションを80%売却しているらしい…`, "info");
+      addLog(`📰 噂：${n.fl}${n.nm}[Tier${t}] が資金難のためアクションを売却しているらしい…`, "info");
     }
   });
 
-  toEliminate.forEach(item => eliminateNpc(item.n, item.reason, item.toBust));
+  toEliminate.forEach(item => {
+    const dAmt = eliminateNpc(item.n, item.reason, item.toBust);
+    addLog(`💀 闇速報：${item.n.fl}${item.n.nm}[Tier${item.n.tier}] が負債${fmtS(dAmt)}を抱え破産・退場しました…`, "loss");
+  });
 
   if (!Array.isArray(S.billionaires) || S.billionaires.length < 50) S.billionaires = generateInitialBillionaires();
   S.billionaires.forEach(b => {
@@ -1761,15 +2030,15 @@ function getAllYearSummaries() {
 function getRankingTable(scope, cat) {
   if (cat === "rich") {
     const myNw = getNetWorth();
-    const all = [{ id:"_me", nm:S.name, fl:"🇯🇵", sub:"ポーカー帝王", val:myNw, isMe:true, isKid:false, isTeam:false, isBrink:false, isEx:false },
-      ...(S.billionaires || []).map(b => ({ id:b.id, nm:b.nm, fl:b.fl, sub:`${b.cat}・${b.role}`, val:b.wealth, isMe:false, isKid:false, isTeam:false, isBrink:false, isEx:false }))].sort((a, b) => b.val - a.val);
+    const all = [{ id:"_me", nm:S.name, fl:"🇯🇵", sub:"ポーカー帝王", val:myNw, isMe:true, isKid:false, isTeam:false, isBrink:false, isEx:false, trait:null },
+      ...(S.billionaires || []).map(b => ({ id:b.id, nm:b.nm, fl:b.fl, sub:`${b.cat}・${b.role}`, val:b.wealth, isMe:false, isKid:false, isTeam:false, isBrink:false, isEx:false, trait:null }))].sort((a, b) => b.val - a.val);
     return { rows: all.slice(0, 50), myRank: all.findIndex(x => x.isMe) + 1, meVal:myNw, totalCount: all.length };
   }
   const ys = yStat(S.year);
   const meVal = cat === "mtt" ? (scope === "year" ? Math.round(safeNum(ys.mttGross)) : Math.round(safeNum(S.mttGross))) : (scope === "year" ? Math.round(safeNum(ys.liveCash)) : Math.round(safeNum(S.liveNetTotal)));
   const teamIds = (S.proTeam && S.proTeam.owned && Array.isArray(S.proTeam.members)) ? S.proTeam.members : [];
-  const all = [{ id:"_me", nm:S.name, fl:"🇯🇵", sub:"", val:meVal, isMe:true, isKid:false, isTeam:false, isBrink:false, isEx:false },
-    ...(S.npcPros || []).map(n => ({ id:n.id, nm:n.nm, fl:n.fl, sub:`Tier${n.tier}`, isMe:false, isKid:!!n.isKid, isTeam:teamIds.includes(n.id), isEx:!!n.isExDisciple, isBrink:getNpcStatus(n) === "brink", val: cat === "mtt" ? (scope === "year" ? n.yrMtt : n.allMtt) : (scope === "year" ? n.yrLive : n.allLive) }))].sort((a, b) => b.val - a.val);
+  const all = [{ id:"_me", nm:S.name, fl:"🇯🇵", sub:"", val:meVal, isMe:true, isKid:false, isTeam:false, isBrink:false, isEx:false, trait:null },
+    ...(S.npcPros || []).map(n => ({ id:n.id, nm:n.nm, fl:n.fl, sub:`Tier${n.tier}`, isMe:false, isKid:!!n.isKid, isTeam:teamIds.includes(n.id), isEx:!!n.isExDisciple, isBrink:getNpcStatus(n) === "brink", trait:n.trait || "normal", val: cat === "mtt" ? (scope === "year" ? n.yrMtt : n.allMtt) : (scope === "year" ? n.yrLive : n.allLive) }))].sort((a, b) => b.val - a.val);
   return { rows: all.slice(0, 50), myRank: all.findIndex(x => x.isMe) + 1, meVal, totalCount: all.length };
 }
 
@@ -1793,7 +2062,7 @@ function toast(msg) { const el = document.getElementById("toast"); if (!el) retu
 function floatFeedback(text, color, topPx = 66) { const d = document.createElement("div"); d.className = "flt"; d.style.top = topPx + "px"; d.style.color = color; d.textContent = text; document.body.appendChild(d); setTimeout(() => d.remove(), 1250); }
 function floatDelta(diff) { if (diff) floatFeedback(fmtS(diff, true), diff > 0 ? "#6ee7b7" : "#fca5a5", 66); }
 function floatSkill(gain) { if (gain && gain > 0) floatFeedback(`🧠 技術 +${gain.toFixed(1)}`, "#7dd3fc", 92); }
-function askConfirm(title, msg, cb) { document.getElementById("cf-title").textContent = title; document.getElementById("cf-msg").textContent = msg; cfCb = cb; document.getElementById("cf-modal").classList.add("open"); }
+function askConfirm(title, msg, cb) { document.getElementById("cf-title").textContent = title; document.getElementById("cf-msg").innerHTML = escHtml(msg).replace(/\n/g, "<br>"); cfCb = cb; document.getElementById("cf-modal").classList.add("open"); }
 function askNameModal(title, desc, defVal, btnLabel, cb) {
   nameCb = cb;
   document.getElementById("name-box").innerHTML = `<div class="m-hdr"><h3>✏️ ${escHtml(title)}</h3></div>
@@ -1803,16 +2072,67 @@ function askNameModal(title, desc, defVal, btnLabel, cb) {
   setTimeout(() => { const inp = document.getElementById("in-custom-name"); if (inp) inp.focus(); }, 60);
 }
 
+// 💾 旧セーブキーからの自動引き継ぎ＆書き出し／読み込み
+function migrateLegacySaves() {
+  const pairs = [
+    [AUTOSAVE_KEY, "auto"],
+    [SLOT_KEYS[0], "s1"],
+    [SLOT_KEYS[1], "s2"],
+    [SLOT_KEYS[2], "s3"]
+  ];
+  pairs.forEach(([newKey, suffix]) => {
+    if (localStorage.getItem(newKey)) return;
+    for (const pre of LEGACY_PREFIXES) {
+      const oldRaw = localStorage.getItem(pre + suffix);
+      if (oldRaw) {
+        try { localStorage.setItem(newKey, oldRaw); } catch (e) {}
+        break;
+      }
+    }
+  });
+}
+
+function openExportModal() {
+  if (!S) return;
+  const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  document.getElementById("io-box").innerHTML = `
+    <div class="m-hdr"><h3>📤 セーブデータ書き出し</h3></div>
+    <div class="m-body">
+      <div style="font-size:.75rem;color:var(--sub);margin-bottom:6px;">下のセーブコードをコピーしてメモ帳などに保管しておくと、別端末やブラウザ更新時にも復元できます。</div>
+      <textarea id="io-text" class="in-txt" rows="6" readonly style="font-size:11px;word-break:break-all;">${code}</textarea>
+    </div>
+    <div class="m-ftr"><div class="btn-row" style="margin-top:0;">
+      <button type="button" class="chip c-em tac" data-act="copySaveCode">📋 コードをコピー</button>
+      <button type="button" class="chip c-dk tac" data-act="closeIoModal">閉じる</button>
+    </div></div>`;
+  document.getElementById("io-modal").classList.add("open");
+}
+
+function openImportModal() {
+  document.getElementById("io-box").innerHTML = `
+    <div class="m-hdr"><h3>📥 セーブデータ読み込み</h3></div>
+    <div class="m-body">
+      <div style="font-size:.75rem;color:var(--sub);margin-bottom:6px;">書き出したセーブコードを下に貼り付けて「復元する」を押してください（現在の進行状態は上書きされます）。</div>
+      <textarea id="io-text" class="in-txt" rows="6" placeholder="ここにセーブコードを貼り付け..." style="font-size:11px;"></textarea>
+    </div>
+    <div class="m-ftr"><div class="btn-row" style="margin-top:0;">
+      <button type="button" class="chip c-gd tac" data-act="doImportSave">📥 復元する</button>
+      <button type="button" class="chip c-dk tac" data-act="closeIoModal">キャンセル</button>
+    </div></div>`;
+  document.getElementById("io-modal").classList.add("open");
+}
+
 function createInitialState(name, diff) {
   const cfg = { easy:{ b:3000000, sk:35.0 }, normal:{ b:1000000, sk:25.0 }, hard:{ b:200000, sk:20.0 } }[diff] || { b:1000000, sk:25.0 };
   const stocks = {}; STOCKS_DEF.forEach(d => { stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
+  const initBust = genDiscipleProfile();
   return {
-    v:700, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
+    v:711, name:name || "ユウキ", year:2026, month:1, dayNum:1, day:1, age:22,
     city:"tokyo", taxHome:"tokyo", abroadStreak:0, visitedCities:["tokyo"],
     bank:cfg.b, evBank:cfg.b, pokerReal:0, pokerEv:0, debt:0, makeup:0,
     hp:100, hap:70, skill:cfg.sk, net:10, ytSubs:0, ytWkPosts:0, recentMttBuzz:0,
     resortBuffDays:0, resortBuffLv:1, playStyle:"cash", sponsor:null, books:[], pendingEvent:null,
-    disciples:[], bustPool:[{ id:"bust_init", nm:genDiscipleName(), fl:"🇯🇵", bustTier:1, reason:"高ステークスでの大敗により破産" }],
+    disciples:[], bustPool:[{ id:"bust_init", nm:initBust.nm, fl:initBust.fl, bustTier:1, debt:35000000, reason:"高ステークスでの大敗により破産" }],
     gradQueue:[], coachedThisWeek:false,
     ownCruise:false, cruiseName:"ロイヤル・フラッシュ号", ownIsland:false, islandName:"エメラルド・アイランド", islandCampYear:0,
     islandCasino:false, islandCasinoHosts:[], megaAssets:[], ownRooms:[],
@@ -1837,6 +2157,7 @@ function normalizeState(raw) {
   const base = createInitialState(raw.name || "ユウキ", "normal"), st = { ...base, ...raw };
   st.disciples = Array.isArray(raw.disciples) ? raw.disciples : [];
   st.bustPool = Array.isArray(raw.bustPool) ? raw.bustPool : base.bustPool;
+  st.bustPool.forEach(b => { if (b.debt === undefined) b.debt = 30000000; });
   st.gradQueue = Array.isArray(raw.gradQueue) ? raw.gradQueue : [];
   st.coachedThisWeek = !!raw.coachedThisWeek;
   st.proTeam = { ...base.proTeam, ...(raw.proTeam || {}) }; if (!Array.isArray(st.proTeam.members)) st.proTeam.members = [];
@@ -1845,6 +2166,18 @@ function normalizeState(raw) {
   st.stats = { ...base.stats, ...(raw.stats || {}) }; if (!st.stats.cityNet) st.stats.cityNet = {};
   st.stocks = st.stocks || {}; STOCKS_DEF.forEach(d => { if (!st.stocks[d.id]) st.stocks[d.id] = { p:d.p0, sh:0, cb:0 }; });
   if (!Array.isArray(st.npcPros) || !st.npcPros.length) st.npcPros = generateInitialNpcs();
+  st.npcPros.forEach(n => {
+    if (!n.trait) n.trait = assignNpcTrait(n.id);
+    if (n.form === undefined) n.form = n.trait === "iron" ? 1 : 0;
+    if (n.formWeeks === undefined) n.formWeeks = 10;
+  });
+  st.retiredNpcs = Array.isArray(raw.retiredNpcs) ? raw.retiredNpcs : [];
+  st.retiredNpcs.forEach(d => {
+    if (d.debt === undefined) d.debt = Math.round(getNpcMaxBank(d.tier || 1) * 0.35);
+    if (d.origDebt === undefined) d.origDebt = d.debt;
+    if (!d.status) d.status = "market";
+    if (d.annualCap === undefined) d.annualCap = getBondAnnualCap(d.tier || 1);
+  });
   if (!Array.isArray(st.billionaires) || st.billionaires.length < 50) st.billionaires = generateInitialBillionaires();
   if (!CITIES[st.city]) st.city = "tokyo"; if (!CITIES[st.taxHome] || CITIES[st.taxHome].isResort) st.taxHome = "tokyo";
   return st;
@@ -1926,6 +2259,9 @@ function getNetWorth() {
   if (Array.isArray(S.racehorses)) nw += S.racehorses.length * RACEHORSE_PRICE * 0.6;
   OWN_ROOMS.forEach(rm => { if (S.ownRooms && S.ownRooms.includes(rm.id)) nw += rm.pr * 0.85; });
   MEGA_ASSETS.forEach(m => { if (S.megaAssets && S.megaAssets.includes(m.id)) nw += m.pr * 0.85; });
+  if (Array.isArray(S.retiredNpcs)) {
+    S.retiredNpcs.forEach(d => { if (d.status === "held" && d.debt > 0) nw += getBondSellPrice(d.debt); });
+  }
   return Math.round(nw);
 }
 
@@ -1985,7 +2321,7 @@ function assignKidCareer(k) {
     const initTier = edu >= 3 ? 3 : edu === 2 ? 2 : (edu === 1 && Math.random() < 0.6) ? 2 : 1;
     k.career = `🃏 二世ポーカープロ（初期Tier${initTier}・世界参戦）`;
     if (!S.npcPros.some(n => n.id === "kid_" + k.name)) {
-      S.npcPros.push({ id:"kid_" + k.name, nm:k.name + "（二世）", fl:"🇯🇵", tier:initTier, yrMtt:0, allMtt:0, yrLive:0, allLive:0, bank:Math.round(getNpcMaxBank(initTier)*0.8), debt:0, isKid:true, isExDisciple:false, slumpYears:0, hotYears:0, tierCooldown:1 });
+      S.npcPros.push({ id:"kid_" + k.name, nm:k.name + "（二世）", fl:"🇯🇵", tier:initTier, yrMtt:0, allMtt:0, yrLive:0, allLive:0, bank:Math.round(getNpcMaxBank(initTier)*0.8), debt:0, isKid:true, isExDisciple:false, trait:"iron", form:1, formWeeks:20 });
     }
     S.hap = clamp(S.hap + 12, 0, 100); addLog(`🎓 ${k.name}が22歳で二世ポーカープロ（Tier${initTier}）デビュー！世界ランキングに参戦しました！`, "win"); sfx("fanfare");
   } else if (r < proCut + 0.25) {
@@ -1997,14 +2333,19 @@ function assignKidCareer(k) {
   }
 }
 
-// 🥋 弟子雇用・卒業処理（v7.0）
+// 🥋 多国籍弟子雇用・卒業処理（クローン防止連動済）
 function hireDisciple(fromBustId = null) {
   if (getTotalRosterCount() >= MAX_TOTAL_ROSTER) { toast(`組織枠（引き抜きNPC＋弟子・元弟子 合計${MAX_TOTAL_ROSTER}名）が上限です`); return; }
   if (S.bank < DISCIPLE_CONTRACT_FEE) { toast(`契約金（${fmtS(DISCIPLE_CONTRACT_FEE)}）が不足しています`); return; }
-  let nm = genDiscipleName(), fl = "🇯🇵", stage = 0, fromBust = false;
+  const prof = genDiscipleProfile();
+  let nm = prof.nm, fl = prof.fl, stage = 0, fromBust = false;
   if (fromBustId) {
     const idx = S.bustPool.findIndex(b => b.id === fromBustId); if (idx === -1) return;
     const b = S.bustPool.splice(idx, 1)[0]; nm = b.nm; fl = b.fl || "🇯🇵"; stage = 2; fromBust = true;
+    // クローン防止：退場者リストに未購入債権として残っていれば雇用済ステータスへ移行
+    if (Array.isArray(S.retiredNpcs)) {
+      S.retiredNpcs.forEach(d => { if (d.nm === nm && d.status === "market") d.status = "recruited"; });
+    }
   }
   changeCash(-DISCIPLE_CONTRACT_FEE);
   const baseWeeks = 260 + Math.floor(Math.random() * 261);
@@ -2038,7 +2379,7 @@ function openNextGradModal() {
 function resolveGraduation(choice) {
   if (!S.gradQueue || !S.gradQueue.length) return;
   const d = S.gradQueue.shift();
-  const newNpc = { id:"ex_" + S.year + "_" + Math.floor(Math.random() * 100000), nm:d.nm, fl:d.fl || "🇯🇵", tier:1, yrMtt:0, allMtt:0, yrLive:0, allLive:0, bank:Math.round(getNpcMaxBank(1) * 0.6), debt:0, warnDone:false, brinkDone:false, teamWins:0, boughtOut:false, isKid:false, isExDisciple:true, slumpYears:0, hotYears:0, tierCooldown:1 };
+  const newNpc = { id:"ex_" + S.year + "_" + Math.floor(Math.random() * 100000), nm:d.nm, fl:d.fl || "🇯🇵", tier:1, yrMtt:0, allMtt:0, yrLive:0, allLive:0, bank:Math.round(getNpcMaxBank(1) * 0.6), debt:0, warnDone:false, brinkDone:false, teamWins:0, boughtOut:false, loyal:false, isKid:false, isExDisciple:true, trait:assignNpcTrait("ex"), form:0, formWeeks:12 };
   S.npcPros.unshift(newNpc);
   if (choice === "team") {
     if (!S.proTeam.owned) S.proTeam = { owned:true, name:`TEAM ${S.name}`, members:[] };
@@ -2260,7 +2601,9 @@ function advanceOneDay() {
   }
 
   if (newYear) {
-    tickNpcRankings(true); yStat(S.year); if (careerYr === S.year - 1) careerYr = S.year;
+    tickNpcRankings(true);
+    tickBondsNewYear();
+    yStat(S.year); if (careerYr === S.year - 1) careerYr = S.year;
     S.rom.kids.forEach(k => { k.age++; if (k.age >= 22 && !k.indep) { k.indep = true; assignKidCareer(k); } });
     if (S.yearPts >= 900) { S.poyWins++; addNetStat(12); S.ytSubs += 8000; addLog(`👑 ${S.year - 1}年 年間最優秀選手（POY）を受賞！！`, "win"); sfx("fanfare"); }
     S.yearPts = 0; if (S.age >= 60) addLog(`🎂 ${S.age}歳になりました（加齢により最大体力 ${maxHpOf(S.age)}）`, "info");
@@ -2302,7 +2645,13 @@ function runCashSession(tb, opts, hpDelta, silent) {
   let ugBustNote = "";
   if (isUg && opts.visitor && opts.visitor.type === "brink" && playerDelta > 0) {
     const targetNpc = S.npcPros.find(x => x.id === opts.visitor.obj.id);
-    if (targetNpc) { targetNpc.bank -= playerDelta; if (targetNpc.bank <= 0) { eliminateNpc(targetNpc, `地下ハイステークス卓で${S.name}に破産へ追い込まれ失踪`, targetNpc.tier === 1); ugBustNote = ` 💀 ${targetNpc.nm}を破産に追い込んだ！`; } }
+    if (targetNpc) {
+      targetNpc.bank -= playerDelta;
+      if (targetNpc.bank <= 0) {
+        const dAmt = eliminateNpc(targetNpc, `地下ハイステークス卓で${S.name}に破産へ追い込まれ失踪`, targetNpc.tier === 1, Math.abs(targetNpc.bank) + (targetNpc.debt || 0));
+        ugBustNote = ` 💀 ${targetNpc.nm}を負債${fmtS(dAmt)}で破産に追い込んだ！`;
+      }
+    }
   }
   S.hp = clamp(S.hp + hpDelta, 0, maxHpOf(S.age));
   const prevSk = S.skill; S.skill = clamp(+(S.skill + (isOnline ? 0.14 : 0.10) + Math.random() * 0.20).toFixed(2), 1, 100);
@@ -2616,6 +2965,7 @@ function openHuModal() {
   const cd = (S.huCooldown && S.huCooldown[npc.id]) || 0;
   const off = evalHuOffer(npc, stakeAmt, huPublicMode);
   const lack = S.bank < stakeAmt, isT3 = npc.tier === 3;
+  const trInfo = TRAIT_INFO[npc.trait || "normal"] || TRAIT_INFO.normal;
   const filters = [{ id:"all", lb:`全員(${S.npcPros.length})` }, { id:"t3", lb:"Tier3" }, { id:"t2", lb:"Tier2" }, { id:"t1", lb:"Tier1" }, { id:"brink", lb:"⚠️崖っぷち" }];
 
   document.getElementById("hu-box").innerHTML = `
@@ -2637,7 +2987,7 @@ function openHuModal() {
         ${[0.3, 1.0, 2.5, 5.0].map(v => `<button type="button" class="chip ${Math.abs(huCustomOku-v)<0.05?"c-gd":"c-dk"} tac" data-act="setHuOku" data-val="${v}">¥${v>=1?v+"億":Math.round(v*10000)+"万"}</button>`).join("")}
       </div>
       <div class="card" style="background:var(--bg2);font-size:.73rem;margin-bottom:8px;">
-        相手：<strong>${npc.fl} ${escHtml(npc.nm)}</strong> [Tier${npc.tier} / 適正 <strong>${off.rng.label}</strong>] ${isBrink ? '<span class="badge b-rd">⚠️崖っぷち</span>' : ""} ${defeated ? '<span class="badge b-em">撃破済</span>' : ""}<br>
+        相手：<strong>${npc.fl} ${escHtml(npc.nm)}</strong> [Tier${npc.tier} / 適正 <strong>${off.rng.label}</strong>] <span class="badge ${trInfo.cls}">${trInfo.lb}</span> ${isBrink ? '<span class="badge b-rd">⚠️崖っぷち</span>' : ""} ${defeated ? '<span class="badge b-em">撃破済</span>' : ""}<br>
         推定残余耐久：<strong style="color:${isBrink?"#fca5a5":"#7dd3fc"};">${fmtS(Math.max(0, npc.bank || 0))}</strong> / 戦績：<strong>${vs.w}勝${vs.l}敗</strong>（<strong style="color:${vs.net>0?"#6ee7b7":vs.net<0?"#fca5a5":"var(--tx)"};">${fmtS(vs.net, true)}</strong>）<br>
         形式：<strong>${isT3 ? "🔥 3日間の長期決戦（各日実況＆心理戦）" : "⚡ 1日完結タイマン勝負"}</strong> / 基本勝率 <strong>${(baseWin * 100).toFixed(1)}%</strong><br>
         オファー受諾率：<strong style="color:${off.rate>=50?"#6ee7b7":off.rate>=30?"#fcd34d":"#fca5a5"};">${off.rate}%</strong>
@@ -2747,7 +3097,8 @@ function renderHuPlayModal() {
       <div style="font-size:1.15rem;font-weight:900;color:${win?"#6ee7b7":"#fca5a5"};">${win ? "🏆 死闘を制した！！" : "💀 死闘の末に敗北…"}</div>
       <div style="font-size:.9rem;margin-top:4px;">最終収支：<strong style="color:${win?"#6ee7b7":"#fca5a5"};">${fmtY(h.finNet, true)}</strong></div>
       ${h.finBonus > 0 ? `<div style="font-size:.76rem;color:#fcd34d;margin-top:2px;">💰 富豪特別ボーナス：+${fmtS(h.finBonus)}</div>` : ""}
-      ${h.bustMsg ? `<div style="font-size:.75rem;color:#fca5a5;font-weight:700;margin-top:4px;">${escHtml(h.bustMsg)}</div>` : ""}
+      ${h.bustMsg ? `<div style="font-size:.75rem;color:#fca5a5;font-weight:700;margin-top:6px;">${escHtml(h.bustMsg)}</div>` : ""}
+      ${h.exDiscipleQuote ? `<div class="hu-quote" style="margin-top:8px;margin-bottom:0;text-align:left;border-left-color:var(--rd);color:#fca5a5;">${h.npcFl}${escHtml(h.npcNm)}（元弟子）：${escHtml(h.exDiscipleQuote)}</div>` : ""}
     </div>`;
     ftr = `<button type="button" class="btn-main tac" data-act="closeHuPlay">対戦を終了する</button>`;
   }
@@ -2787,15 +3138,26 @@ function stepActiveHu(tactic) {
   S.liveNetTotal = Math.round(safeNum(S.liveNetTotal, 0) + finalNet);
   recordPokerTrack(finalNet, "live", isAtSea() ? "_sea" : S.city);
 
-  let bustMsg = "";
+  let bustMsg = "", exDiscipleQuote = "";
   const npc = S.npcPros.find(n => n.id === h.npcId);
   if (npc) {
     npc.yrLive -= finalNet; npc.allLive -= finalNet;
     npc.bank = (npc.bank || getNpcMaxBank(npc.tier) * 0.6) - finalNet;
     if (npc.bank <= 0 && !npc.isKid) {
-      eliminateNpc(npc, `億単位HUで${S.name}に破産へ追い込まれ退場`, npc.tier === 1);
-      bustMsg = `💀 この敗北で ${npc.nm} は破産し、ポーカー界から退場しました…`;
-      addLog(`💀 引導：億単位HUで ${npc.fl}${npc.nm} を破産・界隈退場へ追い込みました！`, "event");
+      const explicitDebt = Math.max(20000000, Math.abs(npc.bank) + (npc.debt || 0));
+      const reason = npc.isExDisciple
+        ? `かつての師匠・${S.name}との億単位HUで完膚なきまでに叩き潰され破産退場`
+        : `億単位HUで${S.name}に破産へ追い込まれ退場`;
+      const dAmt = eliminateNpc(npc, reason, npc.tier === 1, explicitDebt);
+      if (npc.isExDisciple) {
+        const qList = EX_DISCIPLE_BUST_QUOTES(fmtS(dAmt));
+        exDiscipleQuote = qList[Math.floor(Math.random() * qList.length)];
+        bustMsg = `💀 元弟子 ${npc.nm} は負債 ${fmtS(dAmt)} を背負い、師匠の手でポーカー界から退場しました…`;
+        addLog(`💀 師弟の悲劇：億単位HUで元弟子 ${npc.fl}${npc.nm} に負債${fmtS(dAmt)}を背負わせ引導を渡した…`, "event");
+      } else {
+        bustMsg = `💀 この敗北で ${npc.nm} は負債 ${fmtS(dAmt)} を抱え破産・退場しました…`;
+        addLog(`💀 引導：億単位HUで ${npc.fl}${npc.nm} を負債${fmtS(dAmt)}で破産・退場へ追い込みました！`, "event");
+      }
     } else if (getNpcStatus(npc) === "brink" && !npc.brinkDone) {
       npc.brinkDone = true; npc.debt = Math.round(getNpcMaxBank(npc.tier) * 0.25);
       bustMsg = `⚠️ ${npc.nm} は巨額の負債を抱え「崖っぷち（買収可能）」に転落しました！`;
@@ -2805,7 +3167,7 @@ function stepActiveHu(tactic) {
   if (wonMatch) { S.huRecord.w++; S.huVs[h.npcId].w++; if (npc && !S.huWins.includes(npc.id)) S.huWins.push(npc.id); addNetStat(h.days === 3 ? 5 : 2.5); S.ytSubs += Math.round((h.isPublic ? 2800 : 600) * (S.playStyle === "stream" ? 1.25 : 1.0)); }
   else { S.huRecord.l++; S.huVs[h.npcId].l++; if (h.isPublic) S.ytSubs += 600; }
 
-  h.finNet = finalNet; h.finBonus = bonus; h.bustMsg = bustMsg; h.stage = "done";
+  h.finNet = finalNet; h.finBonus = bonus; h.bustMsg = bustMsg; h.exDiscipleQuote = exDiscipleQuote; h.stage = "done";
   addLog(`⚔️ ${h.days===3?"3日間死闘":""}HU vs ${h.npcFl}${h.npcNm}: ${wonMatch?"勝利!!":"敗北…"} ${fmtS(finalNet, true)}${bonus?` (+ボーナス${fmtS(bonus)})`:""}`, wonMatch ? "win" : "loss");
   floatDelta(totalCash); sfx(wonMatch ? "fanfare" : "loss");
   advanceOneDay(); handleExhaustion(false); saveKey(AUTOSAVE_KEY); renderAll(); renderHuPlayModal();
@@ -3594,10 +3956,10 @@ function renderAssets() {
   const el = document.getElementById("assets-body");
   if (aSub === "stocks") {
     const totRoster = getTotalRosterCount();
-    let html = `<div class="cat-div" style="margin-top:0;">🥋 弟子育成システム（組織枠 ${totRoster}/${MAX_TOTAL_ROSTER}名）</div>
+    let html = `<div class="cat-div" style="margin-top:0;">🥋 多国籍・弟子育成システム（組織枠 ${totRoster}/${MAX_TOTAL_ROSTER}名）</div>
       <div class="card" style="background:var(--bg2);font-size:.69rem;color:var(--sub);">
-        契約金 <strong>${fmtS(DISCIPLE_CONTRACT_FEE)}</strong> / 固定月給（ルーキー¥20万→レギュラー¥40万→ハイステークス候補¥80万→エース¥150万） / 師匠取り分 <strong>50%固定</strong>（基本トントン±0＋ブレ幅）。<br>
-        お金での強化は廃止。放置5〜10年で自然成長し、<strong>「労働：弟子指導」</strong>（週1回・報酬なし）で期間を<strong>約2/3</strong>に短縮できます。Tier 1到達で卒業（チーム加入時は固定給なし・キャッシュ＋トナメ20%回収）！
+        契約金 <strong>${fmtS(DISCIPLE_CONTRACT_FEE)}</strong> / 固定月給（ルーキー¥20万→レギュラー¥40万→ハイステークス候補¥80万→エース¥150万） / 師匠取り分 <strong>50%固定</strong>（日本40%・海外60%で多国籍に加入）。<br>
+        放置5〜10年で自然成長し、<strong>「労働：弟子指導」</strong>（週1回・報酬なし）で期間を<strong>約2/3</strong>に短縮可能。Tier 1到達で卒業（チーム加入時は固定給なし・キャッシュ＋トナメ20%回収）！
       </div>`;
 
     if (S.disciples.length === 0) {
@@ -3620,7 +3982,7 @@ function renderAssets() {
     else {
       S.bustPool.forEach(b => {
         html += `<div class="card" style="border-color:rgba(239,68,68,.45);display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
-          <div style="min-width:0;flex:1 1 170px;"><strong style="font-size:.8rem;">${b.fl || "🇯🇵"} ${escHtml(b.nm)} <span class="badge b-rd">元Tier1破産</span></strong><div style="font-size:.66rem;color:var(--sub);">${escHtml(b.reason)}</div></div>
+          <div style="min-width:0;flex:1 1 170px;"><strong style="font-size:.8rem;">${b.fl || "🇯🇵"} ${escHtml(b.nm)} <span class="badge b-rd">元Tier1破産</span></strong><div style="font-size:.66rem;color:var(--sub);">${escHtml(b.reason)}（負債 <strong style="color:#fca5a5;">${fmtS(b.debt || 30000000)}</strong>）</div></div>
           <button type="button" class="chip c-gd tac" style="flex:0;min-width:110px;" data-act="hireBust" data-id="${b.id}" ${totRoster >= MAX_TOTAL_ROSTER || S.bank < DISCIPLE_CONTRACT_FEE ? "disabled" : ""}>再起雇用 ${fmtS(DISCIPLE_CONTRACT_FEE)}</button>
         </div>`;
       });
@@ -3698,7 +4060,7 @@ function renderAssets() {
     const teamMembersHtml = (S.proTeam.members || []).map(mid => {
       const n = S.npcPros.find(x => x.id === mid); if (!n) return "";
       const isHost = S.islandCasinoHosts && S.islandCasinoHosts.includes(n.id);
-      const cutBadge = n.isExDisciple ? '<span class="badge b-em">元弟子・20%</span>' : n.boughtOut ? '<span class="badge b-pu">買収・25%</span>' : '<span class="badge b-sk">15%</span>';
+      const cutBadge = n.loyal ? '<span class="badge b-gd">🕊️生涯忠誠・25%</span>' : n.isExDisciple ? '<span class="badge b-em">元弟子・20%</span>' : n.boughtOut ? '<span class="badge b-pu">買収・25%</span>' : '<span class="badge b-sk">15%</span>';
       return `<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;padding:4px 7px;border-radius:6px;background:var(--bg2);font-size:.7rem;flex-wrap:wrap;">
         <span>${n.fl} <strong>${escHtml(n.nm)}</strong> [Tier${n.tier}] ${cutBadge}${isHost ? ' <span class="badge b-gd">🎰島常駐</span>' : ""}</span>
         <div style="display:flex;gap:3px;">
@@ -3733,7 +4095,7 @@ function renderAssets() {
       <div class="cat-div">🤝 プロチーム（引き抜き ${scoutCnt}/${TEAM_MAX_SCOUT}名 / 元弟子別枠・全体 ${totRoster}/${MAX_TOTAL_ROSTER}名）</div>
       <div class="card" style="border-color:rgba(56,189,248,.45);">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><strong>🤝 ${S.proTeam.owned ? escHtml(S.proTeam.name) : "プロポーカーチーム結成"}</strong>${S.proTeam.owned ? `<span class="badge b-sk">所属 ${S.proTeam.members.length}名</span>` : `<span class="badge b-sk">${fmtS(TEAM_CREATE_PRICE)}</span>`}</div>
-        <div style="font-size:.69rem;color:var(--sub);margin-top:3px;">固定給なし（¥0）。トーナメント賞金＋キャッシュ利益の両方から回収（元弟子20% / 通常15% / 崖っぷち買収25%）。</div>
+        <div style="font-size:.69rem;color:var(--sub);margin-top:3px;">固定給なし（¥0）。トーナメント賞金＋キャッシュ利益の両方から回収（元弟子20% / 通常15% / 崖っぷち買収・忠誠25%）。</div>
         ${S.proTeam.owned ? `
           <div class="list" style="margin-top:6px;gap:4px;">${teamMembersHtml || '<div style="font-size:.68rem;color:var(--dim);">まだ所属プロがいません</div>'}</div>
           ${scoutCnt < TEAM_MAX_SCOUT && totRoster < MAX_TOTAL_ROSTER ? `<div style="margin-top:8px;">
@@ -3791,7 +4153,7 @@ function renderCareer() {
           <div class="inc-box">💵 キャッシュ計<b style="color:${valCol(cashSum)};">${fmtY(cashSum, true)}</b><div style="font-size:.62rem;margin-top:2px;">ライブ ${fmtS(sel.liveCash, true)} / 網 ${fmtS(sel.onlineCash, true)}</div></div>
           <div class="inc-box">🏆 トーナメント収支<b style="color:${valCol(sel.mtt)};">${fmtY(sel.mtt, true)}</b><div style="font-size:.62rem;margin-top:2px;">獲得賞金総額 ${fmtS(sel.mttGross)}</div></div>
           <div class="inc-box">💼 労働・ゲスト・指導<b style="color:${valCol(sel.baito)};">${fmtY(sel.baito, true)}</b></div>
-          <div class="inc-box">📊 弟子・投資・帝国・馬主<b style="color:${valCol(sel.invest + sel.other)};">${fmtY(sel.invest + sel.other, true)}</b></div>
+          <div class="inc-box">📊 弟子・債権・帝国・馬主<b style="color:${valCol(sel.invest + sel.other)};">${fmtY(sel.invest + sel.other, true)}</b></div>
         </div>
         <div style="font-size:.7rem;color:var(--sub);margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">
           <span>🧾 ${sel.filed ? "納税済" : "予想税額"}：<strong style="color:#fca5a5;">${fmtS(-sel.taxPaid)}</strong></span>
@@ -3820,15 +4182,72 @@ function renderCareer() {
   } else if (cSub === "rank") {
     if (rkCat === "grave") {
       const deadList = S.retiredNpcs || [];
-      el.innerHTML = `<div class="card"><div class="btn-row" style="margin-top:0;"><button type="button" class="chip c-dk tac" data-act="rkCat" data-val="mtt">🏆 トナメ</button><button type="button" class="chip c-dk tac" data-act="rkCat" data-val="live">💵 ライブ</button><button type="button" class="chip c-dk tac" data-act="rkCat" data-val="rich">💎 富豪</button><button type="button" class="chip c-rd tac" data-act="rkCat" data-val="grave">💀 退場者(${deadList.length})</button></div>
-        <div class="rk-list">${deadList.length ? deadList.map(d => `<div class="rk-row ${d.byPlayer ? "me" : ""}"><div class="rk-num" style="color:#fca5a5;">💀</div><div>${d.fl} <strong>${escHtml(d.nm)}</strong> [Tier${d.tier}]<div style="font-size:.63rem;color:var(--sub);">${d.year}年：${escHtml(d.reason)}</div></div><div style="font-size:.66rem;color:var(--dim);">抹消済</div></div>`).join("") : '<div style="font-size:.72rem;color:var(--dim);padding:10px;">まだ退場したプロはいません</div>'}</div></div>`;
+      const heldBonds = deadList.filter(d => d.status === "held");
+      const totAnn = heldBonds.reduce((s, d) => s + getBondAnnualExpected(d.origDebt || d.debt, d.debt, d.rate || 0, d.tier || 1), 0);
+
+      const rowsHtml = deadList.length ? deadList.map((d, idx) => {
+        const tr = TRAIT_INFO[d.trait || "normal"] || TRAIT_INFO.normal;
+        const status = d.status || "market";
+        let actionHtml = "";
+        if (status === "market") {
+          const buyPr = getBondBuyPrice(d.debt);
+          const cap = getBondAnnualCap(d.tier || 1);
+          actionHtml = `<div style="font-size:.64rem;color:#fcd34d;margin-top:3px;">負債額：<strong style="color:#fca5a5;">${fmtS(d.debt)}</strong> / 買い取り額：<strong>${fmtS(buyPr)}</strong>（年上限 ${fmtS(cap)}）</div>
+            <div class="btn-row" style="margin-top:5px;">
+              <button type="button" class="chip c-gd tac" style="padding:5px 8px;font-size:.66rem;" data-act="openBondModal" data-id="${idx}">📜 債権を買う（${fmtS(buyPr)}）</button>
+            </div>`;
+        } else if (status === "held") {
+          const ann = getBondAnnualExpected(d.origDebt || d.debt, d.debt, d.rate || 0, d.tier || 1);
+          const sellPr = getBondSellPrice(d.debt);
+          const netGain = (d.tier === 3 || d.isExDisciple) ? 20 : 12;
+          actionHtml = `<div style="font-size:.64rem;color:#6ee7b7;margin-top:3px;">📜 保有中（年利${d.rate}%）：残債 <strong style="color:#fca5a5;">${fmtS(d.debt)}</strong> / 年回収 <strong>${fmtS(ann)}</strong>（累計 ${fmtS(d.collected || 0)}）</div>
+            <div class="btn-row" style="margin-top:5px;">
+              <button type="button" class="chip c-em tac" style="padding:5px 6px;font-size:.64rem;" data-act="forgiveBond" data-id="${idx}">🕊️ 借金帳消し(忠誠＆人脈+${netGain})</button>
+              <button type="button" class="chip c-pu tac" style="padding:5px 6px;font-size:.64rem;" data-act="sellBond" data-id="${idx}">💼 債権転売(${fmtS(sellPr)})</button>
+            </div>`;
+        } else if (status === "forgiven") {
+          actionHtml = `<div style="font-size:.64rem;color:#6ee7b7;margin-top:3px;">🕊️ 恩赦・借金帳消し済（生涯忠誠メンバーとして現役復帰）</div>`;
+        } else if (status === "recruited") {
+          actionHtml = `<div style="font-size:.64rem;color:#7dd3fc;margin-top:3px;">🥋 弟子再起枠から雇用済（育成中）</div>`;
+        } else if (status === "sold") {
+          actionHtml = `<div style="font-size:.64rem;color:#d8b4fe;margin-top:3px;">💼 第三者へ債権転売済（売却額 ${fmtS(d.soldPrice || 0)} / 救済不可）</div>`;
+        } else if (status === "paid") {
+          actionHtml = `<div style="font-size:.64rem;color:#7dd3fc;margin-top:3px;">✅ 負債完済済（累計回収 ${fmtS(d.collected || 0)}）</div>`;
+        } else if (status === "fled") {
+          actionHtml = `<div style="font-size:.64rem;color:#fca5a5;margin-top:3px;">💨 高金利に耐えきれず夜逃げ・蒸発（回収不能）</div>`;
+        }
+
+        return `<div class="card" style="background:var(--bg2);padding:8px 9px;border-color:${status==="held"?"var(--gd)":d.byPlayer?"rgba(239,68,68,.5)":"var(--bd)"};">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+            <div>${d.fl} <strong>${escHtml(d.nm)}</strong> <span class="badge">Tier${d.tier}</span> <span class="badge ${tr.cls}">${tr.lb}</span>${d.isExDisciple ? ' <span class="badge b-em">元弟子</span>' : ""}</div>
+            <span style="font-size:.64rem;color:var(--sub);">${d.year}年退場</span>
+          </div>
+          <div style="font-size:.64rem;color:var(--sub);margin-top:2px;">${escHtml(d.reason)}</div>
+          ${actionHtml}
+        </div>`;
+      }).join("") : '<div style="font-size:.72rem;color:var(--dim);padding:10px;">まだ退場したプロはいません</div>';
+
+      el.innerHTML = `<div class="card">
+        <div class="btn-row" style="margin-top:0;">
+          <button type="button" class="chip c-dk tac" data-act="rkCat" data-val="mtt">🏆 トナメ</button>
+          <button type="button" class="chip c-dk tac" data-act="rkCat" data-val="live">💵 ライブ</button>
+          <button type="button" class="chip c-dk tac" data-act="rkCat" data-val="rich">💎 富豪</button>
+          <button type="button" class="chip c-rd tac" data-act="rkCat" data-val="grave">💀 退場者(${deadList.length})</button>
+        </div>
+        <div style="font-size:.68rem;color:var(--sub);margin-top:6px;padding:6px 8px;border-radius:7px;background:var(--bg2);">
+          📜 <strong>不良債権ポートフォリオ：</strong>保有 <strong>${heldBonds.length}件</strong> / 予想年間回収 <strong style="color:#6ee7b7;">${fmtS(totAnn)}/年</strong><br>
+          退場者の負債を安く買い取り、年利回収・借金帳消し（生涯忠誠復帰）・転売で運用できます。
+        </div>
+        <div class="list" style="max-height:430px;overflow-y:auto;margin-top:8px;gap:6px;">${rowsHtml}</div>
+      </div>`;
       return;
     }
     const tbl = getRankingTable(rkScope, rkCat), isLive = rkCat === "live", isRich = rkCat === "rich";
     const rowsHtml = tbl.rows.map((r, i) => {
       const num = i + 1, cls = `rk-row${r.isMe ? " me" : r.isKid ? " kid" : r.isTeam ? " team" : ""}${num <= 3 ? " top3" : ""}`;
+      const tr = r.trait ? (TRAIT_INFO[r.trait] || TRAIT_INFO.normal) : null;
       return `<div class="${cls}"><div class="rk-num">${num===1?"🥇":num===2?"🥈":num===3?"🥉":"#"+num}</div>
-        <div>${r.fl} <strong>${escHtml(r.nm)}</strong> ${r.sub ? `<span class="badge">${escHtml(r.sub)}</span>` : ""}${r.isMe ? ' <span class="badge b-gd">YOU</span>' : r.isKid ? ' <span class="badge b-pk">二世</span>' : r.isEx ? ' <span class="badge b-em">元弟子</span>' : ""}${r.isTeam ? ' <span class="badge b-sk">自軍</span>' : ""}${r.isBrink ? ' <span class="badge b-rd">⚠️崖っぷち</span>' : ""}</div>
+        <div>${r.fl} <strong>${escHtml(r.nm)}</strong> ${r.sub ? `<span class="badge">${escHtml(r.sub)}</span>` : ""}${tr ? ` <span class="badge ${tr.cls}">${tr.lb}</span>` : ""}${r.isMe ? ' <span class="badge b-gd">YOU</span>' : r.isKid ? ' <span class="badge b-pk">二世</span>' : r.isEx ? ' <span class="badge b-em">元弟子</span>' : ""}${r.isTeam ? ' <span class="badge b-sk">自軍</span>' : ""}${r.isBrink ? ' <span class="badge b-rd">⚠️崖っぷち</span>' : ""}</div>
         <div style="font-weight:800;color:${isLive ? valCol(r.val) : isRich ? "#7dd3fc" : "#fcd34d"};">${isLive ? fmtS(r.val, true) : fmtS(r.val)}</div></div>`;
     }).join("");
     const outOfTop50 = tbl.myRank > 50 ? `<div class="rk-row me" style="margin-top:6px;"><div class="rk-num">#${tbl.myRank}</div><div>🇯🇵 <strong>${escHtml(S.name)}</strong> <span class="badge b-gd">YOU</span></div><div style="font-weight:800;color:${isLive ? valCol(tbl.meVal) : "#fcd34d"};">${isLive ? fmtS(tbl.meVal, true) : fmtS(tbl.meVal)}</div></div>` : "";
@@ -3860,9 +4279,15 @@ function renderCareer() {
           <button type="button" class="chip ${S.accType==="honest"?"c-gd":"c-dk"} tac" data-act="setAcc" data-val="honest">👔 堅実税理士<br><span style="font-size:.6rem;">週2.5万・税-12%</span></button>
           <button type="button" class="chip ${S.accType==="shady"?"c-sell":"c-dk"} tac" data-act="setAcc" data-val="shady">🕶️ 節税コンサル<br><span style="font-size:.6rem;">週1.5万・税-28%</span></button>
         </div></div>
-      <div class="cat-div">💾 セーブ・引退</div>
-      <div class="card"><div class="btn-row" style="margin-top:0;">${SLOT_KEYS.map((k, i) => `<button type="button" class="chip c-sk tac" data-act="saveSlot" data-val="${k}">💾 保存${i+1}</button>`).join("")}</div>
-        <div class="btn-row"><button type="button" class="chip c-dk tac" data-act="toTitle">🏠 タイトルへ</button><button type="button" class="chip c-gd tac" data-act="retire">👑 現役を引退する</button></div></div>`;
+      <div class="cat-div">💾 セーブ・データ移行・引退</div>
+      <div class="card">
+        <div class="btn-row" style="margin-top:0;">${SLOT_KEYS.map((k, i) => `<button type="button" class="chip c-sk tac" data-act="saveSlot" data-val="${k}">💾 保存${i+1}</button>`).join("")}</div>
+        <div class="btn-row">
+          <button type="button" class="chip c-em tac" data-act="exportSave">📤 書き出し(コピー)</button>
+          <button type="button" class="chip c-pu tac" data-act="importSave">📥 読み込み(復元)</button>
+        </div>
+        <div class="btn-row"><button type="button" class="chip c-dk tac" data-act="toTitle">🏠 タイトルへ</button><button type="button" class="chip c-gd tac" data-act="retire">👑 現役を引退する</button></div>
+      </div>`;
   }
 }
 
@@ -3894,6 +4319,24 @@ function handleClick(e) {
       if (S.gradQueue && S.gradQueue.length > 0) openNextGradModal(); else if (!S.activeMtt && !S.activeHu && S.rom.pendingBirth) openBirthModal();
     } else if (act === "delKey") { askConfirm("データ削除", "このセーブデータを削除しますか？", () => { localStorage.removeItem(val); toast("削除しました"); if (!document.getElementById("setup-screen").classList.contains("hidden")) renderTitleSaves(); else renderCareer(); }); }
     else if (act === "saveSlot") { if (saveKey(val)) { toast("スロットに保存しました"); renderCareer(); } }
+    else if (act === "exportSave") { openExportModal(); }
+    else if (act === "importSave") { openImportModal(); }
+    else if (act === "copySaveCode") {
+      const ta = document.getElementById("io-text");
+      if (ta) { ta.select(); if (navigator.clipboard) navigator.clipboard.writeText(ta.value).catch(()=>{}); else document.execCommand("copy"); toast("セーブコードをコピーしました！"); }
+    } else if (act === "doImportSave") {
+      const ta = document.getElementById("io-text"), rawStr = ta ? ta.value.replace(/\s+/g, "") : "";
+      if (!rawStr) { toast("セーブコードを貼り付けてください"); return; }
+      try {
+        const parsed = normalizeState(JSON.parse(decodeURIComponent(escape(atob(rawStr)))));
+        if (!parsed) throw new Error("invalid");
+        S = parsed; resetUiToDefault(); saveKey(AUTOSAVE_KEY);
+        document.getElementById("io-modal").classList.remove("open");
+        document.getElementById("setup-screen").classList.add("hidden");
+        document.getElementById("app").classList.remove("hidden");
+        renderAll(); toast("セーブデータを復元しました！"); sfx("fanfare");
+      } catch (err) { toast("セーブコードの形式が正しくありません"); }
+    } else if (act === "closeIoModal") { document.getElementById("io-modal").classList.remove("open"); }
     else if (act === "toTitle") { saveKey(AUTOSAVE_KEY, false); renderTitleSaves(); document.getElementById("setup-screen").classList.remove("hidden"); }
     else if (act === "toggleSound") { soundOn = !soundOn; document.getElementById("h-snd").textContent = soundOn ? "🔊" : "🔇"; toast(soundOn ? "効果音 ON" : "効果音 OFF"); }
     else if (act === "chartMode") { cMode = val; document.querySelectorAll(".c-tabs .c-tab").forEach(b => b.classList.toggle("active", b.dataset.val === val)); renderChart(); }
@@ -3906,6 +4349,12 @@ function handleClick(e) {
     else if (act === "hireRookie") { hireDisciple(null); }
     else if (act === "hireBust") { hireDisciple(id); }
     else if (act === "gradChoice") { resolveGraduation(val); }
+    else if (act === "openBondModal") { openBondModal(parseInt(id, 10)); }
+    else if (act === "setBondRate") { bondSelRate = parseInt(val, 10) || 0; renderBondModal(); }
+    else if (act === "confirmBuyBond") { confirmBuyBond(); }
+    else if (act === "closeBondModal") { document.getElementById("bond-modal").classList.remove("open"); }
+    else if (act === "forgiveBond") { forgiveBond(parseInt(id, 10)); }
+    else if (act === "sellBond") { sellBond(parseInt(id, 10)); }
     else if (act === "setIslandTab") { islandTab = val; renderGrind(); }
     else if (act === "setRichCat") { richCatFilter = val; renderGrind(); }
     else if (act === "togIslandGuest") {
@@ -4138,6 +4587,7 @@ function handleClick(e) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  migrateLegacySaves();
   document.addEventListener("click", handleClick);
   document.addEventListener("dblclick", e => { e.preventDefault(); }, { passive: false });
   document.addEventListener("gesturestart", e => { e.preventDefault(); }, { passive: false });
