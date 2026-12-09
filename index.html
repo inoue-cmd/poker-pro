@@ -1493,7 +1493,7 @@ function tickNpcRankings(isNewYear) {
 
     const isTeam = S.proTeam && S.proTeam.owned && Array.isArray(S.proTeam.members) && S.proTeam.members.includes(n.id);
     const cutRate = n.loyal ? 0.25 : n.isExDisciple ? 0.20 : n.boughtOut ? 0.25 : 0.15;
-    n.bank -= Math.round((t === 3 ? 2800000 : t === 2 ? 900000 : 220000) * mCfg.mtt * (n.trait === "iron" ? 0.85 : 1.0));
+   n.bank -= Math.round((t === 3 ? 1300000 : t === 2 ? 420000 : 100000) * mCfg.mtt * (n.trait === "iron" ? 0.85 : 1.0));
     const formHitMult = n.form === 1 ? 1.25 : n.form === -1 ? 0.72 : 1.0, traitHitMult = n.trait === "iron" ? 1.25 : n.trait === "gambler" ? 1.08 : 1.0;
     const pHit = clamp((t === 3 ? 0.14 : t === 2 ? 0.11 : 0.08) * (isTeam ? teamBoost : 1.0) * formHitMult * traitHitMult * (0.45 + mCfg.mtt * 0.55), 0.02, 0.50);
     if (Math.random() < pHit) {
@@ -1510,15 +1510,14 @@ function tickNpcRankings(isNewYear) {
     }
 
     let ev = (t === 3 ? 1.3e6 : t === 2 ? 4.5e5 : 2.6e5) * mCfg.live, sd = (t === 3 ? 6.2e6 : t === 2 ? 2.5e6 : 1.0e6) * mCfg.live;
-    if (n.trait === "iron") { ev *= 1.75; sd *= 0.70; }
-    else if (n.trait === "gambler") { ev *= (n.form === 1 ? 1.5 : n.form === -1 ? -0.9 : 0.7); sd *= 1.65; if (n.bank > maxB * 0.55 && Math.random() < 0.14) { ev -= maxB * 0.28; sd *= 1.8; } }
-    else ev *= (n.form === 1 ? 1.25 : n.form === -1 ? -0.65 : 0.85);
+  if (n.trait === "iron") { ev *= 1.75; sd *= 0.70; }
+    else if (n.trait === "gambler") { ev *= (n.form === 1 ? 1.5 : n.form === -1 ? -0.75 : 0.95); sd *= 1.65; if (n.bank > maxB * 0.55 && Math.random() < 0.10) { ev -= maxB * 0.22; sd *= 1.6; } }
+    else ev *= (n.form === 1 ? 1.40 : n.form === -1 ? -0.35 : 1.15);
     const lDelta = Math.round(ev + randn() * sd);
     n.yrLive += lDelta; n.allLive += lDelta; n.bank += lDelta;
     if (isTeam && lDelta > 0) teamDivTotal += Math.round(lDelta * cutRate);
-
-    const baseBurn = Math.round((t === 3 ? 1800000 : t === 2 ? 650000 : 220000) * (n.trait === "iron" ? 0.65 : 1.0));
-    n.bank -= Math.round(baseBurn + Math.max(0, n.bank) * (n.trait === "iron" ? 0.00025 : n.trait === "gambler" ? 0.0085 : 0.0028));
+    const baseBurn = Math.round((t === 3 ? 900000 : t === 2 ? 320000 : 100000) * (n.trait === "iron" ? 0.65 : 1.0));
+    n.bank -= Math.round(baseBurn + Math.max(0, n.bank) * (n.trait === "iron" ? 0.00025 : n.trait === "gambler" ? 0.0055 : 0.0012));
 
     if (isTeam && n.boughtOut && !n.loyal && n.bank < 0) {
       if (Math.random() < clamp(0.035 - chLv * 0.004 - (S.islandCampYear === S.year ? 0.015 : 0), 0.003, 0.035)) {
